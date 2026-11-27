@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 10
 
-  backend:
+  asha-backend:
     build:
       context: ./ngo-backend
     restart: unless-stopped
@@ -49,7 +49,7 @@ services:
         VITE_API_URL: /api/v1
     restart: unless-stopped
     depends_on:
-      - backend
+      - asha-backend
 
 volumes:
   db_data:
