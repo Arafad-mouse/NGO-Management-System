@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $user = $request->user();
 
         // Enforce staff branch isolation
-        if ($user && $user->role === 'staff') {
+        if (in_array($user->role, ['manager', 'staff'], true)) {
             $branchId = $user->branch_id;
         }
 
@@ -93,7 +93,7 @@ class DashboardController extends Controller
         $days = (int) ($request->query('days', 14));
         $user = $request->user();
 
-        if ($user && $user->role === 'staff') {
+        if (in_array($user->role, ['manager', 'staff'], true)) {
             $branchId = $user->branch_id;
         }
 

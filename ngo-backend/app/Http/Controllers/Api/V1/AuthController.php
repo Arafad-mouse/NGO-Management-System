@@ -54,8 +54,7 @@ class AuthController extends Controller
 
         $customerId = null;
         if ($user->role === 'customer') {
-            $cust = \App\Models\Customer::where('phone', $user->phone)->orWhere('name', $user->name)->first();
-            $customerId = $cust?->customer_id ?? $cust?->id ?? 'CUS-1024';
+            $customerId = \App\Models\Customer::where('user_id', $user->id)->value('id');
         }
 
         return response()->json([
@@ -72,7 +71,7 @@ class AuthController extends Controller
                     'branchId'   => (string) $user->branch_id,
                     'branchName' => $user->branch?->name,
                     'staffCode'  => $user->staff_code,
-                    'customerId' => (string) $customerId,
+                    'customerId' => (string) ($customerId ?? ''),
                 ],
             ],
         ]);
@@ -84,8 +83,7 @@ class AuthController extends Controller
 
         $customerId = null;
         if ($user->role === 'customer') {
-            $cust = \App\Models\Customer::where('phone', $user->phone)->orWhere('name', $user->name)->first();
-            $customerId = $cust?->customer_id ?? $cust?->id ?? 'CUS-1024';
+            $customerId = \App\Models\Customer::where('user_id', $user->id)->value('id');
         }
 
         return response()->json([

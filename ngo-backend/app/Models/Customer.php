@@ -22,6 +22,7 @@ class Customer extends Model
         'address',
         'branch_id',
         'staff_id',
+        'user_id',
         'status',
         'occupation',
         'emergency_contact',

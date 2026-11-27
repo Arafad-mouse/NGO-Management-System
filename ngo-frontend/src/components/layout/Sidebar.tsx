@@ -17,7 +17,7 @@ import {
   ChevronRight,
   HandCoins,
   ShieldCheck,
-} from "lucide-react";
+} from "@/lib/icons";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 
@@ -40,32 +40,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Navigation Items per Role
   const adminNav = [
-    { label: "Dashboard", labelBn: "ড্যাশবোর্ড", path: "/admin/dashboard", icon: LayoutDashboard },
-    { label: "Customers", labelBn: "গ্রাহকবৃন্দ", path: "/admin/customers", icon: Users },
-    { label: "Loans", labelBn: "ঋণ ব্যবস্থাপনা", path: "/admin/loans", icon: CreditCard },
-    { label: "Today's Due", labelBn: "আজকের বকেয়া", path: "/admin/due", icon: CalendarCheck },
-    { label: "Savings", labelBn: "সঞ্চয় হিসাব", path: "/admin/savings", icon: PiggyBank },
-    { label: "Branches", labelBn: "শাখা সমূহ", path: "/admin/branches", icon: Building2 },
-    { label: "Staff & Roles", labelBn: "কর্মী ও রোলসমূহ", path: "/admin/staff", icon: UserCheck },
-    { label: "Reports", labelBn: "অডিট ও রিপোর্ট", path: "/admin/reports", icon: FileText },
-    { label: "Org Settings", labelBn: "সেটিংস", path: "/admin/settings", icon: Settings },
-    { label: "User Profile", labelBn: "প্রোফাইল", path: "/admin/profile", icon: ShieldCheck },
+    { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+    { label: "Customers", path: "/admin/customers", icon: Users },
+    { label: "Loans", path: "/admin/loans", icon: CreditCard },
+    { label: "Today's Due", path: "/admin/due", icon: CalendarCheck },
+    { label: "Savings", path: "/admin/savings", icon: PiggyBank },
+    { label: "Branches", path: "/admin/branches", icon: Building2 },
+    { label: "Staff & Roles", path: "/admin/staff", icon: UserCheck },
+    { label: "Reports", path: "/admin/reports", icon: FileText },
+    { label: "Org Settings", path: "/admin/settings", icon: Settings },
+    { label: "User Profile", path: "/admin/profile", icon: ShieldCheck },
   ];
 
   const staffNav = [
-    { label: "Today's Work", labelBn: "আজকের কাজ", path: "/staff/dashboard", icon: LayoutDashboard },
-    { label: "Due Collection", labelBn: "বকেয়া আদায়", path: "/staff/due", icon: CalendarCheck },
-    { label: "Find Customer", labelBn: "গ্রাহক খুঁজুন", path: "/staff/customers", icon: Users },
-    { label: "Collections", labelBn: "আদায় রশিদ", path: "/staff/collections", icon: Receipt },
-    { label: "Officer Profile", labelBn: "প্রোফাইল", path: "/staff/profile", icon: ShieldCheck },
+    { label: "Today's Work", path: "/staff/dashboard", icon: LayoutDashboard },
+    { label: "Due Collection", path: "/staff/due", icon: CalendarCheck },
+    { label: "Find Customer", path: "/staff/customers", icon: Users },
+    { label: "Collections", path: "/staff/collections", icon: Receipt },
+    { label: "Officer Profile", path: "/staff/profile", icon: ShieldCheck },
   ];
 
   const customerNav = [
-    { label: "Overview", labelBn: "সারসংক্ষেপ", path: "/customer/overview", icon: LayoutDashboard },
-    { label: "My Loan", labelBn: "আমার ঋণ", path: "/customer/loan", icon: CreditCard },
-    { label: "My Savings", labelBn: "আমার সঞ্চয়", path: "/customer/savings", icon: PiggyBank },
-    { label: "Receipts", labelBn: "রশিদ সমূহ", path: "/customer/receipts", icon: Receipt },
-    { label: "Member Profile", labelBn: "প্রোফাইল", path: "/customer/profile", icon: ShieldCheck },
+    { label: "Overview", path: "/customer/overview", icon: LayoutDashboard },
+    { label: "My Loan", path: "/customer/loan", icon: CreditCard },
+    { label: "My Savings", path: "/customer/savings", icon: PiggyBank },
+    { label: "Receipts", path: "/customer/receipts", icon: Receipt },
+    { label: "Member Profile", path: "/customer/profile", icon: ShieldCheck },
   ];
 
   const navItems = role === "admin" ? adminNav : role === "staff" ? staffNav : customerNav;
@@ -89,9 +89,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex flex-col truncate">
               <span className="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
                 {org.name}
-              </span>
-              <span className="text-[10px] text-teal-700 dark:text-teal-400 font-medium truncate">
-                {org.nameBn || "NGO Microfinance"}
               </span>
             </div>
           </NavLink>
@@ -129,7 +126,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed && (
               <div className="flex flex-col text-left leading-tight">
                 <span className="text-xs font-bold">+ New Collection</span>
-                <span className="text-[10px] text-teal-200 font-normal">নতুন কিস্তি আদায়</span>
               </div>
             )}
           </Button>
@@ -157,15 +153,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
                 isCollapsed && "justify-center px-0"
               )}
-              title={isCollapsed ? `${item.label} (${item.labelBn})` : undefined}
+              title={isCollapsed ? item.label : undefined}
             >
               <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-white" : "text-slate-500 dark:text-slate-400")} />
               {!isCollapsed && (
                 <div className="flex flex-col leading-tight truncate">
                   <span className="truncate">{item.label}</span>
-                  <span className={cn("text-[10px] font-normal truncate", isActive ? "text-teal-100" : "text-slate-400")}>
-                    {item.labelBn}
-                  </span>
                 </div>
               )}
             </NavLink>
@@ -177,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {!isCollapsed && (
         <div className="px-3 pt-2 pb-1 border-t border-slate-100 dark:border-slate-800">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1 px-1">
-            Switch Persona (রোল পরিবর্তন)
+            Switch Persona
           </div>
           <div className="grid grid-cols-3 gap-1 bg-slate-50 dark:bg-slate-800/40 p-1 rounded-xl">
             <button

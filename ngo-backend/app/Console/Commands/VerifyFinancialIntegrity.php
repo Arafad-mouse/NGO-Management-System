@@ -27,7 +27,7 @@ class VerifyFinancialIntegrity extends Command
             $cachedOutstanding = (string) $loan->cached_outstanding;
 
             if (bccomp($derivedOutstanding, $cachedOutstanding, 2) !== 0) {
-                $this->error("LOAN MISMATCH [{$loan->loan_number}]: Derived Outstanding = ৳{$derivedOutstanding}, Cached = ৳{$cachedOutstanding}");
+                $this->error("LOAN MISMATCH [{$loan->loan_number}]: Derived Outstanding = ${$derivedOutstanding}, Cached = ${$cachedOutstanding}");
                 $errorsCount++;
 
                 if ($this->option('fix')) {
@@ -48,7 +48,7 @@ class VerifyFinancialIntegrity extends Command
             $cachedBalance = (string) $acc->cached_balance;
 
             if (bccomp($derivedBalance, $cachedBalance, 2) !== 0) {
-                $this->error("SAVINGS MISMATCH [{$acc->account_number}]: Derived Balance = ৳{$derivedBalance}, Cached = ৳{$cachedBalance}");
+                $this->error("SAVINGS MISMATCH [{$acc->account_number}]: Derived Balance = ${$derivedBalance}, Cached = ${$cachedBalance}");
                 $errorsCount++;
 
                 if ($this->option('fix')) {

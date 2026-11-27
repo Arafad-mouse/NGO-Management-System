@@ -10,7 +10,7 @@ import {
   AlertCircle,
   Calendar,
   ShieldCheck,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export const CustomerLoanPage: React.FC = () => {
   const currentUser = useAuthStore((s) => s.user);
@@ -39,7 +39,7 @@ export const CustomerLoanPage: React.FC = () => {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            My Loan Account / আমার ঋণ হিসাব
+            My Loan Account
           </h1>
           <Badge variant={activeLoan.status === "active" ? "default" : "warning"} className="text-xs">
             {activeLoan.status.toUpperCase()}

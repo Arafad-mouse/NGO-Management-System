@@ -21,7 +21,7 @@ import {
   CheckCircle2,
   Clock,
   Building,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useNavigate } from "react-router-dom";
 
 export const CustomerOverviewPage: React.FC = () => {
@@ -63,7 +63,7 @@ export const CustomerOverviewPage: React.FC = () => {
                 <span className="text-xs text-teal-200">{customer.customerId}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
-                {customer.name} {customer.nameBn && <span className="text-lg font-normal text-teal-200">({customer.nameBn})</span>}
+                {customer.name}
               </h1>
               <p className="text-xs text-teal-100/80 mt-0.5">
                 Member at {branch?.name} • Member Since {formatDate(customer.registeredAt)}
@@ -88,12 +88,12 @@ export const CustomerOverviewPage: React.FC = () => {
         <Card className="rounded-3xl p-6 border-slate-200 dark:border-slate-800 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Loan Outstanding (বকেয়া ঋণ)
+              Loan Outstanding
             </span>
             <CreditCard className="h-5 w-5 text-rose-500" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white financial-value mt-2">
-            {activeLoan ? formatCurrency(activeLoan.outstanding) : "৳0"}
+            {activeLoan ? formatCurrency(activeLoan.outstanding) : "$0"}
           </div>
 
           {activeLoan && (
@@ -120,12 +120,12 @@ export const CustomerOverviewPage: React.FC = () => {
         <Card className="rounded-3xl p-6 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-              Savings Balance (মোট সঞ্চয়)
+              Savings Balance
             </span>
             <PiggyBank className="h-5 w-5 text-emerald-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-emerald-950 dark:text-emerald-100 financial-value mt-2">
-            {savings ? formatCurrency(savings.balance) : "৳0"}
+            {savings ? formatCurrency(savings.balance) : "$0"}
           </div>
 
           {savings && (
@@ -157,7 +157,7 @@ export const CustomerOverviewPage: React.FC = () => {
             <CalendarCheck className="h-5 w-5 text-teal-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-teal-800 dark:text-teal-300 financial-value mt-2">
-            {nextInstallment ? formatCurrency(nextInstallment.expected + 200) : "৳0"}
+            {nextInstallment ? formatCurrency(nextInstallment.expected + 200) : "$0"}
           </div>
 
           {nextInstallment ? (
@@ -170,7 +170,7 @@ export const CustomerOverviewPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span>Installment:</span>
-                <span>Week #{nextInstallment.installmentNo} (Loan ৳{nextInstallment.expected} + Sav ৳200)</span>
+                <span>Week #{nextInstallment.installmentNo}</span>
               </div>
             </div>
           ) : (
@@ -216,7 +216,7 @@ export const CustomerOverviewPage: React.FC = () => {
                   {formatCurrency(col.totalAmount)}
                 </span>
                 <span className="text-[10px] text-emerald-600 font-semibold">
-                  Loan ৳{col.loanAmount} | Sav ৳{col.savingsAmount}
+                  Loan ${col.loanAmount} | Sav ${col.savingsAmount}
                 </span>
               </div>
             </div>

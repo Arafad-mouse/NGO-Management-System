@@ -19,7 +19,7 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "@/components/ui/toast-system";
 
 export const ErrorLogInspectorModal: React.FC = () => {

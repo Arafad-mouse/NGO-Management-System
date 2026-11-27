@@ -14,7 +14,7 @@ import {
   PiggyBank,
   HandCoins,
   ArrowRight,
-} from "lucide-react";
+} from "@/lib/icons";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 
 export const StaffCustomersPage: React.FC = () => {
@@ -43,7 +43,7 @@ export const StaffCustomersPage: React.FC = () => {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Find Borrower / গ্রাহক অনুসন্ধান
+            Find Borrower
           </h1>
           <Badge variant="default" className="text-xs">
             {branchCustomers.length} Assigned
@@ -91,13 +91,13 @@ export const StaffCustomersPage: React.FC = () => {
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 block">Loan Outstanding</span>
                     <span className="font-bold text-rose-700 dark:text-rose-400 financial-value">
-                      {activeLoan ? formatCurrency(activeLoan.outstanding) : "৳0"}
+                      {activeLoan ? formatCurrency(activeLoan.outstanding) : "$0"}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 block">Savings Vault</span>
                     <span className="font-bold text-emerald-700 dark:text-emerald-400 financial-value">
-                      {savings ? formatCurrency(savings.balance) : "৳0"}
+                      {savings ? formatCurrency(savings.balance) : "$0"}
                     </span>
                   </div>
                 </div>

@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SavingsAccountResource;
-use App\Models\AuditLog;
 use App\Models\SavingsAccount;
 use App\Models\SavingsTransaction;
+use App\Services\AuditLogger;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class SavingsController extends Controller
 {
@@ -19,7 +20,9 @@ class SavingsController extends Controller
         $user = $request->user();
         $query = SavingsAccount::with(['customer', 'branch']);
 
-        if ($user && $user->role === 'staff') {
+        if ($user->isCustomer()) {
+            $query->whereHas('customer', fn($q) => $q->where('user_id', $user->id));
+        } elseif (in_array($user->role, ['manager', 'staff'], true)) {
             $query->where('branch_id', $user->branch_id);
         } elseif ($request->filled('branch_id')) {
             $query->where('branch_id', $request->query('branch_id'));
@@ -54,6 +57,8 @@ class SavingsController extends Controller
     {
         $account = SavingsAccount::with(['customer', 'branch', 'transactions'])->findOrFail($id);
 
+        Gate::authorize('view', $account);
+
         return response()->json([
             'success' => true,
             'data'    => new SavingsAccountResource($account),
@@ -66,6 +71,9 @@ class SavingsController extends Controller
             'amount' => 'required|numeric|min:10',
             'note'   => 'nullable|string|max:255',
         ]);
+
+        $account = SavingsAccount::findOrFail($id);
+        Gate::authorize('transact', $account);
 
         $account = DB::transaction(function () use ($id, $validated, $request) {
             $acc = SavingsAccount::where('id', $id)->lockForUpdate()->firstOrFail();
@@ -89,15 +97,8 @@ class SavingsController extends Controller
             $acc->cached_balance = $balanceAfter;
             $acc->save();
 
-            AuditLog::create([
-                'user_id'     => $request->user()->id,
-                'branch_id'   => $acc->branch_id,
-                'action'      => 'savings.deposit',
-                'entity_type' => SavingsAccount::class,
-                'entity_id'   => $acc->id,
-                'new_values'  => ['amount' => $amount, 'balance_after' => $balanceAfter],
-                'created_at'  => Carbon::now('Asia/Dhaka'),
-            ]);
+            AuditLogger::record($request->user(), 'savings.deposit', $acc, null,
+                ['amount' => $amount, 'balance_after' => $balanceAfter]);
 
             return $acc;
         });
@@ -118,6 +119,9 @@ class SavingsController extends Controller
 
         $amount = number_format((float) $validated['amount'], 2, '.', '');
 
+        $account = SavingsAccount::findOrFail($id);
+        Gate::authorize('transact', $account);
+
         try {
             $account = DB::transaction(function () use ($id, $amount, $validated, $request) {
                 $acc = SavingsAccount::where('id', $id)->lockForUpdate()->firstOrFail();
@@ -125,7 +129,7 @@ class SavingsController extends Controller
 
                 // Invariant FI-02 check inside lock
                 if (bccomp($amount, $balanceBefore, 2) > 0) {
-                    throw new \InvalidArgumentException("Withdrawal amount (৳{$amount}) exceeds available savings balance (৳{$balanceBefore}).");
+                    throw new \InvalidArgumentException("Withdrawal amount (${$amount}) exceeds available savings balance (${$balanceBefore}).");
                 }
 
                 $balanceAfter = bcsub($balanceBefore, $amount, 2);
@@ -146,15 +150,8 @@ class SavingsController extends Controller
                 $acc->cached_balance = $balanceAfter;
                 $acc->save();
 
-                AuditLog::create([
-                    'user_id'     => $request->user()->id,
-                    'branch_id'   => $acc->branch_id,
-                    'action'      => 'savings.withdrawal',
-                    'entity_type' => SavingsAccount::class,
-                    'entity_id'   => $acc->id,
-                    'new_values'  => ['amount' => $amount, 'balance_after' => $balanceAfter],
-                    'created_at'  => Carbon::now('Asia/Dhaka'),
-                ]);
+                AuditLogger::record($request->user(), 'savings.withdrawal', $acc, null,
+                    ['amount' => $amount, 'balance_after' => $balanceAfter]);
 
                 return $acc;
             });

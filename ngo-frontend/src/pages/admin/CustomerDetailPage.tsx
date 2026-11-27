@@ -41,7 +41,7 @@ import {
   Edit2,
   Trash2,
   AlertTriangle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { ReceiptView } from "@/components/collection/ReceiptView";
 import { toast } from "@/components/ui/toast-system";
@@ -67,7 +67,6 @@ export const CustomerDetailPage: React.FC = () => {
   // Edit Customer Form State
   const [editFormData, setEditFormData] = useState({
     name: "",
-    nameBn: "",
     phone: "",
     nid: "",
     address: "",
@@ -107,7 +106,6 @@ export const CustomerDetailPage: React.FC = () => {
   const handleStartEdit = () => {
     setEditFormData({
       name: customer.name,
-      nameBn: customer.nameBn || "",
       phone: customer.phone,
       nid: customer.nid,
       address: customer.address,
@@ -123,7 +121,6 @@ export const CustomerDetailPage: React.FC = () => {
     e.preventDefault();
     await updateCustomer(customer.id, {
       name: editFormData.name.trim(),
-      nameBn: editFormData.nameBn.trim() || undefined,
       phone: editFormData.phone.trim(),
       nid: editFormData.nid.trim(),
       address: editFormData.address.trim(),
@@ -136,7 +133,6 @@ export const CustomerDetailPage: React.FC = () => {
     useAuditStore.getState().logActivity({
       action: "SETTINGS_UPDATED",
       actionTitle: "Member Profile Updated",
-      actionTitleBn: "সদস্য তথ্য সংশোধন",
       actorName: "Branch Officer",
       actorRole: "staff",
       branchName: branch?.name || "Branch",
@@ -226,11 +222,6 @@ export const CustomerDetailPage: React.FC = () => {
                 <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
                   {customer.name}
                 </h1>
-                {customer.nameBn && (
-                  <span className="text-sm text-slate-500 font-medium">
-                    ({customer.nameBn})
-                  </span>
-                )}
                 <Badge
                   variant={customer.status === "active" ? "success" : "destructive"}
                   className="capitalize text-xs"
@@ -322,10 +313,10 @@ export const CustomerDetailPage: React.FC = () => {
       {/* Profile Detail Tabs */}
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="overview">Overview / সারসংক্ষেপ</TabsTrigger>
-          <TabsTrigger value="loan">Loan Schedule / কিস্তি সিডিউল</TabsTrigger>
-          <TabsTrigger value="savings">Savings Ledger / সঞ্চয় লেজার</TabsTrigger>
-          <TabsTrigger value="collections">Payment Receipts / রশিদ সমূহ</TabsTrigger>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="loan">Loan Schedule</TabsTrigger>
+          <TabsTrigger value="savings">Savings Ledger</TabsTrigger>
+          <TabsTrigger value="collections">Payment Receipts</TabsTrigger>
         </TabsList>
 
         {/* TAB 1: OVERVIEW */}
@@ -415,7 +406,7 @@ export const CustomerDetailPage: React.FC = () => {
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span className="text-slate-500">Weekly Target Contribution:</span>
-                    <span className="font-semibold financial-value">৳200 / week</span>
+                    <span className="font-semibold financial-value">$200 / week</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span className="text-slate-500">Total Lifetime Deposited:</span>
@@ -436,7 +427,7 @@ export const CustomerDetailPage: React.FC = () => {
           <Card className="rounded-2xl overflow-hidden">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-bold">
-                50-Week Installment Repayment Schedule / কিস্তি পরিশোধ বিবরণী
+                50-Week Installment Repayment Schedule
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -507,7 +498,7 @@ export const CustomerDetailPage: React.FC = () => {
           <Card className="rounded-2xl overflow-hidden">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-bold">
-                Member Savings Account Ledger / সঞ্চয় হিসাব খতিয়ান
+                Member Savings Account Ledger
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -554,7 +545,7 @@ export const CustomerDetailPage: React.FC = () => {
           <Card className="rounded-2xl overflow-hidden">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-bold">
-                Payment History & Money Receipts / আদায় রশিদ সমূহ
+                Payment History & Money Receipts
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -623,13 +614,13 @@ export const CustomerDetailPage: React.FC = () => {
       <Dialog open={isDepositModalOpen} onOpenChange={setIsDepositModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Member Savings Deposit / সঞ্চয় জমা</DialogTitle>
+            <DialogTitle>Member Savings Deposit</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleDepositSubmit} className="space-y-3.5 pt-2 text-xs">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300">
-                Deposit Amount (৳) *
+                Deposit Amount *
               </label>
               <Input
                 type="number"
@@ -671,7 +662,7 @@ export const CustomerDetailPage: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
               <Edit2 className="h-5 w-5" />
-              <span>Edit Member Profile / সদস্য তথ্য সংশোধন</span>
+              <span>Edit Member Profile</span>
             </DialogTitle>
           </DialogHeader>
 
@@ -687,16 +678,6 @@ export const CustomerDetailPage: React.FC = () => {
               />
             </div>
 
-            <div>
-              <label className="font-semibold text-slate-700 dark:text-slate-300">
-                সদস্যের নাম (বাংলা)
-              </label>
-              <Input
-                value={editFormData.nameBn}
-                onChange={(e) => setEditFormData({ ...editFormData, nameBn: e.target.value })}
-                className="font-bengali"
-              />
-            </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -737,7 +718,7 @@ export const CustomerDetailPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  Occupation / পেশা
+                  Occupation
                 </label>
                 <Input
                   value={editFormData.occupation}

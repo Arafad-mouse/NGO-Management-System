@@ -14,7 +14,7 @@ import {
   Clock,
   CheckCircle,
   Building,
-} from "lucide-react";
+} from "@/lib/icons";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { TableSkeleton, CardSkeleton } from "@/components/ui/loading-state";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -64,7 +64,7 @@ export const DuePage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Today's Due Installments / আজকের বকেয়া কিস্তি
+              Today's Due Installments
             </h1>
             <Badge variant="warning" className="text-xs font-semibold">
               Action Required
@@ -80,7 +80,7 @@ export const DuePage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 dark:border-amber-900/50 dark:bg-amber-950/30">
           <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-            Total Due Amount Today (সর্বমোট বকেয়া)
+            Total Due Amount Today
           </span>
           <div className="text-2xl sm:text-3xl font-extrabold text-amber-950 dark:text-amber-100 financial-value mt-1">
             {formatCurrency(totalDueAmount)}
@@ -129,10 +129,10 @@ export const DuePage: React.FC = () => {
               onChange={(e) => setSelectedBranch(e.target.value)}
               className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900"
             >
-              <option value="all">All Branches (সকল শাখা)</option>
+              <option value="all">All Branches</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name} ({b.nameBn})
+                  {b.name}
                 </option>
               ))}
             </select>
@@ -171,7 +171,6 @@ export const DuePage: React.FC = () => {
                     <EmptyState
                       variant="collections"
                       title={search ? "No Due Installments Match Search" : "All Dues Collected for Today!"}
-                      titleBn="আজকের সকল কিস্তি আদায় সম্পন্ন হয়েছে!"
                       description={
                         search
                           ? `No pending recovery found for "${search}". Try searching with another name or ID.`
@@ -204,7 +203,7 @@ export const DuePage: React.FC = () => {
                     </td>
 
                     <td className="py-3 px-4 font-semibold financial-value text-emerald-700 dark:text-emerald-400">
-                      ৳200
+                      $200
                     </td>
 
                     <td className="py-3 px-4 font-bold financial-value text-teal-800 dark:text-teal-300 text-sm">
@@ -224,7 +223,7 @@ export const DuePage: React.FC = () => {
                         className="bg-teal-700 hover:bg-teal-800 text-white font-semibold h-8 text-xs gap-1.5"
                         onClick={() => setSelectedCustomerIdForCollect(item.customer.id)}
                       >
-                        <HandCoins className="h-3.5 w-3.5" /> Collect ৳{item.totalDue}
+                        <HandCoins className="h-3.5 w-3.5" /> Collect ${item.totalDue}
                       </Button>
                     </td>
                   </tr>

@@ -16,7 +16,7 @@ import {
   Server,
   CheckCircle2,
   AlertCircle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { motion } from "framer-motion";
 
 export const LoginPage: React.FC = () => {
@@ -111,7 +111,6 @@ export const LoginPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight">{org.name}</h1>
-              <p className="text-xs text-teal-200 font-medium">{org.nameBn}</p>
             </div>
           </div>
         </div>

@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\LoanResource;
 use App\Models\Customer;
 use App\Models\Loan;
+use App\Services\AuditLogger;
 use App\Services\LoanScheduleGenerator;
+use App\Services\SequenceService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class LoanController extends Controller
 {
@@ -19,7 +22,9 @@ class LoanController extends Controller
         $user = $request->user();
         $query = Loan::with(['customer', 'branch', 'staff']);
 
-        if ($user && $user->role === 'staff') {
+        if ($user->isCustomer()) {
+            $query->whereHas('customer', fn($q) => $q->where('user_id', $user->id));
+        } elseif (in_array($user->role, ['manager', 'staff'], true)) {
             $query->where('branch_id', $user->branch_id);
         } elseif ($request->filled('branch_id')) {
             $query->where('branch_id', $request->query('branch_id'));
@@ -71,6 +76,8 @@ class LoanController extends Controller
 
         $customer = Customer::findOrFail($validated['customer_id']);
 
+        Gate::authorize('interact', $customer);
+
         // Check if customer already has an active loan
         $existingActive = Loan::where('customer_id', $customer->id)
             ->whereIn('status', ['active', 'overdue'])
@@ -79,7 +86,7 @@ class LoanController extends Controller
         if ($existingActive) {
             return response()->json([
                 'success' => false,
-                'message' => "Customer {$customer->name} already has an active loan ({$existingActive->loan_number}) with outstanding balance ৳{$existingActive->cached_outstanding}.",
+                'message' => "Customer {$customer->name} already has an active loan ({$existingActive->loan_number}) with outstanding balance ${$existingActive->cached_outstanding}.",
                 'code'    => 'ACTIVE_LOAN_EXISTS',
             ], 422);
         }
@@ -108,8 +115,7 @@ class LoanController extends Controller
             $request
         ) {
             $year = $startDate->format('Y');
-            $lastId = DB::table('loans')->max('id') ?? 0;
-            $loanNumber = "LN-{$year}-" . str_pad((string) ($lastId + 1001), 5, '0', STR_PAD_LEFT);
+            $loanNumber = "LN-{$year}-" . str_pad((string) SequenceService::next('loan_number'), 5, '0', STR_PAD_LEFT);
 
             $newLoan = Loan::create([
                 'loan_number'            => $loanNumber,
@@ -135,6 +141,13 @@ class LoanController extends Controller
             // Generate 50-week schedule
             LoanScheduleGenerator::generate($newLoan);
 
+            AuditLogger::record($request->user(), 'loan.created', $newLoan, null, [
+                'loan_number'       => $loanNumber,
+                'principal_amount'  => (string) $newLoan->principal_amount,
+                'total_payable'     => (string) $newLoan->total_payable_amount,
+                'status'            => $newLoan->status,
+            ]);
+
             return $newLoan;
         });
 
@@ -149,6 +162,8 @@ class LoanController extends Controller
     {
         $loan = Loan::with(['customer', 'branch', 'staff', 'installments.allocations'])->findOrFail($id);
 
+        Gate::authorize('view', $loan);
+
         return response()->json([
             'success' => true,
             'data'    => new LoanResource($loan),
@@ -157,7 +172,9 @@ class LoanController extends Controller
 
     public function schedule(int $id): JsonResponse
     {
-        $loan = Loan::with('installments.allocations')->findOrFail($id);
+        $loan = Loan::with(['installments.allocations', 'customer'])->findOrFail($id);
+
+        Gate::authorize('view', $loan);
 
         $schedule = $loan->installments->map(function ($inst) {
             return [

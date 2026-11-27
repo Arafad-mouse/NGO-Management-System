@@ -2,7 +2,7 @@ import type { Collection, Customer, Loan, SavingsAccount } from "@/types";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { useOrgStore, useBranchStore, useStaffStore } from "@/store";
 import { Button } from "@/components/ui/button";
-import { Printer, Download, CheckCircle, ShieldCheck } from "lucide-react";
+import { Printer, Download, CheckCircle, ShieldCheck } from "@/lib/icons";
 
 interface ReceiptViewProps {
   collection: Collection;
@@ -65,11 +65,6 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
               {org.name}
             </h2>
           </div>
-          {org.nameBn && (
-            <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-              {org.nameBn}
-            </p>
-          )}
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
             {branch?.name || "Main"} Branch • Reg No: {org.registrationNo}
           </p>
@@ -81,7 +76,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
         {/* Receipt Title */}
         <div className="py-2.5 my-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-lg">
           <span className="text-xs font-bold uppercase tracking-widest text-teal-800 dark:text-teal-300">
-            Money Receipt / অর্থ জমা রশিদ
+            Money Receipt
           </span>
           <div className="text-[11px] text-slate-500 font-mono mt-0.5">
             Receipt No: <span className="font-semibold text-slate-800 dark:text-slate-200">{collection.receiptNo}</span>

@@ -1,10 +1,9 @@
 import React from "react";
 import { cn } from "@/lib/cn";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/lib/icons";
 
 interface StatCardProps {
   title: string;
-  titleBn?: string;
   value: string | number;
   subtitle?: string;
   icon?: LucideIcon;
@@ -64,7 +63,6 @@ const colorMap = {
 
 export const StatCard: React.FC<StatCardProps> = ({
   title,
-  titleBn,
   value,
   subtitle,
   icon: Icon,
@@ -91,11 +89,6 @@ export const StatCard: React.FC<StatCardProps> = ({
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {title}
             </span>
-            {titleBn && (
-              <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">
-                ({titleBn})
-              </span>
-            )}
           </div>
           <div className="text-2xl sm:text-3xl font-bold tracking-tight financial-value text-slate-900 dark:text-white">
             {value}

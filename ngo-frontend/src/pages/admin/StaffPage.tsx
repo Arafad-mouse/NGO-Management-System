@@ -24,7 +24,7 @@ import {
   Lock,
   CheckCircle2,
   ShieldAlert,
-} from "lucide-react";
+} from "@/lib/icons";
 import { getInitials } from "@/lib/utils";
 import { toast } from "@/components/ui/toast-system";
 import { RolesManagementModal } from "@/components/admin/RolesManagementModal";
@@ -129,7 +129,6 @@ export const StaffPage: React.FC = () => {
     useAuditStore.getState().logActivity({
       action: "STAFF_APPOINTED",
       actionTitle: "New Staff Appointed",
-      actionTitleBn: "নতুন কর্মকর্তা নিয়োগ",
       actorName: "HR Governance",
       actorRole: "admin",
       branchName: branches.find((b) => b.id === formData.branchId)?.name || "Central",
@@ -201,7 +200,7 @@ export const StaffPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Field Officers & Custom RBAC Roles / কর্মী ও রোলসমূহ
+              Field Officers & Custom RBAC Roles
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
               Appoint credit officers, manage route portfolios, and configure granular module permissions.
@@ -247,7 +246,7 @@ export const StaffPage: React.FC = () => {
                 onChange={(e) => setBranchFilter(e.target.value)}
                 className="w-full sm:w-auto rounded-xl border border-slate-200 bg-white p-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900"
               >
-                <option value="all">All Branches (সকল শাখা)</option>
+                <option value="all">All Branches</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -263,7 +262,6 @@ export const StaffPage: React.FC = () => {
           <EmptyState
             variant="general"
             title={search ? "No Staff Found" : "No Staff Appointed Yet"}
-            titleBn="কোনো কর্মকর্তা পাওয়া যায়নি"
             description="Appoint your first field credit officer or branch manager to start managing routes."
             actionText="+ Appoint Staff Member"
             onAction={handleStartAdd}
@@ -347,7 +345,7 @@ export const StaffPage: React.FC = () => {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
                 <UserCheck className="h-5 w-5" />
-                <span>Appoint Field Officer / নতুন কর্মী নিয়োগ</span>
+                <span>Appoint Field Officer</span>
               </DialogTitle>
             </DialogHeader>
 
@@ -389,9 +387,9 @@ export const StaffPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
                     className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900 mt-1"
                   >
-                    <option value="officer">Field Officer / মাঠ কর্মকর্তা</option>
-                    <option value="manager">Branch Manager / শাখা ব্যবস্থাপক</option>
-                    <option value="collector">Credit Collector / কিস্তি আদায়কারী</option>
+                    <option value="officer">Field Officer</option>
+                    <option value="manager">Branch Manager</option>
+                    <option value="collector">Credit Collector</option>
                   </select>
                 </div>
               </div>
@@ -399,7 +397,7 @@ export const StaffPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300">
-                    Phone (মোবাইল) *
+                    Phone *
                   </label>
                   <Input
                     value={formData.phone}
@@ -440,7 +438,7 @@ export const StaffPage: React.FC = () => {
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({b.nameBn})
+                      {b.name}
                     </option>
                   ))}
                 </select>
@@ -464,7 +462,7 @@ export const StaffPage: React.FC = () => {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
                 <Edit2 className="h-5 w-5" />
-                <span>Edit Staff & Role Assignment / কর্মী তথ্য সংশোধন</span>
+                <span>Edit Staff & Role Assignment</span>
               </DialogTitle>
             </DialogHeader>
 
@@ -501,8 +499,8 @@ export const StaffPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
                     className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900 mt-1"
                   >
-                    <option value="active">Active (সক্রিয়)</option>
-                    <option value="inactive">Inactive (নিষ্ক্রিয়)</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
                   </select>
                 </div>
               </div>

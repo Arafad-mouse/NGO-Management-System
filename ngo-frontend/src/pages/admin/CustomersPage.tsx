@@ -32,7 +32,7 @@ import {
   AlertCircle,
   CheckCircle2,
   UserCheck,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useNavigate } from "react-router-dom";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { TableSkeleton } from "@/components/ui/loading-state";
@@ -62,13 +62,12 @@ export const CustomersPage: React.FC = () => {
   // New Customer Form State & Validation
   const [formData, setFormData] = useState({
     name: "",
-    nameBn: "",
     phone: "",
     nid: "",
     address: "",
     branchId: "br-01",
     staffId: "st-02",
-    occupation: "Small Business / ক্ষুদ্র ব্যবসা",
+    occupation: "Small Business",
   });
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -119,7 +118,6 @@ export const CustomersPage: React.FC = () => {
 
     await addCustomer({
       name: formData.name.trim(),
-      nameBn: formData.nameBn.trim() || undefined,
       phone: formData.phone.trim(),
       nid: formData.nid.trim() || "19882691234567",
       address: formData.address.trim(),
@@ -136,13 +134,12 @@ export const CustomersPage: React.FC = () => {
     );
     setFormData({
       name: "",
-      nameBn: "",
       phone: "",
       nid: "",
       address: "",
       branchId: "br-01",
       staffId: "st-02",
-      occupation: "Small Business / ক্ষুদ্র ব্যবসা",
+      occupation: "Small Business",
     });
     setFormErrors({});
     setTouched({});
@@ -171,7 +168,7 @@ export const CustomersPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Customer Directory / সদস্য ও গ্রাহক তালিকা
+            Customer Directory
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Registered microfinance borrowers, savings account holders, and KYC profiles.
@@ -299,7 +296,6 @@ export const CustomersPage: React.FC = () => {
                     <EmptyState
                       variant="customers"
                       title={search || branchFilter !== "all" || statusFilter !== "all" ? "No Members Match Your Filters" : "No Members Enrolled Yet"}
-                      titleBn={search ? "অনুসন্ধান ফলাফল পাওয়া যায়নি" : "এখনো কোনো সদস্য নিবন্ধিত হয়নি"}
                       description={
                         search
                           ? `No members found for "${search}". Try adjusting your search or clear the filters.`
@@ -331,11 +327,6 @@ export const CustomersPage: React.FC = () => {
                             <span className="font-bold text-slate-900 dark:text-white">
                               {cust.name}
                             </span>
-                            {cust.nameBn && (
-                              <span className="text-[11px] text-slate-400 ml-1.5 font-normal">
-                                ({cust.nameBn})
-                              </span>
-                            )}
                             <div className="text-[10px] text-slate-400 font-mono">
                               {cust.customerId} • NID: {cust.nid}
                             </div>
@@ -420,7 +411,7 @@ export const CustomersPage: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserCheck className="h-5 w-5 text-teal-700" />
-              <span>Register New Member / নতুন সদস্য অন্তর্ভুক্তি</span>
+              <span>Register New Member</span>
             </DialogTitle>
           </DialogHeader>
 
@@ -444,22 +435,12 @@ export const CustomersPage: React.FC = () => {
                 )}
               </div>
 
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  নাম (বাংলায়)
-                </label>
-                <Input
-                  value={formData.nameBn}
-                  onChange={(e) => setFormData({ ...formData, nameBn: e.target.value })}
-                  placeholder="যেমন: রহিম আহমেদ"
-                />
-              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  Phone Number (মোবাইল) *
+                  Phone Number *
                 </label>
                 <Input
                   value={formData.phone}
@@ -477,7 +458,7 @@ export const CustomersPage: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  National ID (NID / স্মার্ট কার্ড)
+                  National ID (NID)
                 </label>
                 <Input
                   value={formData.nid}
@@ -524,7 +505,7 @@ export const CustomersPage: React.FC = () => {
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({b.nameBn})
+                      {b.name}
                     </option>
                   ))}
                 </select>
@@ -550,7 +531,7 @@ export const CustomersPage: React.FC = () => {
 
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300">
-                Primary Occupation / পেশা
+                Primary Occupation
               </label>
               <Input
                 value={formData.occupation}

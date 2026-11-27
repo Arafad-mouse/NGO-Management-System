@@ -30,7 +30,7 @@ import {
   FileText,
   Clock,
   Edit2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { TableSkeleton, CardSkeleton } from "@/components/ui/loading-state";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -62,7 +62,7 @@ export const LoansPage: React.FC = () => {
   const [principal, setPrincipal] = useState<number>(30000);
   const [serviceChargeRate, setServiceChargeRate] = useState<number>(10); // 10%
   const [durationWeeks, setDurationWeeks] = useState<number>(50);
-  const [purpose, setPurpose] = useState("Small Business Expansion / ক্ষুদ্র ব্যবসা সম্প্রসারণ");
+  const [purpose, setPurpose] = useState("Small Business Expansion");
   const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
 
   const numPrincipal = Math.max(0, Number(principal) || 0);
@@ -152,7 +152,7 @@ export const LoansPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Loan Portfolio / ঋণ হিসাব ব্যবস্থাপনা
+            Loan Portfolio
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Track microfinance credit disbursements, active weekly installments, and recovery health.
@@ -264,7 +264,6 @@ export const LoansPage: React.FC = () => {
                     <EmptyState
                       variant="loans"
                       title={search || statusFilter !== "all" ? "No Loans Match Your Filters" : "No Loans Disbursed Yet"}
-                      titleBn="এই ফিল্টারে কোনো ঋণ পাওয়া যায়নি"
                       description={
                         search
                           ? `No microfinance loans found for "${search}". Try adjusting the search terms or status filter.`
@@ -373,7 +372,7 @@ export const LoansPage: React.FC = () => {
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
-              <span>Disburse Loan / নতুন ঋণ প্রদান</span>
+              <span>Disburse Loan</span>
               <span className="text-xs font-normal text-slate-400">
                 Step {wizardStep} of 3
               </span>
@@ -384,7 +383,7 @@ export const LoansPage: React.FC = () => {
           {wizardStep === 1 && (
             <div className="space-y-3 pt-2">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                1. Select Eligible Borrower / গ্রাহক নির্বাচন করুন
+                1. Select Eligible Borrower
               </label>
               <Input
                 placeholder="Search member name, ID, phone..."
@@ -409,7 +408,7 @@ export const LoansPage: React.FC = () => {
                       }`}
                     >
                       <div>
-                        <div className="font-bold">{c.name} {c.nameBn ? `(${c.nameBn})` : ""}</div>
+                        <div className="font-bold">{c.name}</div>
                         <div className="text-[10px] text-slate-400 font-mono">
                           {c.customerId} • {c.phone} • {c.address}
                         </div>
@@ -451,7 +450,7 @@ export const LoansPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300">
-                    Principal Amount (৳) *
+                    Principal Amount *
                   </label>
                   <Input
                     type="number"
@@ -463,7 +462,7 @@ export const LoansPage: React.FC = () => {
                     className="font-bold financial-value text-sm mt-1"
                   />
                   {!isPrincipalValid && (
-                    <span className="text-[10px] text-rose-500">Min ৳5,000 - Max ৳500,000</span>
+                    <span className="text-[10px] text-rose-500">Min $5,000 - Max $500,000</span>
                   )}
                 </div>
 
@@ -518,12 +517,12 @@ export const LoansPage: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  Loan Purpose / ঋণের উদ্দেশ্য *
+                  Loan Purpose
                 </label>
                 <Input
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  placeholder="e.g. Grocery Shop Investment / মুদির দোকান বিনিয়োগ"
+                  placeholder="e.g. Grocery Shop Investment"
                   className="mt-1"
                 />
                 {!isPurposeValid && (

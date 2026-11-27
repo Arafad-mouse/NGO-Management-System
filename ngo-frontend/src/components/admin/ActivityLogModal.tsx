@@ -20,7 +20,7 @@ import {
   Clock,
   ArrowRight,
   Filter,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "@/components/ui/toast-system";
 
 export const ActivityLogModal: React.FC = () => {
@@ -173,12 +173,7 @@ export const ActivityLogModal: React.FC = () => {
                           <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                             {log.actionTitle}
                           </h4>
-                          {log.actionTitleBn && (
-                            <span className="text-xs text-slate-400 font-bengali">
-                              ({log.actionTitleBn})
-                            </span>
-                          )}
-                          <Badge variant="outline" className="text-[10px] font-mono">
+                                                    <Badge variant="outline" className="text-[10px] font-mono">
                             {log.action}
                           </Badge>
                         </div>

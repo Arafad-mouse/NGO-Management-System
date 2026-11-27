@@ -33,7 +33,7 @@ import {
   X,
   Sparkles,
   Camera,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export const UserProfilePage: React.FC = () => {
   const { user } = useAuthStore();
@@ -72,7 +72,6 @@ export const UserProfilePage: React.FC = () => {
     useAuditStore.getState().logActivity({
       action: "SETTINGS_UPDATED",
       actionTitle: "User Profile Updated",
-      actionTitleBn: "ব্যবহারকারী প্রোফাইল হালনাগাদ",
       actorName: name,
       actorRole: (user?.role as any) || "admin",
       branchName: branch?.name || "Head Office",
@@ -258,7 +257,7 @@ export const UserProfilePage: React.FC = () => {
                   Assigned Branch Office
                 </label>
                 <Input
-                  value={branch ? `${branch.name} (${branch.nameBn})` : "Central Administration"}
+                  value={branch ? `${branch.name}` : "Central Administration"}
                   disabled
                   className="mt-1 text-xs bg-slate-100 dark:bg-slate-800 text-slate-500"
                 />
@@ -333,9 +332,6 @@ export const UserProfilePage: React.FC = () => {
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
                       {meta.label}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-bengali">
-                      {meta.labelBn}
-                    </span>
                   </div>
 
                   <div className="flex flex-wrap gap-1">
@@ -351,7 +347,7 @@ export const UserProfilePage: React.FC = () => {
                           }`}
                         >
                           {has ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
-                          {ACTION_LABELS[act]?.labelBn || act}
+                          {ACTION_LABELS[act]?.label || act}
                         </span>
                       );
                     })}

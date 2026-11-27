@@ -1,13 +1,12 @@
 import React from "react";
 import { cn } from "@/lib/cn";
-import { Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { Loader2, RefreshCw, Sparkles } from "@/lib/icons";
 
 // ─── SPINNER COMPONENT ────────────────────────────────────────
 interface SpinnerProps {
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   label?: string;
-  labelBn?: string;
 }
 
 const sizeMap = {
@@ -21,7 +20,6 @@ export const Spinner: React.FC<SpinnerProps> = ({
   size = "md",
   className,
   label,
-  labelBn,
 }) => {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5">
@@ -32,16 +30,11 @@ export const Spinner: React.FC<SpinnerProps> = ({
           className
         )}
       />
-      {(label || labelBn) && (
+      {label && (
         <div className="text-center">
           {label && (
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               {label}
-            </p>
-          )}
-          {labelBn && (
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">
-              {labelBn}
             </p>
           )}
         </div>
@@ -147,7 +140,7 @@ export const FullPageLoader: React.FC<{
   subtitle?: string;
 }> = ({
   title = "Connecting to Microfinance Core Ledger...",
-  subtitle = "লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...",
+  subtitle = "Loading, please wait...",
 }) => {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-sm">
@@ -161,7 +154,7 @@ export const FullPageLoader: React.FC<{
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
           {title}
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-bengali">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           {subtitle}
         </p>
       </div>

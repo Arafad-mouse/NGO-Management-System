@@ -25,56 +25,65 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        // Dashboard & Metrics
-        Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
-        Route::get('/dashboard/trends', [DashboardController::class, 'trends']);
-
-        // Customers
+        // Read routes — all roles; record-level access enforced by Policies
         Route::get('/customers', [CustomerController::class, 'index']);
-        Route::post('/customers', [CustomerController::class, 'store']);
         Route::get('/customers/{id}', [CustomerController::class, 'show']);
-        Route::put('/customers/{id}', [CustomerController::class, 'update']);
-
-        // Loans & Schedule
         Route::get('/loans', [LoanController::class, 'index']);
-        Route::post('/loans', [LoanController::class, 'store']);
         Route::get('/loans/{id}', [LoanController::class, 'show']);
         Route::get('/loans/{id}/schedule', [LoanController::class, 'schedule']);
-
-        // Due Installments Recovery Queue
-        Route::get('/installments/due', [DueController::class, 'index']);
-
-        // Collections & Receipts
         Route::get('/collections', [CollectionController::class, 'index']);
-        Route::post('/collections', [CollectionController::class, 'store']);
         Route::get('/collections/{id}', [CollectionController::class, 'show']);
         Route::get('/collections/{id}/receipt', [CollectionController::class, 'receipt']);
-
-        // Savings Vault Accounts & Ledgers
         Route::get('/savings', [SavingsController::class, 'index']);
         Route::get('/savings/{id}', [SavingsController::class, 'show']);
-        Route::post('/savings/{id}/deposit', [SavingsController::class, 'deposit']);
-        Route::post('/savings/{id}/withdraw', [SavingsController::class, 'withdraw']);
 
-        // Branches
-        Route::get('/branches', [BranchController::class, 'index']);
-        Route::post('/branches', [BranchController::class, 'store']);
-        Route::get('/branches/{id}', [BranchController::class, 'show']);
-        Route::put('/branches/{id}', [BranchController::class, 'update']);
+        // Staff-level and above
+        Route::middleware('role:admin,manager,staff')->group(function () {
+            // Dashboard & Metrics (branch-wide data)
+            Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+            Route::get('/dashboard/trends', [DashboardController::class, 'trends']);
 
-        // Staff
-        Route::get('/staff', [StaffController::class, 'index']);
-        Route::post('/staff', [StaffController::class, 'store']);
-        Route::get('/staff/{id}', [StaffController::class, 'show']);
-        Route::put('/staff/{id}', [StaffController::class, 'update']);
+            // Customers
+            Route::post('/customers', [CustomerController::class, 'store']);
+            Route::put('/customers/{id}', [CustomerController::class, 'update']);
 
-        // Reports
-        Route::get('/reports/daily-collection', [ReportController::class, 'dailyCollection']);
-        Route::get('/reports/loan-portfolio', [ReportController::class, 'loanPortfolio']);
-        Route::get('/reports/savings', [ReportController::class, 'savingsLedger']);
-        Route::get('/reports/branch-audit', [ReportController::class, 'branchAudit']);
+            // Loans
+            Route::post('/loans', [LoanController::class, 'store']);
 
-        // Org Settings
-        Route::put('/settings', [SettingsController::class, 'update']);
+            // Due Installments Recovery Queue
+            Route::get('/installments/due', [DueController::class, 'index']);
+
+            // Collections
+            Route::post('/collections', [CollectionController::class, 'store']);
+
+            // Savings transactions
+            Route::post('/savings/{id}/deposit', [SavingsController::class, 'deposit']);
+            Route::post('/savings/{id}/withdraw', [SavingsController::class, 'withdraw']);
+
+            // Branches & Staff (reads)
+            Route::get('/branches', [BranchController::class, 'index']);
+            Route::get('/branches/{id}', [BranchController::class, 'show']);
+            Route::get('/staff', [StaffController::class, 'index']);
+            Route::get('/staff/{id}', [StaffController::class, 'show']);
+
+            // Reports
+            Route::get('/reports/daily-collection', [ReportController::class, 'dailyCollection']);
+            Route::get('/reports/loan-portfolio', [ReportController::class, 'loanPortfolio']);
+            Route::get('/reports/savings', [ReportController::class, 'savingsLedger']);
+            Route::get('/reports/branch-audit', [ReportController::class, 'branchAudit']);
+
+            // Staff management: admin + branch managers
+            Route::middleware('role:admin,manager')->group(function () {
+                Route::post('/staff', [StaffController::class, 'store']);
+                Route::put('/staff/{id}', [StaffController::class, 'update']);
+            });
+
+            // Branches & org settings: admin only
+            Route::middleware('role:admin')->group(function () {
+                Route::post('/branches', [BranchController::class, 'store']);
+                Route::put('/branches/{id}', [BranchController::class, 'update']);
+                Route::put('/settings', [SettingsController::class, 'update']);
+            });
+        });
     });
 });

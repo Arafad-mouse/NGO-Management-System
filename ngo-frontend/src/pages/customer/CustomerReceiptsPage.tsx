@@ -10,7 +10,7 @@ import {
   Eye,
   CheckCircle2,
   Calendar,
-} from "lucide-react";
+} from "@/lib/icons";
 import { ReceiptView } from "@/components/collection/ReceiptView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Collection } from "@/types";
@@ -34,7 +34,7 @@ export const CustomerReceiptsPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              My Payment Receipts / আমার জমার রশিদ
+              My Payment Receipts
             </h1>
             <Badge variant="default" className="text-xs">
               {custCollections.length} Verified

@@ -29,7 +29,7 @@ import {
   Landmark,
   User as UserIcon,
   Zap,
-} from "lucide-react";
+} from "@/lib/icons";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface CombinedCollectionModalProps {
@@ -188,7 +188,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span className="text-lg font-bold text-slate-900 dark:text-white">
-              Combined Collection / যৌথ কিস্তি ও সঞ্চয় আদায়
+              Combined Collection
             </span>
             <Badge variant="default" className="text-xs">
               Instant Dual Account Settlement
@@ -210,7 +210,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
               {!selectedCustomer ? (
                 <div className="space-y-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Select Member / গ্রাহক নির্বাচন করুন
+                    Select Member
                   </label>
                   <Input
                     placeholder="Search name, ID (CUS-1024), phone number..."
@@ -241,7 +241,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                               </div>
                               <div>
                                 <div className="font-semibold text-xs text-slate-800 dark:text-slate-100">
-                                  {cust.name} {cust.nameBn ? `(${cust.nameBn})` : ""}
+                                  {cust.name}
                                 </div>
                                 <div className="text-[10px] text-slate-500 font-mono">
                                   {cust.customerId} • {cust.phone}
@@ -302,7 +302,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                     <div>
                       <span className="text-slate-500 text-[11px]">Loan Outstanding:</span>
                       <div className="font-bold text-slate-800 dark:text-slate-200 financial-value">
-                        {activeLoan ? formatCurrency(activeLoan.outstanding) : "৳0 (No Loan)"}
+                        {activeLoan ? formatCurrency(activeLoan.outstanding) : "$0 (No Loan)"}
                       </div>
                     </div>
                     <div>
@@ -314,7 +314,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                     <div>
                       <span className="text-slate-500 text-[11px]">Installment Due:</span>
                       <div className="font-bold text-teal-800 dark:text-teal-300 financial-value">
-                        {nextInstallment ? formatCurrency(nextInstallment.expected) : "৳0"}
+                        {nextInstallment ? formatCurrency(nextInstallment.expected) : "$0"}
                       </div>
                     </div>
                   </div>
@@ -361,7 +361,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                       }}
                       className="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-medium text-emerald-900 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 cursor-pointer"
                     >
-                      Savings Only (৳500)
+                      Savings Only
                     </button>
                   </div>
 
@@ -377,7 +377,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                           <Landmark className="h-4 w-4 text-teal-700" />
-                          Loan Installment / ঋণের কিস্তি
+                          Loan Installment
                         </label>
                         {nextInstallment && (
                           <span className="text-[10px] text-slate-500">
@@ -420,7 +420,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                           <Banknote className="h-4 w-4 text-emerald-600" />
-                          Savings Contribution / সঞ্চয় জমা
+                          Savings Contribution
                         </label>
                         <span className="text-[10px] text-slate-500">
                           Current: {formatCurrency(savingsAccount?.balance || 0)}
@@ -450,11 +450,11 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                   {/* Payment Method Selector */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Payment Mode / পরিশোধ মাধ্যম
+                      Payment Mode
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       {[
-                        { id: "cash", label: "Cash / নগদ", icon: Banknote },
+                        { id: "cash", label: "Cash", icon: Banknote },
                         { id: "mobile_banking", label: "bKash / Nagad", icon: Smartphone },
                         { id: "bank", label: "Bank Transfer", icon: Landmark },
                       ].map((item) => {
@@ -621,7 +621,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
               <div className="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-200">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
                 <div>
-                  <div className="font-bold text-xs">Collection Successful! / আদায় সফল হয়েছে</div>
+                  <div className="font-bold text-xs">Collection Successful!</div>
                   <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
                     Receipt #{createdCollection.receiptNo} generated and ledger updated.
                   </div>

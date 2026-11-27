@@ -1,6 +1,6 @@
 import React from "react";
 import { formatCurrency } from "@/lib/utils";
-import { ArrowDownRight, ArrowDownLeft, Landmark, PiggyBank, CheckCircle2 } from "lucide-react";
+import { ArrowDownRight, ArrowDownLeft, Landmark, PiggyBank, CheckCircle2 } from "@/lib/icons";
 import { motion } from "framer-motion";
 
 interface AccountAllocationVizProps {
@@ -25,7 +25,7 @@ export const AccountAllocationViz: React.FC<AccountAllocationVizProps> = ({
     <div className="rounded-2xl border border-teal-200/80 bg-linear-to-b from-teal-50/70 to-slate-50/50 p-4 dark:border-teal-900/50 dark:from-teal-950/30 dark:to-slate-900/40">
       <div className="text-center mb-3">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-800 dark:text-teal-300">
-          Account Allocation Preview / হিসাব বণ্টন
+          Account Allocation Preview
         </span>
         <div className="text-xl font-bold financial-value text-slate-900 dark:text-white mt-0.5">
           {formatCurrency(totalAmount)}

@@ -25,7 +25,7 @@ import {
   PiggyBank,
   Users,
   Search,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "@/components/ui/toast-system";
 
 type ReportType = "daily_collection" | "loan_portfolio" | "savings_ledger" | "branch_audit";
@@ -106,7 +106,7 @@ export const ReportsPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Institutional Reports / অডিট ও রিপোর্ট
+              Institutional Reports
             </h1>
             <Badge variant="default" className="text-xs">Financial Audit Grade</Badge>
           </div>
@@ -135,7 +135,7 @@ export const ReportsPage: React.FC = () => {
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
-          <FileText className="h-4 w-4" /> Daily Collection Sheet (দৈনিক আদায়)
+          <FileText className="h-4 w-4" /> Daily Collection Sheet
         </button>
 
         <button
@@ -146,7 +146,7 @@ export const ReportsPage: React.FC = () => {
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
-          <CreditCard className="h-4 w-4" /> Loan Portfolio Quality (ঋণ পোর্টফোলিও)
+          <CreditCard className="h-4 w-4" /> Loan Portfolio Quality
         </button>
 
         <button
@@ -157,7 +157,7 @@ export const ReportsPage: React.FC = () => {
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
-          <PiggyBank className="h-4 w-4" /> Member Savings Vault (সঞ্চয় হিসাব)
+          <PiggyBank className="h-4 w-4" /> Member Savings Vault
         </button>
 
         <button
@@ -168,7 +168,7 @@ export const ReportsPage: React.FC = () => {
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
-          <Building2 className="h-4 w-4" /> Branch Performance Matrix (শাখা অডিট)
+          <Building2 className="h-4 w-4" /> Branch Performance Matrix
         </button>
       </div>
 
@@ -199,10 +199,10 @@ export const ReportsPage: React.FC = () => {
               onChange={(e) => setSelectedBranch(e.target.value)}
               className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-800 dark:bg-slate-900"
             >
-              <option value="all">All Branches (সকল শাখা)</option>
+              <option value="all">All Branches</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name} ({b.nameBn})
+                  {b.name}
                 </option>
               ))}
             </select>
@@ -240,7 +240,7 @@ export const ReportsPage: React.FC = () => {
                   {org.name}
                 </h2>
                 <p className="text-xs text-teal-700 dark:text-teal-400 font-medium">
-                  {org.nameBn} • Microfinance Regulatory Authority Reg: {org.registrationNo}
+                  Microfinance Regulatory Authority Reg: {org.registrationNo}
                 </p>
                 <p className="text-[11px] text-slate-400">
                   {org.address} • Phone: {org.phone}
@@ -474,7 +474,7 @@ export const ReportsPage: React.FC = () => {
                   return (
                     <tr key={b.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                       <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">
-                        {b.name} <span className="text-[10px] font-normal text-slate-400">({b.nameBn})</span>
+                        {b.name}
                       </td>
                       <td className="py-3 px-3">{manager?.name}</td>
                       <td className="py-3 px-3 text-center font-bold">{brCustomers.length}</td>

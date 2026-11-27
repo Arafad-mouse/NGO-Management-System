@@ -5,7 +5,7 @@ import { Topbar } from "./Topbar";
 import { GlobalSearch } from "./GlobalSearch";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { ToastContainer } from "@/components/ui/toast-system";
-import { X } from "lucide-react";
+import { X } from "@/lib/icons";
 
 export const AppLayout: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);

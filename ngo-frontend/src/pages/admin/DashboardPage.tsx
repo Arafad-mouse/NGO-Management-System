@@ -32,7 +32,7 @@ import {
   Calendar,
   Layers,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -223,7 +223,7 @@ export const DashboardPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Executive Financial Overview / নির্বাহী ড্যাশবোর্ড
+              Executive Financial Overview
             </h1>
             <Badge variant="default" className="text-xs">Live System</Badge>
           </div>
@@ -262,7 +262,6 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Today's Combined Collection"
-          titleBn="আজকের মোট আদায়"
           value={formatCurrency(todayTotal)}
           variant="teal"
           icon={HandCoins}
@@ -272,7 +271,6 @@ export const DashboardPage: React.FC = () => {
 
         <StatCard
           title="Active Loan Portfolio"
-          titleBn="মোট বিতরণকৃত ঋণ স্থিতি"
           value={formatCurrency(totalOutstanding)}
           variant="amber"
           icon={CreditCard}
@@ -281,17 +279,15 @@ export const DashboardPage: React.FC = () => {
 
         <StatCard
           title="Member Savings Vault"
-          titleBn="সদস্য মোট সঞ্চয় তহবিল"
           value={formatCurrency(totalSavings)}
           variant="emerald"
           icon={PiggyBank}
-          trend={{ value: "+৳18,500 this week", isPositive: true }}
+          trend={{ value: "+$18,500 this week", isPositive: true }}
           subtitle="Total member deposits in vault"
         />
 
         <StatCard
           title="Collection Efficiency"
-          titleBn="আজকের আদায় হার"
           value="96.4%"
           variant="indigo"
           icon={TrendingUp}
@@ -309,7 +305,7 @@ export const DashboardPage: React.FC = () => {
                 <TrendingUp className="h-4 w-4" />
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                Collection Performance & Trend / আদায় পারফরম্যান্স ও প্রবণতা
+                Collection Performance & Trend
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -385,7 +381,7 @@ export const DashboardPage: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-              Period Inflow (মোট আদায়)
+              Period Inflow
             </span>
             <div className="text-lg font-extrabold text-teal-900 dark:text-teal-200 financial-value mt-0.5">
               {formatCurrency(trendTotalInflow)}
@@ -441,7 +437,7 @@ export const DashboardPage: React.FC = () => {
                 <YAxis
                   tick={{ fontSize: 11 }}
                   stroke="#94a3b8"
-                  tickFormatter={(v) => `৳${(v / 1000).toLocaleString()}k`}
+                  tickFormatter={(v) => `$${(v / 1000).toLocaleString()}k`}
                 />
                 <Tooltip
                   formatter={(value: any) => [formatCurrency(Number(value)), ""]}
@@ -481,7 +477,7 @@ export const DashboardPage: React.FC = () => {
                 <YAxis
                   tick={{ fontSize: 11 }}
                   stroke="#94a3b8"
-                  tickFormatter={(v) => `৳${(v / 1000).toLocaleString()}k`}
+                  tickFormatter={(v) => `$${(v / 1000).toLocaleString()}k`}
                 />
                 <Tooltip
                   formatter={(value: any) => [formatCurrency(Number(value)), ""]}
@@ -509,7 +505,7 @@ export const DashboardPage: React.FC = () => {
                 <CalendarCheck className="h-5 w-5 text-teal-700" />
                 <div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-                    Today's Due Recovery Queue / আজকের আদায় তালিকা
+                    Today's Due Recovery Queue
                   </h3>
                   <span className="text-[11px] text-slate-400">
                     {dueItems.length} members scheduled for weekly collection

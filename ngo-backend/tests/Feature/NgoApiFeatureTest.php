@@ -76,7 +76,7 @@ class NgoApiFeatureTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->postJson('/api/v1/customers', [
             'name'      => 'Amina Khatun',
-            'name_bn'   => 'আমিনা খাতুন',
+            'name_bn'   => 'Amina Khatun',
             'phone'     => '01799887766',
             'nid'       => '19951234567890123',
             'address'   => 'Rayerbazar, Dhaka',

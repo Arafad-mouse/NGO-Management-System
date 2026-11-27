@@ -9,17 +9,15 @@ import {
   Search,
   FolderOpen,
   Plus,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+} from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 import { Button } from "./button";
 
 export type EmptyStateVariant = "customers" | "loans" | "savings" | "collections" | "search" | "general";
 
 interface EmptyStateProps {
   title: string;
-  titleBn?: string;
   description: string;
-  descriptionBn?: string;
   variant?: EmptyStateVariant;
   icon?: LucideIcon;
   actionText?: string;
@@ -41,9 +39,7 @@ const variantIconMap: Record<EmptyStateVariant, LucideIcon> = {
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
   title,
-  titleBn,
   description,
-  descriptionBn,
   variant = "general",
   icon,
   actionText,
@@ -68,20 +64,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-1">
         {title}
-        {titleBn && (
-          <span className="block text-xs font-normal text-slate-500 dark:text-slate-400 font-bengali mt-0.5">
-            {titleBn}
-          </span>
-        )}
       </h3>
 
       <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
         {description}
-        {descriptionBn && (
-          <span className="block text-xs text-slate-400 dark:text-slate-500 font-bengali mt-1">
-            {descriptionBn}
-          </span>
-        )}
       </p>
 
       {(onAction || onSecondaryAction) && (

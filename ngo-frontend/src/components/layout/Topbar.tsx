@@ -22,7 +22,7 @@ import {
   RefreshCw,
   FileCheck2,
   ShieldAlert,
-} from "lucide-react";
+} from "@/lib/icons";
 import { NotificationCenter } from "./NotificationCenter";
 import { ActivityLogModal } from "@/components/admin/ActivityLogModal";
 import { ErrorLogInspectorModal } from "@/components/admin/ErrorLogInspectorModal";
@@ -192,7 +192,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                       : "hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
-                  All Branches (সর্বমোট)
+                  All Branches
                 </div>
                 {branches.map((b) => (
                   <div
@@ -207,7 +207,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                         : "hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
-                    {b.name} ({b.nameBn})
+                    {b.name}
                   </div>
                 ))}
               </div>
@@ -254,7 +254,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         <button
           onClick={openAuditModal}
           className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-teal-300 transition-colors cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
-          title="Activity Log & Audit Trail (কার্যক্রম লগ)"
+          title="Activity Log & Audit Trail"
           aria-label="Open Activity Audit Trail"
         >
           <FileCheck2 className="h-4 w-4" />
@@ -264,7 +264,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         <button
           onClick={openErrorModal}
           className="relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400 transition-colors cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
-          title="Error Log & System Inspector (ত্রুটি পরিদর্শক)"
+          title="Error Log & System Inspector"
           aria-label="Open Error Log Inspector"
         >
           <ShieldAlert className="h-4 w-4" />
