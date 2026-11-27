@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
   Calendar,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export const CustomerSavingsPage: React.FC = () => {
   const currentUser = useAuthStore((s) => s.user);
@@ -35,7 +35,7 @@ export const CustomerSavingsPage: React.FC = () => {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            My Savings Vault / আমার সঞ্চয় হিসাব
+            My Savings Vault
           </h1>
           <Badge variant="default" className="text-xs bg-emerald-700 text-white">
             Active Member Vault
@@ -81,10 +81,10 @@ export const CustomerSavingsPage: React.FC = () => {
               Contribution Rule
             </span>
             <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              ৳200 / Week
+              $200 / Week
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Monthly target: ৳{savings.monthlyContribution}
+              Monthly target: ${savings.monthlyContribution}
             </p>
           </div>
 

@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         // 1. Org Settings
         OrgSetting::create([
             'name'            => 'ASHA Microfinance NGO',
-            'name_bn'         => 'আশা ক্ষুদ্রঋণ সংস্থা',
+            'name_bn'         => 'ASHA Microfinance',
             'tagline'         => 'Empowering Communities, Transforming Lives',
             'registration_no' => 'MRA-REG-2018-0924',
             'phone'           => '16255',
@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         $branchDhanmondi = Branch::create([
             'code'    => 'BR-01',
             'name'    => 'Dhanmondi Branch',
-            'name_bn' => 'ধানমন্ডি শাখা',
+            'name_bn' => 'Dhanmondi Branch',
             'address' => 'House 42, Road 7A, Dhanmondi, Dhaka',
             'phone'   => '01711-100001',
             'email'   => 'dhanmondi@asha-ngo.org',
@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
         $branchMirpur = Branch::create([
             'code'    => 'BR-02',
             'name'    => 'Mirpur Branch',
-            'name_bn' => 'মিরপুর শাখা',
+            'name_bn' => 'Mirpur Branch',
             'address' => 'Plot 12, Section 10, Mirpur, Dhaka',
             'phone'   => '01711-100002',
             'email'   => 'mirpur@asha-ngo.org',
@@ -56,7 +56,7 @@ class DatabaseSeeder extends Seeder
         $branchUttara = Branch::create([
             'code'    => 'BR-03',
             'name'    => 'Uttara Branch',
-            'name_bn' => 'উত্তরা শাখা',
+            'name_bn' => 'Uttara Branch',
             'address' => 'Sector 3, Uttara, Dhaka',
             'phone'   => '01711-100003',
             'email'   => 'uttara@asha-ngo.org',
@@ -102,7 +102,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code'       => 'CUS-1024',
                 'name'       => 'Rahima Begum',
-                'name_bn'    => 'রহিমা বেগম',
+                'name_bn'    => 'Rahima Begum',
                 'phone'      => '01712-345678',
                 'nid'        => '19872691234567890',
                 'address'    => 'Ward 4, Jafrabad, Rayerbazar, Dhaka',
@@ -116,7 +116,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code'       => 'CUS-1025',
                 'name'       => 'Fatema Khatun',
-                'name_bn'    => 'ফাতেমা খাতুন',
+                'name_bn'    => 'Fatema Khatun',
                 'phone'      => '01819-876543',
                 'nid'        => '19902699876543210',
                 'address'    => 'Block C, Section 11, Mirpur, Dhaka',
@@ -130,7 +130,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code'       => 'CUS-1026',
                 'name'       => 'Anwara Begum',
-                'name_bn'    => 'আনোয়ারা বেগম',
+                'name_bn'    => 'Anowara Begum',
                 'phone'      => '01911-223344',
                 'nid'        => '19852691122334455',
                 'address'    => 'Sankar, West Dhanmondi, Dhaka',
@@ -144,7 +144,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code'       => 'CUS-1027',
                 'name'       => 'Jahanara Alam',
-                'name_bn'    => 'জাহানারা আলম',
+                'name_bn'    => 'Jahanara Alam',
                 'phone'      => '01677-556677',
                 'nid'        => '19922695566778899',
                 'address'    => 'Sector 7, Road 12, Uttara, Dhaka',
@@ -158,7 +158,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code'       => 'CUS-1028',
                 'name'       => 'Sultana Razia',
-                'name_bn'    => 'সুলতানা রাজিয়া',
+                'name_bn'    => 'Sultana Razia',
                 'phone'      => '01552-998877',
                 'nid'        => '19882699988776655',
                 'address'    => 'Hazaribagh Tannery Area, Dhaka',

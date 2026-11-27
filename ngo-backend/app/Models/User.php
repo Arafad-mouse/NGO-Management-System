@@ -20,6 +20,7 @@ class User extends Authenticatable
         'password',
         'branch_id',
         'role',
+        'loan_approval_limit',
         'staff_code',
         'status',
         'last_login_at',
@@ -57,6 +58,11 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
     }
 
     public function isStaff(): bool

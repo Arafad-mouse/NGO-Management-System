@@ -19,7 +19,6 @@ export interface AuditLogEntry {
   id: string;
   action: AuditActionType;
   actionTitle: string;
-  actionTitleBn: string;
   actorName: string;
   actorRole: "admin" | "staff" | "customer" | "system";
   branchName: string;
@@ -57,13 +56,12 @@ const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
     id: "aud-001",
     action: "COLLECTION_PROCESSED",
     actionTitle: "Combined Field Collection",
-    actionTitleBn: "যৌথ কিস্তি ও সঞ্চয় আদায়",
     actorName: "Kamal Hossain (Officer)",
     actorRole: "staff",
     branchName: "Dhanmondi Main Branch",
     targetEntity: "Customer: Rahima Begum",
     targetId: "CUS-1024",
-    details: "Collected ৳750 (Loan installment ৳550 + Weekly savings ৳200). Digital receipt #COL-20260825-00124 issued.",
+    details: "Collected $750. Digital receipt #COL-20260825-00124 issued.",
     amount: 750,
     ipAddress: "103.205.180.45 (Mobile POS)",
     timestamp: "2026-08-25T14:30:00Z",
@@ -73,13 +71,12 @@ const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
     id: "aud-002",
     action: "LOAN_DISBURSED",
     actionTitle: "Weekly Microcredit Disbursed",
-    actionTitleBn: "ক্ষুদ্রঋণ বিতরণ সম্পন্ন",
     actorName: "Nurul Islam (Director)",
     actorRole: "admin",
     branchName: "Mirpur Branch",
     targetEntity: "Customer: Jahanara Alam",
     targetId: "CUS-1027",
-    details: "Disbursed ৳40,000 principal at 10% declining rate for 50 weeks. Weekly installment: ৳880.",
+    details: "Disbursed $40,000 principal at 10% declining rate for 50 weeks. Weekly installment: $880.",
     amount: 40000,
     ipAddress: "192.168.1.10 (HQ Terminal)",
     timestamp: "2026-08-25T11:15:00Z",
@@ -89,7 +86,6 @@ const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
     id: "aud-003",
     action: "MEMBER_REGISTERED",
     actionTitle: "New Borrower KYC Enrolled",
-    actionTitleBn: "নতুন গ্রাহক নিবন্ধন ও কেওয়াইসি",
     actorName: "Kamal Hossain (Officer)",
     actorRole: "staff",
     branchName: "Dhanmondi Main Branch",
@@ -104,13 +100,12 @@ const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
     id: "aud-004",
     action: "SAVINGS_WITHDRAWAL",
     actionTitle: "Member Savings Withdrawal",
-    actionTitleBn: "গ্রাহক সঞ্চয় উত্তোলন",
     actorName: "Nurul Islam (Director)",
     actorRole: "admin",
     branchName: "Dhanmondi Main Branch",
     targetEntity: "Customer: Fatema Khatun",
     targetId: "CUS-1025",
-    details: "Approved maturity withdrawal of ৳3,500. Account balance debited.",
+    details: "Approved maturity withdrawal of $3,500. Account balance debited.",
     amount: 3500,
     ipAddress: "192.168.1.10",
     timestamp: "2026-08-24T16:20:00Z",
@@ -120,7 +115,6 @@ const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
     id: "aud-005",
     action: "SETTINGS_UPDATED",
     actionTitle: "Organization Profile Updated",
-    actionTitleBn: "প্রাতিষ্ঠানিক সেটিংস হালনাগাদ",
     actorName: "Nurul Islam (Director)",
     actorRole: "admin",
     branchName: "Head Office",

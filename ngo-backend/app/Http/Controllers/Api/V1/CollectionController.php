@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CollectionResource;
 use App\Models\Collection;
+use App\Models\Customer;
 use App\Models\OrgSetting;
 use App\Services\ProcessCollectionService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
 class CollectionController extends Controller
@@ -23,7 +25,9 @@ class CollectionController extends Controller
         $user = $request->user();
         $query = Collection::with(['customer', 'branch', 'staff', 'allocations.loan', 'allocations.installment', 'allocations.savingsAccount']);
 
-        if ($user && $user->role === 'staff') {
+        if ($user->isCustomer()) {
+            $query->whereHas('customer', fn($q) => $q->where('user_id', $user->id));
+        } elseif (in_array($user->role, ['manager', 'staff'], true)) {
             $query->where('branch_id', $user->branch_id);
         } elseif ($request->filled('branch_id')) {
             $query->where('branch_id', $request->query('branch_id'));
@@ -76,6 +80,8 @@ class CollectionController extends Controller
             'idempotency_key'   => 'nullable|string|max:64',
         ]);
 
+        Gate::authorize('interact', Customer::findOrFail($validated['customer_id']));
+
         try {
             $collection = $this->collectionService->execute($validated, $request->user());
 
@@ -110,6 +116,8 @@ class CollectionController extends Controller
             'allocations.savingsAccount',
         ])->findOrFail($id);
 
+        Gate::authorize('view', $collection);
+
         return response()->json([
             'success' => true,
             'data'    => new CollectionResource($collection),
@@ -127,6 +135,8 @@ class CollectionController extends Controller
             'allocations.savingsAccount',
         ])->findOrFail($id);
 
+        Gate::authorize('view', $collection);
+
         $org = OrgSetting::first();
         $loanAlloc = $collection->allocations->firstWhere('type', 'loan');
         $savingsAlloc = $collection->allocations->firstWhere('type', 'savings');
@@ -136,7 +146,7 @@ class CollectionController extends Controller
             'data'    => [
                 'organization' => [
                     'name'           => $org?->name ?? 'ASHA Microfinance NGO',
-                    'nameBn'         => $org?->name_bn ?? 'আশা ক্ষুদ্রঋণ সংস্থা',
+                    'nameBn'         => $org?->name_bn ?? 'ASHA Microfinance',
                     'registrationNo' => $org?->registration_no ?? 'MRA-REG-2018-0924',
                     'helpline'       => $org?->phone ?? '16255',
                     'address'        => $org?->address ?? 'Level 4, Asha Bhaban, Ring Road, Mohammadpur, Dhaka-1207',

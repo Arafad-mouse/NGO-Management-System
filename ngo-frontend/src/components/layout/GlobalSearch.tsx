@@ -15,7 +15,7 @@ import {
   Receipt,
   ArrowRight,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 
 interface GlobalSearchProps {
   isOpen: boolean;

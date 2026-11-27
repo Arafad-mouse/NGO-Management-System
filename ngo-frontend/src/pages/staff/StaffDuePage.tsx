@@ -12,7 +12,7 @@ import {
   Phone,
   MapPin,
   CheckCircle2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 
 export const StaffDuePage: React.FC = () => {
@@ -40,7 +40,7 @@ export const StaffDuePage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Field Due Recovery / বকেয়া কিস্তি আদায়
+              Field Due Recovery
             </h1>
             <Badge variant="warning" className="text-xs">
               {dueItems.length} Pending
@@ -102,7 +102,7 @@ export const StaffDuePage: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                   <span>Mandatory Weekly Savings</span>
-                  <span className="font-semibold financial-value">৳200</span>
+                  <span className="font-semibold financial-value">$200</span>
                 </div>
                 <div className="border-t border-slate-200 dark:border-slate-700 pt-1.5 flex justify-between font-bold text-teal-900 dark:text-teal-200">
                   <span>Total Scheduled</span>

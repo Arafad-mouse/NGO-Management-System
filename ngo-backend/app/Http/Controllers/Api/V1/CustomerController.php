@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CustomerResource;
 use App\Models\Customer;
 use App\Models\SavingsAccount;
+use App\Services\AuditLogger;
+use App\Services\SequenceService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class CustomerController extends Controller
 {
@@ -18,7 +21,9 @@ class CustomerController extends Controller
         $user = $request->user();
         $query = Customer::with(['branch', 'staff', 'savingsAccount', 'activeLoan']);
 
-        if ($user && $user->role === 'staff') {
+        if ($user->isCustomer()) {
+            $query->where('user_id', $user->id);
+        } elseif (in_array($user->role, ['manager', 'staff'], true)) {
             $query->where('branch_id', $user->branch_id);
         } elseif ($request->filled('branch_id')) {
             $query->where('branch_id', $request->query('branch_id'));
@@ -67,10 +72,11 @@ class CustomerController extends Controller
             'emergency_contact' => 'nullable|string|max:100',
         ]);
 
-        $customer = DB::transaction(function () use ($validated) {
-            // Generate customer code CUS-XXXX
-            $lastId = DB::table('customers')->max('id') ?? 0;
-            $code = 'CUS-' . str_pad((string) ($lastId + 1001), 4, '0', STR_PAD_LEFT);
+        Gate::authorize('create', [Customer::class, (int) $validated['branch_id']]);
+
+        $customer = DB::transaction(function () use ($validated, $request) {
+            $custSeq = SequenceService::next('customer_code');
+            $code = 'CUS-' . str_pad((string) $custSeq, 4, '0', STR_PAD_LEFT);
 
             $cust = Customer::create([
                 'customer_code'     => $code,
@@ -88,8 +94,10 @@ class CustomerController extends Controller
                 'registered_at'     => Carbon::now('Asia/Dhaka'),
             ]);
 
+            AuditLogger::record($request->user(), 'customer.created', $cust, null, $cust->only(['customer_code', 'name', 'phone', 'branch_id']));
+
             // Auto-create savings vault account SAV-XXXX
-            $savCode = 'SAV-' . str_pad((string) ($lastId + 1001), 4, '0', STR_PAD_LEFT);
+            $savCode = 'SAV-' . str_pad((string) SequenceService::next('savings_account'), 4, '0', STR_PAD_LEFT);
             SavingsAccount::create([
                 'customer_id'          => $cust->id,
                 'branch_id'            => $cust->branch_id,
@@ -120,6 +128,8 @@ class CustomerController extends Controller
             'collections' => fn($q) => $q->orderBy('id', 'desc')->take(20),
         ])->findOrFail($id);
 
+        Gate::authorize('view', $customer);
+
         return response()->json([
             'success' => true,
             'data'    => new CustomerResource($customer),
@@ -129,6 +139,8 @@ class CustomerController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $customer = Customer::findOrFail($id);
+
+        Gate::authorize('update', $customer);
 
         $validated = $request->validate([
             'name'              => 'sometimes|required|string|max:100',
@@ -141,7 +153,10 @@ class CustomerController extends Controller
             'status'            => 'sometimes|required|in:active,inactive,blacklisted',
         ]);
 
+        $old = $customer->only(['name', 'phone', 'address', 'status']);
         $customer->update($validated);
+
+        AuditLogger::record($request->user(), 'customer.updated', $customer, $old, $validated);
 
         return response()->json([
             'success' => true,

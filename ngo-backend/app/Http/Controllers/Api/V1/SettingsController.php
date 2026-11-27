@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\OrgSetting;
+use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,7 @@ class SettingsController extends Controller
         if (!$org) {
             $org = OrgSetting::create([
                 'name'            => 'ASHA Microfinance NGO',
-                'name_bn'         => 'আশা ক্ষুদ্রঋণ সংস্থা',
+                'name_bn'         => 'ASHA Microfinance',
                 'tagline'         => 'Empowering Communities, Transforming Lives',
                 'registration_no' => 'MRA-REG-2018-0924',
                 'phone'           => '16255',
@@ -57,6 +58,8 @@ class SettingsController extends Controller
         $org = OrgSetting::first() ?? new OrgSetting();
         $org->fill($validated);
         $org->save();
+
+        AuditLogger::record($request->user(), 'settings.updated', $org, null, $validated);
 
         return response()->json([
             'success' => true,

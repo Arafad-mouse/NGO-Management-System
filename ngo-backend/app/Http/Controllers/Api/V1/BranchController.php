@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BranchResource;
 use App\Models\Branch;
+use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -34,6 +35,8 @@ class BranchController extends Controller
         ]);
 
         $branch = Branch::create($validated);
+
+        AuditLogger::record($request->user(), 'branch.created', $branch, null, $validated);
 
         return response()->json([
             'success' => true,
@@ -65,7 +68,10 @@ class BranchController extends Controller
             'status'  => 'sometimes|required|in:active,inactive',
         ]);
 
+        $old = $branch->only(['name', 'address', 'phone', 'status']);
         $branch->update($validated);
+
+        AuditLogger::record($request->user(), 'branch.updated', $branch, $old, $validated);
 
         return response()->json([
             'success' => true,

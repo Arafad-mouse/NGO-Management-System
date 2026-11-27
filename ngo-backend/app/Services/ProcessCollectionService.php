@@ -114,11 +114,11 @@ class ProcessCollectionService
                 $installmentRemaining = bcsub((string) $installment->expected_amount, $installmentPaidSoFar, 2);
 
                 if (bccomp($loanAmount, $installmentRemaining, 2) > 0) {
-                    throw new InvalidArgumentException("Loan repayment amount (৳{$loanAmount}) exceeds remaining installment balance (৳{$installmentRemaining}).");
+                    throw new InvalidArgumentException("Loan repayment amount (${$loanAmount}) exceeds remaining installment balance (${$installmentRemaining}).");
                 }
 
                 if (bccomp($loanAmount, $loanBalanceBefore, 2) > 0) {
-                    throw new InvalidArgumentException("Loan repayment amount (৳{$loanAmount}) exceeds total loan outstanding (৳{$loanBalanceBefore}).");
+                    throw new InvalidArgumentException("Loan repayment amount (${$loanAmount}) exceeds total loan outstanding (${$loanBalanceBefore}).");
                 }
             }
 

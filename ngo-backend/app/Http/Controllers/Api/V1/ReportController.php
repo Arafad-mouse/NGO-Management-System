@@ -16,10 +16,20 @@ use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
+    // Staff/managers are locked to their own branch in every report.
+    private function scopedBranchId(Request $request): ?int
+    {
+        $user = $request->user();
+
+        return in_array($user->role, ['manager', 'staff'], true)
+            ? $user->branch_id
+            : ($request->query('branch_id') ? (int) $request->query('branch_id') : null);
+    }
+
     public function dailyCollection(Request $request): JsonResponse
     {
         $date = $request->query('date', Carbon::now('Asia/Dhaka')->format('Y-m-d'));
-        $branchId = $request->query('branch_id');
+        $branchId = $this->scopedBranchId($request);
 
         $query = Collection::with(['customer', 'branch', 'staff', 'allocations'])
             ->where('collection_date', $date);
@@ -69,7 +79,7 @@ class ReportController extends Controller
 
     public function loanPortfolio(Request $request): JsonResponse
     {
-        $branchId = $request->query('branch_id');
+        $branchId = $this->scopedBranchId($request);
         $status = $request->query('status');
 
         $query = Loan::with(['customer', 'branch', 'staff']);
@@ -123,7 +133,7 @@ class ReportController extends Controller
 
     public function savingsLedger(Request $request): JsonResponse
     {
-        $branchId = $request->query('branch_id');
+        $branchId = $this->scopedBranchId($request);
 
         $query = SavingsAccount::with(['customer', 'branch']);
 
@@ -166,7 +176,10 @@ class ReportController extends Controller
 
     public function branchAudit(Request $request): JsonResponse
     {
-        $branches = Branch::with(['staff', 'customers', 'loans', 'savingsAccounts'])->get();
+        $user = $request->user();
+        $branches = Branch::with(['staff', 'customers', 'loans', 'savingsAccounts'])
+            ->when(!$user->isAdmin(), fn($q) => $q->where('id', $user->branch_id))
+            ->get();
 
         $rows = $branches->map(function ($br) {
             $disbursed = (float) $br->loans()->sum('principal_amount');

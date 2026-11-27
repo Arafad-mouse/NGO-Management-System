@@ -23,7 +23,7 @@ import {
   Clock,
   ArrowRight,
   Plus,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useNavigate } from "react-router-dom";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 
@@ -60,11 +60,11 @@ export const StaffDashboardPage: React.FC = () => {
                 Field Operations Unit
               </Badge>
               <span className="text-xs text-teal-200 font-medium">
-                {userBranch?.name} ({userBranch?.nameBn})
+                {userBranch?.name}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Today's Field Work / আজকের মাঠ কার্যক্রম
+              Today's Field Work
             </h1>
             <p className="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-xl">
               Good day, <span className="font-bold text-white">{currentUser?.name}</span>. Track scheduled borrower visits, dual-account recoveries, and issue instant printable receipts.
@@ -80,7 +80,7 @@ export const StaffDashboardPage: React.FC = () => {
             className="h-12 bg-white hover:bg-teal-50 text-teal-900 font-bold px-6 shadow-md gap-2 shrink-0 text-sm"
           >
             <HandCoins className="h-5 w-5 text-teal-700" />
-            + Collect Payment (টাকা আদায়)
+            + Collect Payment
           </Button>
         </div>
       </div>
@@ -177,7 +177,7 @@ export const StaffDashboardPage: React.FC = () => {
                     {formatCurrency(item.totalDue)}
                   </span>
                   <span className="text-[10px] text-slate-400">
-                    Loan {formatCurrency(item.installment.expected)} + Sav ৳200
+                    Loan {formatCurrency(item.installment.expected)} + Sav $200
                   </span>
                 </div>
 

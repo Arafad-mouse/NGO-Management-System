@@ -5,17 +5,23 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StaffResource;
 use App\Models\User;
+use App\Services\AuditLogger;
+use App\Services\SequenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class StaffController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = User::with('branch')->whereIn('role', ['admin', 'staff']);
+        $user = $request->user();
+        $query = User::with('branch')->whereIn('role', ['admin', 'manager', 'staff']);
 
-        if ($request->filled('branch_id')) {
+        if (in_array($user->role, ['manager', 'staff'], true)) {
+            $query->where('branch_id', $user->branch_id);
+        } elseif ($request->filled('branch_id')) {
             $query->where('branch_id', $request->query('branch_id'));
         }
 
@@ -49,19 +55,28 @@ class StaffController extends Controller
             'email'      => 'nullable|email|max:100|unique:users,email',
             'password'   => 'required|string|min:6',
             'branch_id'  => 'nullable|exists:branches,id',
-            'role'       => 'required|in:admin,staff',
+            'role'       => 'required|in:admin,manager,staff',
             'staff_code' => 'nullable|string|max:20|unique:users,staff_code',
         ]);
 
+        $user = $request->user();
+
+        // Managers may only appoint staff into their own branch and cannot appoint admins.
+        if (!$user->isAdmin()) {
+            abort_if($validated['role'] === 'admin', 403);
+            $validated['branch_id'] = $user->branch_id;
+        }
+
         if (empty($validated['staff_code'])) {
-            $lastId = User::max('id') ?? 0;
-            $validated['staff_code'] = 'STF-' . str_pad((string) ($lastId + 1), 3, '0', STR_PAD_LEFT);
+            $validated['staff_code'] = 'STF-' . str_pad((string) DB::transaction(fn() => SequenceService::next('staff_code')), 3, '0', STR_PAD_LEFT);
         }
 
         $validated['password'] = Hash::make($validated['password']);
         $validated['status'] = 'active';
 
         $staff = User::create($validated);
+
+        AuditLogger::record($user, 'staff.created', $staff, null, $staff->only(['name', 'phone', 'role', 'branch_id']));
 
         return response()->json([
             'success' => true,
@@ -89,15 +104,27 @@ class StaffController extends Controller
             'phone'     => 'sometimes|required|string|max:30|unique:users,phone,' . $staff->id,
             'email'     => 'nullable|email|max:100|unique:users,email,' . $staff->id,
             'branch_id' => 'nullable|exists:branches,id',
-            'role'      => 'sometimes|required|in:admin,staff',
+            'role'      => 'sometimes|required|in:admin,manager,staff',
             'status'    => 'sometimes|required|in:active,inactive',
         ]);
+
+        $user = $request->user();
+
+        // Managers: own-branch staff only, no admin escalation, no cross-branch moves.
+        if (!$user->isAdmin()) {
+            abort_if($staff->branch_id !== $user->branch_id, 403);
+            abort_if(($validated['role'] ?? null) === 'admin', 403);
+            abort_if(isset($validated['branch_id']) && $validated['branch_id'] !== $user->branch_id, 403);
+        }
 
         if ($request->filled('password')) {
             $validated['password'] = Hash::make($request->password);
         }
 
+        $old = $staff->only(['name', 'phone', 'role', 'branch_id', 'status']);
         $staff->update($validated);
+
+        AuditLogger::record($user, 'staff.updated', $staff, $old, $validated);
 
         return response()->json([
             'success' => true,

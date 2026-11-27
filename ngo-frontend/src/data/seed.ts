@@ -10,7 +10,6 @@ import { generateId, addWeeks } from "../lib/utils";
 // ─── ORG ────────────────────────────────────────────────────
 export const defaultOrg: OrgSettings = {
   name: "Asha Foundation",
-  nameBn: "আশা ফাউন্ডেশন",
   tagline: "Empowering Communities Through Microfinance",
   primaryColor: "#0f766e",
   phone: "02-9876543",
@@ -21,10 +20,10 @@ export const defaultOrg: OrgSettings = {
 
 // ─── BRANCHES ────────────────────────────────────────────────
 export const BRANCHES: Branch[] = [
-  { id: "br-01", name: "Dhaka Central", nameBn: "ঢাকা সেন্ট্রাল", address: "Motijheel, Dhaka", managerId: "st-01", phone: "02-9123456", createdAt: "2020-01-15", status: "active" },
-  { id: "br-02", name: "Mirpur", nameBn: "মিরপুর", address: "Mirpur-10, Dhaka", managerId: "st-03", phone: "02-9234567", createdAt: "2020-03-10", status: "active" },
-  { id: "br-03", name: "Uttara", nameBn: "উত্তরা", address: "Sector 7, Uttara, Dhaka", managerId: "st-05", phone: "02-9345678", createdAt: "2021-06-01", status: "active" },
-  { id: "br-04", name: "Narayanganj", nameBn: "নারায়ণগঞ্জ", address: "Tanbazar, Narayanganj", managerId: "st-07", phone: "0671-712345", createdAt: "2022-01-20", status: "active" },
+  { id: "br-01", name: "Dhaka Central", address: "Motijheel, Dhaka", managerId: "st-01", phone: "02-9123456", createdAt: "2020-01-15", status: "active" },
+  { id: "br-02", name: "Mirpur", address: "Mirpur-10, Dhaka", managerId: "st-03", phone: "02-9234567", createdAt: "2020-03-10", status: "active" },
+  { id: "br-03", name: "Uttara", address: "Sector 7, Uttara, Dhaka", managerId: "st-05", phone: "02-9345678", createdAt: "2021-06-01", status: "active" },
+  { id: "br-04", name: "Narayanganj", address: "Tanbazar, Narayanganj", managerId: "st-07", phone: "0671-712345", createdAt: "2022-01-20", status: "active" },
 ];
 
 // ─── STAFF ───────────────────────────────────────────────────
@@ -41,16 +40,16 @@ export const STAFF: Staff[] = [
 
 // ─── CUSTOMERS ───────────────────────────────────────────────
 export const CUSTOMERS: Customer[] = [
-  { id: "cu-01", customerId: "CUS-1024", name: "Rahim Ahmed", nameBn: "রহিম আহমেদ", phone: "01712-345678", nid: "1234567890", address: "Lane 3, Motijheel, Dhaka", branchId: "br-01", staffId: "st-02", status: "active", registeredAt: "2023-03-15", occupation: "Small Trader" },
-  { id: "cu-02", customerId: "CUS-1025", name: "Karim Uddin", nameBn: "করিম উদ্দিন", phone: "01812-456789", nid: "2345678901", address: "Mirpur-1, Dhaka", branchId: "br-02", staffId: "st-04", status: "active", registeredAt: "2023-04-10", occupation: "Rickshaw Puller" },
-  { id: "cu-03", customerId: "CUS-1026", name: "Salma Akter", nameBn: "সালমা আক্তার", phone: "01912-567890", nid: "3456789012", address: "Sector 11, Uttara, Dhaka", branchId: "br-03", staffId: "st-06", status: "active", registeredAt: "2023-05-20", occupation: "Garments Worker" },
-  { id: "cu-04", customerId: "CUS-1027", name: "Nasrin Begum", nameBn: "নাসরিন বেগম", phone: "01612-678901", nid: "4567890123", address: "Tanbazar, Narayanganj", branchId: "br-04", staffId: "st-08", status: "active", registeredAt: "2023-06-05", occupation: "Homemaker" },
-  { id: "cu-05", customerId: "CUS-1028", name: "Abdul Matin", nameBn: "আব্দুল মতিন", phone: "01512-789012", nid: "5678901234", address: "Shyamoli, Dhaka", branchId: "br-01", staffId: "st-02", status: "active", registeredAt: "2023-07-12", occupation: "Vegetable Vendor" },
-  { id: "cu-06", customerId: "CUS-1029", name: "রোকেয়া খাতুন", nameBn: "রোকেয়া খাতুন", phone: "01412-890123", nid: "6789012345", address: "Mirpur-6, Dhaka", branchId: "br-02", staffId: "st-04", status: "active", registeredAt: "2023-08-01", occupation: "Tailor" },
-  { id: "cu-07", customerId: "CUS-1030", name: "Shahidul Islam", nameBn: "শহিদুল ইসলাম", phone: "01312-901234", nid: "7890123456", address: "Sector 3, Uttara, Dhaka", branchId: "br-03", staffId: "st-06", status: "active", registeredAt: "2023-09-14", occupation: "Tea Stall Owner" },
-  { id: "cu-08", customerId: "CUS-1031", name: "Mosammat Renu", nameBn: "মোসাম্মত রেনু", phone: "01712-012345", nid: "8901234567", address: "Fatullah, Narayanganj", branchId: "br-04", staffId: "st-08", status: "active", registeredAt: "2023-10-25", occupation: "Poultry Farmer" },
-  { id: "cu-09", customerId: "CUS-1032", name: "Fazlur Rahman", nameBn: "ফজলুর রহমান", phone: "01812-123456", nid: "9012345678", address: "Rayer Bazar, Dhaka", branchId: "br-01", staffId: "st-02", status: "active", registeredAt: "2024-01-08", occupation: "Carpenter" },
-  { id: "cu-10", customerId: "CUS-1033", name: "Layla Begum", nameBn: "লায়লা বেগম", phone: "01912-234567", nid: "0123456789", address: "Mirpur-10, Dhaka", branchId: "br-02", staffId: "st-04", status: "active", registeredAt: "2024-02-20", occupation: "Bidi Worker" },
+  { id: "cu-01", customerId: "CUS-1024", name: "Rahim Ahmed", phone: "01712-345678", nid: "1234567890", address: "Lane 3, Motijheel, Dhaka", branchId: "br-01", staffId: "st-02", status: "active", registeredAt: "2023-03-15", occupation: "Small Trader" },
+  { id: "cu-02", customerId: "CUS-1025", name: "Karim Uddin", phone: "01812-456789", nid: "2345678901", address: "Mirpur-1, Dhaka", branchId: "br-02", staffId: "st-04", status: "active", registeredAt: "2023-04-10", occupation: "Rickshaw Puller" },
+  { id: "cu-03", customerId: "CUS-1026", name: "Salma Akter", phone: "01912-567890", nid: "3456789012", address: "Sector 11, Uttara, Dhaka", branchId: "br-03", staffId: "st-06", status: "active", registeredAt: "2023-05-20", occupation: "Garments Worker" },
+  { id: "cu-04", customerId: "CUS-1027", name: "Nasrin Begum", phone: "01612-678901", nid: "4567890123", address: "Tanbazar, Narayanganj", branchId: "br-04", staffId: "st-08", status: "active", registeredAt: "2023-06-05", occupation: "Homemaker" },
+  { id: "cu-05", customerId: "CUS-1028", name: "Abdul Matin", phone: "01512-789012", nid: "5678901234", address: "Shyamoli, Dhaka", branchId: "br-01", staffId: "st-02", status: "active", registeredAt: "2023-07-12", occupation: "Vegetable Vendor" },
+  { id: "cu-06", customerId: "CUS-1029", name: "Rokeya Khatun", phone: "01412-890123", nid: "6789012345", address: "Mirpur-6, Dhaka", branchId: "br-02", staffId: "st-04", status: "active", registeredAt: "2023-08-01", occupation: "Tailor" },
+  { id: "cu-07", customerId: "CUS-1030", name: "Shahidul Islam", phone: "01312-901234", nid: "7890123456", address: "Sector 3, Uttara, Dhaka", branchId: "br-03", staffId: "st-06", status: "active", registeredAt: "2023-09-14", occupation: "Tea Stall Owner" },
+  { id: "cu-08", customerId: "CUS-1031", name: "Mosammat Renu", phone: "01712-012345", nid: "8901234567", address: "Fatullah, Narayanganj", branchId: "br-04", staffId: "st-08", status: "active", registeredAt: "2023-10-25", occupation: "Poultry Farmer" },
+  { id: "cu-09", customerId: "CUS-1032", name: "Fazlur Rahman", phone: "01812-123456", nid: "9012345678", address: "Rayer Bazar, Dhaka", branchId: "br-01", staffId: "st-02", status: "active", registeredAt: "2024-01-08", occupation: "Carpenter" },
+  { id: "cu-10", customerId: "CUS-1033", name: "Layla Begum", phone: "01912-234567", nid: "0123456789", address: "Mirpur-10, Dhaka", branchId: "br-02", staffId: "st-04", status: "active", registeredAt: "2024-02-20", occupation: "Bidi Worker" },
   { id: "cu-11", customerId: "CUS-1034", name: "Mokhlesur Rahman", phone: "01612-345678", nid: "1234509876", address: "Azimpur, Dhaka", branchId: "br-01", staffId: "st-02", status: "overdue" as any, registeredAt: "2024-03-10", occupation: "Flower Vendor" },
   { id: "cu-12", customerId: "CUS-1035", name: "Halima Khatun", phone: "01512-456789", nid: "2345610987", address: "Sector 9, Uttara", branchId: "br-03", staffId: "st-06", status: "active", registeredAt: "2024-04-15", occupation: "Grocery Shop Owner" },
 ];
@@ -198,9 +197,9 @@ export const COLLECTIONS: Collection[] = [
 
 // ─── NOTIFICATIONS ─────────────────────────────────────────────
 export const NOTIFICATIONS: Notification[] = [
-  { id: "n-01", type: "collection", title: "Collection Recorded", message: "৳1,300 collected from Rahim Ahmed (CUS-1024)", read: false, createdAt: new Date(Date.now() - 30 * 60000).toISOString(), link: "/admin/customers/cu-01" },
+  { id: "n-01", type: "collection", title: "Collection Recorded", message: "$1,300 collected from Rahim Ahmed (CUS-1024)", read: false, createdAt: new Date(Date.now() - 30 * 60000).toISOString(), link: "/admin/customers/cu-01" },
   { id: "n-02", type: "overdue", title: "Overdue Alert", message: "Mokhlesur Rahman (CUS-1034) has 2 overdue installments", read: false, createdAt: new Date(Date.now() - 2 * 3600000).toISOString(), link: "/admin/customers/cu-11" },
-  { id: "n-03", type: "collection", title: "Collection Recorded", message: "৳860 collected from Karim Uddin (CUS-1025)", read: true, createdAt: new Date(Date.now() - 4 * 3600000).toISOString() },
-  { id: "n-04", type: "new_loan", title: "New Loan Disbursed", message: "LN-2026-00452 disbursed to Rahim Ahmed — ৳50,000", read: true, createdAt: new Date(Date.now() - 24 * 3600000).toISOString() },
+  { id: "n-03", type: "collection", title: "Collection Recorded", message: "$860 collected from Karim Uddin (CUS-1025)", read: true, createdAt: new Date(Date.now() - 4 * 3600000).toISOString() },
+  { id: "n-04", type: "new_loan", title: "New Loan Disbursed", message: "LN-2026-00452 disbursed to Rahim Ahmed — $50,000", read: true, createdAt: new Date(Date.now() - 24 * 3600000).toISOString() },
   { id: "n-05", type: "system", title: "Daily Report Ready", message: "Today's collection report for 25 Aug 2026 is ready", read: true, createdAt: new Date(Date.now() - 6 * 3600000).toISOString(), link: "/admin/reports" },
 ];

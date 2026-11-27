@@ -8,7 +8,7 @@ import {
   AlertTriangle,
   X,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export type ToastType = "success" | "error" | "info" | "warning";
 

@@ -16,7 +16,7 @@ import {
   FileCheck,
   Lock,
   ChevronRight,
-} from "lucide-react";
+} from "@/lib/icons";
 import { toast } from "@/components/ui/toast-system";
 import { RolesManagementModal } from "@/components/admin/RolesManagementModal";
 import { TableSkeleton, CardSkeleton } from "@/components/ui/loading-state";
@@ -37,7 +37,6 @@ export const SettingsPage: React.FC = () => {
 
   const [formData, setFormData] = useState({
     name: settings.name,
-    nameBn: settings.nameBn,
     tagline: settings.tagline,
     registrationNo: settings.registrationNo,
     phone: settings.phone,
@@ -104,7 +103,7 @@ export const SettingsPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Organization Name (English)
+                Organization Name
               </label>
               <Input
                 value={formData.name}
@@ -113,16 +112,6 @@ export const SettingsPage: React.FC = () => {
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Organization Name (বাংলা)
-              </label>
-              <Input
-                value={formData.nameBn}
-                onChange={(e) => setFormData({ ...formData, nameBn: e.target.value })}
-                required
-              />
-            </div>
 
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -234,7 +223,6 @@ export const SettingsPage: React.FC = () => {
             {branches.map((b) => (
               <div key={b.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
                 <span className="font-bold text-slate-900 dark:text-white block truncate">{b.name}</span>
-                <span className="text-[10px] text-teal-700 dark:text-teal-400 block">{b.nameBn}</span>
                 <span className="text-[10px] text-slate-400 mt-1 block">{b.phone}</span>
               </div>
             ))}

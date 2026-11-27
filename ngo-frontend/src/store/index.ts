@@ -286,7 +286,6 @@ export const useCustomerStore = create<CustomerState>()((set, get) => ({
     try {
       const res = await api.customers.create({
         name: customerData.name,
-        name_bn: customerData.nameBn,
         phone: customerData.phone,
         alternate_phone: customerData.alternatePhone,
         nid: customerData.nid,
@@ -306,7 +305,6 @@ export const useCustomerStore = create<CustomerState>()((set, get) => ({
     useAuditStore.getState().logActivity({
       action: "MEMBER_REGISTERED",
       actionTitle: "New Member Enrolled",
-      actionTitleBn: "নতুন গ্রাহক নিবন্ধন সম্পন্ন",
       actorName: "System Officer",
       actorRole: "staff",
       branchName: "Assigned Branch",
@@ -398,14 +396,13 @@ export const useLoanStore = create<LoanState>()((set, get) => ({
     useAuditStore.getState().logActivity({
       action: "LOAN_DISBURSED",
       actionTitle: "Loan Disbursed",
-      actionTitleBn: "ঋণ বিতরণ সম্পন্ন",
       actorName: "Credit Manager",
       actorRole: "admin",
       branchName: "Branch",
       targetEntity: `Loan: ${loanId}`,
       targetId: id,
       amount: data.principal,
-      details: `Disbursed ৳${data.principal.toLocaleString()} (Total payable ৳${data.totalPayable.toLocaleString()} across ${data.durationWeeks} weeks). Installment: ৳${data.installmentAmount.toLocaleString()}/wk.`,
+      details: `Disbursed $${data.principal.toLocaleString()} (Total payable $${data.totalPayable.toLocaleString()} across ${data.durationWeeks} weeks). Installment: $${data.installmentAmount.toLocaleString()}/wk.`,
       status: "success",
     });
 
@@ -584,21 +581,20 @@ export const useCollectionStore = create<CollectionState>()((set, get) => ({
     addNotification({
       type: "collection",
       title: "Collection Recorded",
-      message: `৳${(params.loanAmount + params.savingsAmount).toLocaleString()} collected from ${customer?.name || "Customer"}`,
+      message: `$${(params.loanAmount + params.savingsAmount).toLocaleString()} collected from ${customer?.name || "Customer"}`,
       link: `/admin/customers/${params.customerId}`,
     });
 
     useAuditStore.getState().logActivity({
       action: "COLLECTION_PROCESSED",
       actionTitle: "Combined Collection Processed",
-      actionTitleBn: "যৌথ কিস্তি ও সঞ্চয় আদায় সম্পন্ন",
       actorName: "Field Officer",
       actorRole: "staff",
       branchName: "Branch",
       targetEntity: `Customer: ${customer?.name || "Member"}`,
       targetId: params.customerId,
       amount: params.loanAmount + params.savingsAmount,
-      details: `Collected ৳${(params.loanAmount + params.savingsAmount).toLocaleString()} (Loan ৳${params.loanAmount.toLocaleString()} + Savings ৳${params.savingsAmount.toLocaleString()}). Receipt #${receiptNo} issued.`,
+      details: `Collected $${(params.loanAmount + params.savingsAmount).toLocaleString()} (Loan $${params.loanAmount.toLocaleString()} + Savings $${params.savingsAmount.toLocaleString()}). Receipt #${receiptNo} issued.`,
       status: "success",
     });
 

@@ -19,7 +19,6 @@ export interface User {
 export interface Branch {
   id: string;
   name: string;
-  nameBn: string;
   address: string;
   managerId: string;
   phone: string;
@@ -44,7 +43,6 @@ export interface Customer {
   id: string;
   customerId: string; // CUS-XXXX
   name: string;
-  nameBn?: string;
   phone: string;
   alternatePhone?: string;
   nid: string;
@@ -156,7 +154,6 @@ export interface Notification {
 
 export interface OrgSettings {
   name: string;
-  nameBn: string;
   tagline: string;
   logoUrl?: string;
   primaryColor: string;
