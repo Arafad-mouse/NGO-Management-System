@@ -1,0 +1,6 @@
+# Local-only override: exposes the frontend on :8080 for browser testing.
+# Not used by Dokploy — Traefik routes to the frontend service instead.
+services:
+  frontend:
+    ports:
+      - "8080:80"

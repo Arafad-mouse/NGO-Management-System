@@ -1,0 +1,8 @@
+.env
+.env.*
+vendor
+node_modules
+storage/logs
+database/database.sqlite
+tests
+*.md
