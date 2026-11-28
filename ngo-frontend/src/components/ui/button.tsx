@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] cursor-pointer",
+  "inline-flex items-center justify-center rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-teal-700 text-white shadow-sm hover:bg-teal-800 hover:shadow",
+          "bg-brand-700 text-white shadow-sm hover:bg-brand-800 hover:shadow",
         primary:
-          "bg-teal-600 text-white shadow-sm hover:bg-teal-700 hover:shadow",
+          "bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow",
         secondary:
           "bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
         outline:
@@ -22,7 +22,7 @@ const buttonVariants = cva(
         success:
           "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm",
         subtle:
-          "bg-teal-50 text-teal-800 hover:bg-teal-100 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-900/50",
+          "bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-900/50",
       },
       size: {
         default: "h-10 px-4 py-2",

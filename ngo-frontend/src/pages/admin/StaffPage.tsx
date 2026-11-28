@@ -213,13 +213,13 @@ export const StaffPage: React.FC = () => {
               onClick={() => setIsRolesModalOpen(true)}
               className="text-xs gap-1.5 border-slate-300 dark:border-slate-700"
             >
-              <Shield className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+              <Shield className="h-4 w-4 text-brand-700 dark:text-brand-400" />
               Role & Permissions Matrix
             </Button>
 
             <Button
               onClick={handleStartAdd}
-              className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+              className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
             >
               <Plus className="h-4 w-4" />
               + Appoint Staff
@@ -278,14 +278,14 @@ export const StaffPage: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-extrabold text-sm">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 dark:bg-brand-950 text-brand-800 dark:text-brand-300 font-extrabold text-sm">
                           {getInitials(st.name)}
                         </div>
                         <div>
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                             {st.name}
                           </h3>
-                          <span className="font-mono text-[11px] font-bold text-teal-700 dark:text-teal-400">
+                          <span className="font-mono text-[11px] font-bold text-brand-700 dark:text-brand-400">
                             {st.staffCode}
                           </span>
                         </div>
@@ -343,7 +343,7 @@ export const StaffPage: React.FC = () => {
         <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <UserCheck className="h-5 w-5" />
                 <span>Appoint Field Officer</span>
               </DialogTitle>
@@ -448,7 +448,7 @@ export const StaffPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Confirm Appointment
                 </Button>
               </div>
@@ -460,7 +460,7 @@ export const StaffPage: React.FC = () => {
         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <Edit2 className="h-5 w-5" />
                 <span>Edit Staff & Role Assignment</span>
               </DialogTitle>
@@ -543,7 +543,7 @@ export const StaffPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Save Changes
                 </Button>
               </div>

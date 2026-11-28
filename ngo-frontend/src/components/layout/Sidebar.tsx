@@ -166,13 +166,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className={cn(
           "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150 relative",
           isActive
-            ? "bg-teal-700 text-white font-semibold shadow-xs"
+            ? "bg-brand-100 text-slate-900 font-semibold shadow-xs dark:bg-brand-900/40 dark:text-brand-100"
             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
           isCollapsed && "justify-center px-0"
         )}
         title={isCollapsed ? item.label : undefined}
       >
-        <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-white" : "text-slate-500 dark:text-slate-400")} />
+        <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-brand-700 dark:text-brand-200" : "text-slate-500 dark:text-slate-400")} />
         {!isCollapsed && <span className="flex-1 truncate leading-tight">{item.label}</span>}
         {!isCollapsed && item.badge != null && item.badge > 0 && (
           <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
@@ -200,10 +200,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <img src="/logo.svg" className="h-9 w-9 shrink-0 object-contain group-hover:scale-105 transition-transform" alt="Easy MFI Logo" />
             <div className="flex flex-col truncate">
-              <span className="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
+              <span className="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
                 Easy MFI
               </span>
-              <span className="text-[10px] text-teal-700 dark:text-teal-400 font-medium truncate">
+              <span className="text-[10px] text-brand-700 dark:text-brand-400 font-medium truncate">
                 {org.name}
               </span>
             </div>
@@ -233,12 +233,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Button
             onClick={onOpenCollectionModal}
             className={cn(
-              "w-full bg-teal-700 hover:bg-teal-800 text-white shadow-xs font-semibold gap-2 transition-all",
+              "w-full bg-accent-300 hover:bg-accent-500 text-slate-950 shadow-xs font-semibold gap-2 transition-all",
               isCollapsed ? "p-0 h-10 w-10 justify-center mx-auto" : "h-11 justify-start px-3.5"
             )}
             title="Collect Payment"
           >
-            <HandCoins className="h-5 w-5 shrink-0 text-teal-200" />
+            <HandCoins className="h-5 w-5 shrink-0 text-slate-900" />
             {!isCollapsed && (
               <div className="flex flex-col text-left leading-tight">
                 <span className="text-xs font-bold">+ New Collection</span>
@@ -284,17 +284,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* SaaS Subscription Card (Admin only) */}
       {role === "admin" && !isCollapsed && (
         <div className="px-3 pb-2">
-          <div className="rounded-xl bg-teal-50 p-3.5 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-teal-900 dark:text-teal-200">
-              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+          <div className="rounded-xl bg-accent-50 p-3.5 dark:bg-accent-300/10 border border-accent-100 dark:border-accent-300/20">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+              <Sparkles className="h-3.5 w-3.5 text-accent-600" />
               Grow with Easy MFI
             </div>
-            <p className="mt-1.5 text-[10px] leading-snug text-teal-800/80 dark:text-teal-300/70">
+            <p className="mt-1.5 text-[10px] leading-snug text-slate-600 dark:text-slate-400">
               Manage your institution, financing operations and financial performance from one platform.
             </p>
             <NavLink
               to="/admin/settings"
-              className="mt-2.5 inline-flex h-7 items-center justify-center rounded-md bg-teal-600 px-3 text-[11px] font-bold text-white hover:bg-teal-700 transition-colors"
+              className="mt-2.5 inline-flex h-7 items-center justify-center rounded-md bg-accent-300 px-3 text-[11px] font-bold text-slate-950 hover:bg-accent-500 transition-colors"
             >
               Manage Subscription
             </NavLink>
@@ -329,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={cn(
                 "py-1 px-1.5 text-[11px] rounded-lg font-medium transition-colors text-center cursor-pointer",
                 role === "admin"
-                  ? "bg-teal-700 text-white font-bold shadow-xs"
+                  ? "bg-brand-700 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-700"
               )}
             >
@@ -342,7 +342,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={cn(
                 "py-1 px-1.5 text-[11px] rounded-lg font-medium transition-colors text-center cursor-pointer",
                 role === "staff"
-                  ? "bg-teal-700 text-white font-bold shadow-xs"
+                  ? "bg-brand-700 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-700"
               )}
             >
@@ -355,7 +355,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={cn(
                 "py-1 px-1.5 text-[11px] rounded-lg font-medium transition-colors text-center cursor-pointer",
                 role === "customer"
-                  ? "bg-teal-700 text-white font-bold shadow-xs"
+                  ? "bg-brand-700 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-700"
               )}
             >
@@ -378,13 +378,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center gap-2.5 flex-1 overflow-hidden group cursor-pointer"
             title="View User Profile"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800 font-bold text-xs group-hover:bg-teal-700 group-hover:text-white transition-colors dark:bg-teal-950 dark:text-teal-300">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-800 font-bold text-xs group-hover:bg-brand-700 group-hover:text-white transition-colors dark:bg-brand-950 dark:text-brand-300">
               {user?.name?.substring(0, 2).toUpperCase() || "U"}
             </div>
 
             {!isCollapsed && (
               <div className="flex flex-1 flex-col overflow-hidden leading-tight">
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-teal-700 dark:group-hover:text-teal-400 truncate transition-colors">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-brand-700 dark:group-hover:text-brand-400 truncate transition-colors">
                   {user?.name}
                 </span>
                 <span className="text-[10px] text-slate-500 uppercase tracking-wider">

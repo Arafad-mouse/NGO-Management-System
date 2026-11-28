@@ -104,7 +104,7 @@ export const StaffDuePage: React.FC = () => {
                   <span>Mandatory Weekly Savings</span>
                   <span className="font-semibold financial-value">$200</span>
                 </div>
-                <div className="border-t border-slate-200 dark:border-slate-700 pt-1.5 flex justify-between font-bold text-teal-900 dark:text-teal-200">
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-1.5 flex justify-between font-bold text-brand-900 dark:text-brand-200">
                   <span>Total Scheduled</span>
                   <span className="text-sm financial-value">
                     {formatCurrency(item.totalDue)}
@@ -121,9 +121,9 @@ export const StaffDuePage: React.FC = () => {
             <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
               <Button
                 onClick={() => setSelectedCustomerIdForCollect(item.customer.id)}
-                className="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold gap-2 h-9 text-xs"
+                className="w-full bg-brand-700 hover:bg-brand-800 text-white font-semibold gap-2 h-9 text-xs"
               >
-                <HandCoins className="h-4 w-4 text-teal-200" />
+                <HandCoins className="h-4 w-4 text-brand-200" />
                 Collect {formatCurrency(item.totalDue)}
               </Button>
             </div>

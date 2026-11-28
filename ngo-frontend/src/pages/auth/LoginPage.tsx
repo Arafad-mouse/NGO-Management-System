@@ -100,13 +100,13 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="flex min-h-screen w-full bg-slate-50 dark:bg-slate-950">
       {/* Left Branding Hero (hidden on small screens) */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-linear-to-br from-teal-900 via-teal-800 to-slate-900 text-white p-12 flex-col justify-between overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-linear-to-br from-brand-900 via-brand-800 to-slate-900 text-white p-12 flex-col justify-between overflow-hidden">
         {/* Abstract financial grid pattern overlay */}
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none" />
 
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-teal-900 font-extrabold text-xl shadow-lg">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-brand-900 font-extrabold text-xl shadow-lg">
               {org.name.substring(0, 1)}
             </div>
             <div>
@@ -116,22 +116,22 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="relative z-10 space-y-6 max-w-lg">
-          <Badge className="bg-teal-700/80 text-teal-100 border-teal-500/30 text-xs px-3 py-1 font-semibold">
+          <Badge className="bg-brand-700/80 text-brand-100 border-brand-500/30 text-xs px-3 py-1 font-semibold">
             Institutional Microfinance Platform
           </Badge>
           <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-white">
             Welcome to Easy MFI
           </h2>
-          <p className="text-sm text-teal-100/80 leading-relaxed">
+          <p className="text-sm text-brand-100/80 leading-relaxed">
             Professional micro-credit operations platform enabling combined loan installment and savings collection, real-time branch performance monitoring, and institutional audit reporting.
           </p>
 
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="rounded-xl bg-white/10 backdrop-blur-xs p-3.5 border border-white/10">
-              <div className="flex items-center gap-2 text-teal-300 text-xs font-semibold mb-1">
+              <div className="flex items-center gap-2 text-brand-300 text-xs font-semibold mb-1">
                 <Landmark className="h-4 w-4" /> Dual-Account Allocation
               </div>
-              <p className="text-[11px] text-teal-100/70">
+              <p className="text-[11px] text-brand-100/70">
                 Single payment seamlessly credited to loan and savings balances.
               </p>
             </div>
@@ -140,14 +140,14 @@ export const LoginPage: React.FC = () => {
               <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold mb-1">
                 <PiggyBank className="h-4 w-4" /> Multi-Branch Audit
               </div>
-              <p className="text-[11px] text-teal-100/70">
+              <p className="text-[11px] text-brand-100/70">
                 Live collection statistics with daily reconciliation reports.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs text-teal-200/60 border-t border-white/10 pt-6">
+        <div className="relative z-10 flex items-center justify-between text-xs text-brand-200/60 border-t border-white/10 pt-6">
           <span>Reg No: {org.registrationNo}</span>
           <span>Digital Microfinance System v2.4</span>
         </div>
@@ -183,7 +183,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="text-center lg:text-left">
             <div className="lg:hidden flex items-center justify-center gap-2 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white font-bold text-lg">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-700 text-white font-bold text-lg">
                 {org.name.substring(0, 1)}
               </div>
               <span className="font-bold text-lg text-slate-900 dark:text-white">
@@ -199,10 +199,10 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Quick 1-Click Demo Launcher */}
-          <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 dark:border-teal-900/50 dark:bg-teal-950/30 space-y-2.5">
+          <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-4 dark:border-brand-900/50 dark:bg-brand-950/30 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-teal-900 dark:text-teal-200 flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+              <span className="text-xs font-bold text-brand-900 dark:text-brand-200 flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-brand-600" />
                 Quick 1-Click Access
               </span>
               <Badge variant="default" className="text-[10px]">Instant Login</Badge>
@@ -215,7 +215,7 @@ export const LoginPage: React.FC = () => {
               <Button
                 variant="default"
                 size="sm"
-                className="text-xs bg-teal-800 hover:bg-teal-900 text-white cursor-pointer"
+                className="text-xs bg-brand-800 hover:bg-brand-900 text-white cursor-pointer"
                 onClick={() => handleQuickDemoLogin("admin")}
                 isLoading={isLoading}
               >
@@ -224,7 +224,7 @@ export const LoginPage: React.FC = () => {
               <Button
                 variant="primary"
                 size="sm"
-                className="text-xs bg-teal-600 hover:bg-teal-700 text-white cursor-pointer"
+                className="text-xs bg-brand-600 hover:bg-brand-700 text-white cursor-pointer"
                 onClick={() => handleQuickDemoLogin("staff")}
                 isLoading={isLoading}
               >
@@ -263,7 +263,7 @@ export const LoginPage: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Password
                 </label>
-                <span className="text-xs text-teal-700 font-medium">Default: password123</span>
+                <span className="text-xs text-brand-700 font-medium">Default: password123</span>
               </div>
               <Input
                 type="password"
@@ -286,7 +286,7 @@ export const LoginPage: React.FC = () => {
           </form>
 
           <div className="text-center pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
+            <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
             <span>256-bit SSL Encrypted • Financial Operations Grade</span>
           </div>
         </motion.div>

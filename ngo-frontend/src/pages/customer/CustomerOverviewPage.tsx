@@ -49,23 +49,23 @@ export const CustomerOverviewPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in max-w-5xl pb-16">
       {/* Customer Hero Banner */}
-      <div className="rounded-3xl bg-linear-to-br from-teal-900 via-teal-800 to-slate-900 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div className="rounded-3xl bg-linear-to-br from-brand-900 via-brand-800 to-slate-900 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl bg-white text-teal-900 flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
+            <div className="h-16 w-16 rounded-2xl bg-white text-brand-900 flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
               {customer.name.substring(0, 2).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <Badge className="bg-teal-700 text-teal-100 border-teal-500/30 text-xs">
+                <Badge className="bg-brand-700 text-brand-100 border-brand-500/30 text-xs">
                   Member Portal
                 </Badge>
-                <span className="text-xs text-teal-200">{customer.customerId}</span>
+                <span className="text-xs text-brand-200">{customer.customerId}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
                 {customer.name}
               </h1>
-              <p className="text-xs text-teal-100/80 mt-0.5">
+              <p className="text-xs text-brand-100/80 mt-0.5">
                 Member at {branch?.name} • Member Since {formatDate(customer.registeredAt)}
               </p>
             </div>
@@ -76,7 +76,7 @@ export const CustomerOverviewPage: React.FC = () => {
               onClick={() => navigate("/customer/receipts")}
               className="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs gap-1.5"
             >
-              <Receipt className="h-4 w-4 text-teal-300" /> View Payment Receipts
+              <Receipt className="h-4 w-4 text-brand-300" /> View Payment Receipts
             </Button>
           </div>
         </div>
@@ -109,7 +109,7 @@ export const CustomerOverviewPage: React.FC = () => {
             variant="ghost"
             size="sm"
             onClick={() => navigate("/customer/loan")}
-            className="w-full mt-3 text-xs text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 justify-between"
+            className="w-full mt-3 text-xs text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 justify-between"
           >
             <span>Loan Schedule Details</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -154,9 +154,9 @@ export const CustomerOverviewPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Next Due Installment
             </span>
-            <CalendarCheck className="h-5 w-5 text-teal-600" />
+            <CalendarCheck className="h-5 w-5 text-brand-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-teal-800 dark:text-teal-300 financial-value mt-2">
+          <div className="text-2xl sm:text-3xl font-extrabold text-brand-800 dark:text-brand-300 financial-value mt-2">
             {nextInstallment ? formatCurrency(nextInstallment.expected + 200) : "$0"}
           </div>
 
@@ -186,7 +186,7 @@ export const CustomerOverviewPage: React.FC = () => {
       <Card className="rounded-3xl overflow-hidden">
         <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800 flex flex-row items-center justify-between">
           <CardTitle className="text-sm font-bold flex items-center gap-2">
-            <Receipt className="h-4 w-4 text-teal-700" />
+            <Receipt className="h-4 w-4 text-brand-700" />
             Recent Payment Receipts ({custCollections.length})
           </CardTitle>
           <Button
@@ -203,7 +203,7 @@ export const CustomerOverviewPage: React.FC = () => {
           {custCollections.slice(0, 4).map((col) => (
             <div key={col.id} className="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40">
               <div>
-                <span className="font-mono font-bold text-teal-800 dark:text-teal-400 text-xs block">
+                <span className="font-mono font-bold text-brand-800 dark:text-brand-400 text-xs block">
                   {col.receiptNo}
                 </span>
                 <span className="text-xs text-slate-400 mt-0.5 block">

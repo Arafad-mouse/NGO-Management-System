@@ -117,10 +117,10 @@ export const ReportsPage: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleExportCSV} className="gap-1.5 border-slate-300">
-            <Download className="h-4 w-4 text-teal-700" /> Export CSV
+            <Download className="h-4 w-4 text-brand-700" /> Export CSV
           </Button>
-          <Button variant="default" size="sm" onClick={handlePrint} className="gap-1.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold">
-            <Printer className="h-4 w-4 text-teal-200" /> Print Formal Report
+          <Button variant="default" size="sm" onClick={handlePrint} className="gap-1.5 bg-brand-700 hover:bg-brand-800 text-white font-semibold">
+            <Printer className="h-4 w-4 text-brand-200" /> Print Formal Report
           </Button>
         </div>
       </div>
@@ -131,7 +131,7 @@ export const ReportsPage: React.FC = () => {
           onClick={() => setActiveReport("daily_collection")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeReport === "daily_collection"
-              ? "bg-teal-700 text-white shadow-xs"
+              ? "bg-brand-700 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
@@ -142,7 +142,7 @@ export const ReportsPage: React.FC = () => {
           onClick={() => setActiveReport("loan_portfolio")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeReport === "loan_portfolio"
-              ? "bg-teal-700 text-white shadow-xs"
+              ? "bg-brand-700 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
@@ -153,7 +153,7 @@ export const ReportsPage: React.FC = () => {
           onClick={() => setActiveReport("savings_ledger")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeReport === "savings_ledger"
-              ? "bg-teal-700 text-white shadow-xs"
+              ? "bg-brand-700 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
@@ -164,7 +164,7 @@ export const ReportsPage: React.FC = () => {
           onClick={() => setActiveReport("branch_audit")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeReport === "branch_audit"
-              ? "bg-teal-700 text-white shadow-xs"
+              ? "bg-brand-700 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50"
           }`}
         >
@@ -232,14 +232,14 @@ export const ReportsPage: React.FC = () => {
         <div className="border-b border-slate-200 dark:border-slate-800 pb-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center font-black text-xl shadow-xs">
+              <div className="h-12 w-12 rounded-2xl bg-brand-700 text-white flex items-center justify-center font-black text-xl shadow-xs">
                 {org.name.substring(0, 1)}
               </div>
               <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                   {org.name}
                 </h2>
-                <p className="text-xs text-teal-700 dark:text-teal-400 font-medium">
+                <p className="text-xs text-brand-700 dark:text-brand-400 font-medium">
                   Microfinance Regulatory Authority Reg: {org.registrationNo}
                 </p>
                 <p className="text-[11px] text-slate-400">
@@ -268,7 +268,7 @@ export const ReportsPage: React.FC = () => {
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
               Total Recovered
             </span>
-            <span className="text-xl font-extrabold text-teal-800 dark:text-teal-300 financial-value">
+            <span className="text-xl font-extrabold text-brand-800 dark:text-brand-300 financial-value">
               {formatCurrency(totalCollections)}
             </span>
           </div>
@@ -325,7 +325,7 @@ export const ReportsPage: React.FC = () => {
 
                   return (
                     <tr key={col.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                      <td className="py-3 px-3 font-mono font-bold text-teal-800 dark:text-teal-400">
+                      <td className="py-3 px-3 font-mono font-bold text-brand-800 dark:text-brand-400">
                         {col.receiptNo}
                       </td>
                       <td className="py-3 px-3">
@@ -340,7 +340,7 @@ export const ReportsPage: React.FC = () => {
                       <td className="py-3 px-3 text-right font-semibold financial-value text-emerald-700 dark:text-emerald-400">
                         {formatCurrency(col.savingsAmount)}
                       </td>
-                      <td className="py-3 px-3 text-right font-extrabold financial-value text-teal-800 dark:text-teal-300 text-sm">
+                      <td className="py-3 px-3 text-right font-extrabold financial-value text-brand-800 dark:text-brand-300 text-sm">
                         {formatCurrency(col.totalAmount)}
                       </td>
                       <td className="py-3 px-3">
@@ -363,7 +363,7 @@ export const ReportsPage: React.FC = () => {
                   <td className="py-3.5 px-3 text-right financial-value text-emerald-700 dark:text-emerald-400">
                     {formatCurrency(totalSavingsCollections)}
                   </td>
-                  <td className="py-3.5 px-3 text-right financial-value text-teal-800 dark:text-teal-300 text-sm">
+                  <td className="py-3.5 px-3 text-right financial-value text-brand-800 dark:text-brand-300 text-sm">
                     {formatCurrency(totalCollections)}
                   </td>
                   <td></td>
@@ -393,7 +393,7 @@ export const ReportsPage: React.FC = () => {
                   const cust = customers.find((c) => c.id === l.customerId);
                   return (
                     <tr key={l.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                      <td className="py-3 px-3 font-mono font-bold text-teal-800 dark:text-teal-400">{l.loanId}</td>
+                      <td className="py-3 px-3 font-mono font-bold text-brand-800 dark:text-brand-400">{l.loanId}</td>
                       <td className="py-3 px-3 font-medium text-slate-900 dark:text-white">{cust?.name}</td>
                       <td className="py-3 px-3 financial-value">{formatCurrency(l.principal)}</td>
                       <td className="py-3 px-3 financial-value">{formatCurrency(l.serviceCharge)}</td>

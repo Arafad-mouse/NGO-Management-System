@@ -236,13 +236,13 @@ export const DashboardPage: React.FC = () => {
           <Button
             variant="default"
             size="default"
-            className="gap-2 shadow-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white"
+            className="gap-2 shadow-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white"
             onClick={() => {
               setSelectedCustomerIdForCollect(null);
               setIsCollectModalOpen(true);
             }}
           >
-            <HandCoins className="h-4 w-4 text-teal-200" />
+            <HandCoins className="h-4 w-4 text-brand-200" />
             + New Collection
           </Button>
 
@@ -301,7 +301,7 @@ export const DashboardPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-lg bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+              <div className="h-7 w-7 rounded-lg bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 flex items-center justify-center">
                 <TrendingUp className="h-4 w-4" />
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -330,7 +330,7 @@ export const DashboardPage: React.FC = () => {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   trendRange === tab.id
-                    ? "bg-teal-700 text-white shadow-xs"
+                    ? "bg-brand-700 text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                 }`}
               >
@@ -347,7 +347,7 @@ export const DashboardPage: React.FC = () => {
                     onClick={() => setDailySubRange(days as any)}
                     className={`px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
                       dailySubRange === days
-                        ? "bg-teal-100 text-teal-900 font-bold dark:bg-teal-950 dark:text-teal-200"
+                        ? "bg-brand-100 text-brand-900 font-bold dark:bg-brand-950 dark:text-brand-200"
                         : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
@@ -383,7 +383,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
               Period Inflow
             </span>
-            <div className="text-lg font-extrabold text-teal-900 dark:text-teal-200 financial-value mt-0.5">
+            <div className="text-lg font-extrabold text-brand-900 dark:text-brand-200 financial-value mt-0.5">
               {formatCurrency(trendTotalInflow)}
             </div>
           </div>
@@ -502,7 +502,7 @@ export const DashboardPage: React.FC = () => {
           <Card className="rounded-3xl p-5 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <CalendarCheck className="h-5 w-5 text-teal-700" />
+                <CalendarCheck className="h-5 w-5 text-brand-700" />
                 <div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                     Today's Due Recovery Queue
@@ -530,7 +530,7 @@ export const DashboardPage: React.FC = () => {
                   className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 p-2 rounded-2xl transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-200 flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="h-9 w-9 rounded-2xl bg-brand-100 dark:bg-brand-950 text-brand-800 dark:text-brand-200 flex items-center justify-center font-bold text-xs shrink-0">
                       {getInitials(item.customer.name)}
                     </div>
                     <div>
@@ -545,7 +545,7 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="flex items-center justify-between sm:justify-end gap-4 text-xs">
                     <div className="text-right">
-                      <div className="font-bold financial-value text-teal-800 dark:text-teal-300">
+                      <div className="font-bold financial-value text-brand-800 dark:text-brand-300">
                         {formatCurrency(item.totalDue)}
                       </div>
                       <span className="text-[10px] text-slate-400">
@@ -556,10 +556,10 @@ export const DashboardPage: React.FC = () => {
                     <Button
                       size="sm"
                       variant="default"
-                      className="h-8 text-xs bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                      className="h-8 text-xs bg-brand-700 hover:bg-brand-800 text-white font-semibold"
                       onClick={() => handleCollectCustomer(item.customer.id)}
                     >
-                      <HandCoins className="h-3.5 w-3.5 mr-1 text-teal-200" /> Collect
+                      <HandCoins className="h-3.5 w-3.5 mr-1 text-brand-200" /> Collect
                     </Button>
                   </div>
                 </div>
@@ -573,7 +573,7 @@ export const DashboardPage: React.FC = () => {
           <Card className="rounded-3xl p-5 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-teal-700" />
+                <Receipt className="h-5 w-5 text-brand-700" />
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                   Recent Receipts
                 </h3>
@@ -587,7 +587,7 @@ export const DashboardPage: React.FC = () => {
                 return (
                   <div key={col.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-mono font-bold text-teal-800 dark:text-teal-300 text-[11px]">
+                      <div className="font-mono font-bold text-brand-800 dark:text-brand-300 text-[11px]">
                         {col.receiptNo}
                       </div>
                       <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium">

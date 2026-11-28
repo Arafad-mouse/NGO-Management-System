@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\Loan;
 use App\Services\AuditLogger;
 use App\Services\LoanScheduleGenerator;
+use App\Services\PostingService;
 use App\Services\SequenceService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -140,6 +141,26 @@ class LoanController extends Controller
 
             // Generate 50-week schedule
             LoanScheduleGenerator::generate($newLoan);
+
+            // GL: disbursement (Dr Loans Receivable / Cr Cash) + deferred service charge.
+            PostingService::postEvent(PostingService::EVENT_LOAN_DISBURSEMENT, Loan::class, $newLoan->id,
+                (string) $newLoan->principal_amount, [
+                    'payment_type' => 'cash',
+                    'branch_id'    => $newLoan->branch_id,
+                    'entry_date'   => $startDate,
+                    'actor'        => $request->user(),
+                    'memo'         => "Disbursement {$loanNumber}",
+                ]);
+            if (bccomp((string) $newLoan->service_charge_amount, '0', 2) > 0) {
+                PostingService::postEvent(PostingService::EVENT_SERVICE_CHARGE_AT_DISBURSEMENT, Loan::class, $newLoan->id,
+                    (string) $newLoan->service_charge_amount, [
+                        'payment_type' => 'cash',
+                        'branch_id'    => $newLoan->branch_id,
+                        'entry_date'   => $startDate,
+                        'actor'        => $request->user(),
+                        'memo'         => "Unearned service charge {$loanNumber}",
+                    ]);
+            }
 
             AuditLogger::record($request->user(), 'loan.created', $newLoan, null, [
                 'loan_number'       => $loanNumber,

@@ -92,7 +92,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) =
         <div className="max-h-96 overflow-y-auto p-3 space-y-4">
           {!query.trim() && (
             <div className="p-6 text-center text-xs text-slate-400">
-              <Sparkles className="h-6 w-6 mx-auto mb-2 text-teal-600/70" />
+              <Sparkles className="h-6 w-6 mx-auto mb-2 text-brand-600/70" />
               <p className="font-medium text-slate-700 dark:text-slate-300">
                 Quick Navigation & Search
               </p>
@@ -106,7 +106,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) =
           {filteredCustomers.length > 0 && (
             <div>
               <div className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-teal-600" /> Customers
+                <Users className="h-3.5 w-3.5 text-brand-600" /> Customers
               </div>
               <div className="space-y-1">
                 {filteredCustomers.map((c) => (
@@ -134,7 +134,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) =
           {filteredLoans.length > 0 && (
             <div>
               <div className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <CreditCard className="h-3.5 w-3.5 text-teal-600" /> Loans
+                <CreditCard className="h-3.5 w-3.5 text-brand-600" /> Loans
               </div>
               <div className="space-y-1">
                 {filteredLoans.map((l) => (
@@ -164,7 +164,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) =
           {filteredCollections.length > 0 && (
             <div>
               <div className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Receipt className="h-3.5 w-3.5 text-teal-600" /> Receipts
+                <Receipt className="h-3.5 w-3.5 text-brand-600" /> Receipts
               </div>
               <div className="space-y-1">
                 {filteredCollections.map((col) => (
@@ -181,7 +181,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) =
                         Collected: {formatCurrency(col.totalAmount)}
                       </span>
                     </div>
-                    <span className="text-[11px] text-teal-600 font-medium">
+                    <span className="text-[11px] text-brand-600 font-medium">
                       View Audit
                     </span>
                   </div>

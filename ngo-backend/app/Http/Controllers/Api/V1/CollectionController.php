@@ -105,6 +105,37 @@ class CollectionController extends Controller
         }
     }
 
+    /**
+     * Creates a reversal request (maker). Executed only after a different
+     * admin/manager approves via /reversal-requests/{id}/approve.
+     */
+    public function reverse(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate(['reason' => 'required|string|max:500']);
+
+        $collection = Collection::findOrFail($id);
+        Gate::authorize('view', $collection);
+
+        if ($collection->status !== 'completed') {
+            return response()->json([
+                'success' => false,
+                'message' => "Collection {$collection->receipt_number} cannot be reversed (status {$collection->status}).",
+            ], 422);
+        }
+
+        try {
+            $req = ReversalRequestController::createRequest('collection', $collection->id, $validated['reason'], $request->user());
+        } catch (InvalidArgumentException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Reversal request created; pending approval.',
+            'data'    => $req,
+        ], 201);
+    }
+
     public function show(int $id): JsonResponse
     {
         $collection = Collection::with([

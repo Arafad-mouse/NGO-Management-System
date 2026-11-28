@@ -1,5 +1,5 @@
 // Easy MFI System PWA Service Worker
-const CACHE_NAME = "easy-mfi-v3";
+const CACHE_NAME = "easy-mfi-v4";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",

@@ -95,7 +95,7 @@ export const SettingsPage: React.FC = () => {
         <Card className="rounded-2xl p-6">
           <CardHeader className="px-0 pt-0 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Building className="h-4 w-4 text-teal-700" />
+              <Building className="h-4 w-4 text-brand-700" />
               NGO Legal Entity Information
             </CardTitle>
           </CardHeader>
@@ -141,7 +141,7 @@ export const SettingsPage: React.FC = () => {
         <Card className="rounded-2xl p-6">
           <CardHeader className="px-0 pt-0 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-teal-700" />
+              <MapPin className="h-4 w-4 text-brand-700" />
               Head Office Contact & Correspondence
             </CardTitle>
           </CardHeader>
@@ -185,7 +185,7 @@ export const SettingsPage: React.FC = () => {
         <Card className="rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-950/60 text-brand-800 dark:text-brand-300">
                 <Shield className="h-5 w-5" />
               </div>
               <div>
@@ -214,7 +214,7 @@ export const SettingsPage: React.FC = () => {
         <Card className="rounded-2xl p-6">
           <CardHeader className="px-0 pt-0 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Building className="h-4 w-4 text-teal-700" />
+              <Building className="h-4 w-4 text-brand-700" />
               Network Overview ({branches.length} Active Branches)
             </CardTitle>
           </CardHeader>
@@ -230,7 +230,7 @@ export const SettingsPage: React.FC = () => {
         </Card>
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6">
+          <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-6">
             Save System Settings
           </Button>
         </div>

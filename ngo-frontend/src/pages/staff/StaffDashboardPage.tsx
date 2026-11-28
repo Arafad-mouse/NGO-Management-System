@@ -52,21 +52,21 @@ export const StaffDashboardPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in pb-16">
       {/* Header Banner with Field Context */}
-      <div className="rounded-3xl bg-linear-to-r from-teal-800 to-teal-900 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div className="rounded-3xl bg-linear-to-r from-brand-800 to-brand-900 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <Badge className="bg-teal-700/80 text-teal-100 border-teal-500/30 text-xs">
+              <Badge className="bg-brand-700/80 text-brand-100 border-brand-500/30 text-xs">
                 Field Operations Unit
               </Badge>
-              <span className="text-xs text-teal-200 font-medium">
+              <span className="text-xs text-brand-200 font-medium">
                 {userBranch?.name}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Today's Field Work
             </h1>
-            <p className="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-xl">
+            <p className="text-xs sm:text-sm text-brand-100/80 mt-1 max-w-xl">
               Good day, <span className="font-bold text-white">{currentUser?.name}</span>. Track scheduled borrower visits, dual-account recoveries, and issue instant printable receipts.
             </p>
           </div>
@@ -77,9 +77,9 @@ export const StaffDashboardPage: React.FC = () => {
               setSelectedCustomerIdForCollect(null);
               setIsCollectModalOpen(true);
             }}
-            className="h-12 bg-white hover:bg-teal-50 text-teal-900 font-bold px-6 shadow-md gap-2 shrink-0 text-sm"
+            className="h-12 bg-white hover:bg-brand-50 text-brand-900 font-bold px-6 shadow-md gap-2 shrink-0 text-sm"
           >
-            <HandCoins className="h-5 w-5 text-teal-700" />
+            <HandCoins className="h-5 w-5 text-brand-700" />
             + Collect Payment
           </Button>
         </div>
@@ -121,7 +121,7 @@ export const StaffDashboardPage: React.FC = () => {
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Recovery Rate
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-teal-700 dark:text-teal-400 financial-value mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-brand-700 dark:text-brand-400 financial-value mt-1">
             {todayDueTotal > 0 ? Math.min(100, Math.round((todayStaffTotal / (todayStaffTotal + todayDueTotal)) * 100)) : 100}%
           </div>
           <span className="text-[11px] text-slate-400 mt-0.5 block">Daily efficiency</span>
@@ -133,7 +133,7 @@ export const StaffDashboardPage: React.FC = () => {
         <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800 flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <CalendarCheck className="h-4 w-4 text-teal-700" />
+              <CalendarCheck className="h-4 w-4 text-brand-700" />
               Assigned Due Recovery Queue ({dueItems.length})
             </CardTitle>
             <p className="text-xs text-slate-400">Borrowers with scheduled installments for today</p>
@@ -156,7 +156,7 @@ export const StaffDashboardPage: React.FC = () => {
               className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="h-10 w-10 rounded-xl bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300 flex items-center justify-center font-bold text-xs shrink-0">
                   {item.customer.name.substring(0, 2).toUpperCase()}
                 </div>
                 <div>
@@ -173,7 +173,7 @@ export const StaffDashboardPage: React.FC = () => {
 
               <div className="flex items-center justify-between sm:justify-end gap-4">
                 <div className="text-right">
-                  <span className="text-xs font-bold text-teal-800 dark:text-teal-300 financial-value block">
+                  <span className="text-xs font-bold text-brand-800 dark:text-brand-300 financial-value block">
                     {formatCurrency(item.totalDue)}
                   </span>
                   <span className="text-[10px] text-slate-400">
@@ -184,7 +184,7 @@ export const StaffDashboardPage: React.FC = () => {
                 <Button
                   size="sm"
                   onClick={() => handleCollectCustomer(item.customer.id)}
-                  className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 h-8"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 h-8"
                 >
                   <HandCoins className="h-3.5 w-3.5" /> Collect
                 </Button>

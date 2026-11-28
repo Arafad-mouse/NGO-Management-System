@@ -1,11 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════════════════════
-   AGENT-DS: NGO Financial Platform Design System
-   Primary: Deep Teal (trustworthy, professional, financial)
+   AGENT-DS: Easy MFI Design System (Rayah purple + lime)
+   Primary: Purple #AFB7FF ramp · CTA: Lime #D2F55C
    ═══════════════════════════════════════════════════════════════ */
 
 @theme {
@@ -21,6 +21,26 @@
   --color-primary-800: #115e59;
   --color-primary-900: #134e4a;
   --color-primary-950: #042f2e;
+
+  /* ─── Brand (Rayah purple) ─────────────────────────────── */
+  --color-brand-50: #f2f3ff;
+  --color-brand-100: #dfe2ff;
+  --color-brand-200: #cad2ff;
+  --color-brand-300: #afb7ff;
+  --color-brand-400: #8e97f5;
+  --color-brand-500: #707aea;
+  --color-brand-600: #5960de;
+  --color-brand-700: #4650c4;
+  --color-brand-800: #3a43a4;
+  --color-brand-900: #303881;
+  --color-brand-950: #1d234d;
+
+  /* ─── Accent (Rayah lime — CTAs) ────────────────────────── */
+  --color-accent-50: #f7fce4;
+  --color-accent-100: #ebf9bb;
+  --color-accent-300: #d2f55c;
+  --color-accent-500: #a8d90e;
+  --color-accent-600: #96c202;
 
   /* ─── Neutrals (warm charcoal) ─────────────────────────── */
   --color-neutral-50: #f9fafb;
@@ -69,8 +89,7 @@
   --color-dark-border-subtle: #232637;
 
   /* ─── Font families ─────────────────────────────────────── */
-  --font-family-sans: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
-  --font-family-bengali: "Noto Sans Bengali", "Inter", sans-serif;
+  --font-family-sans: "Inter", system-ui, sans-serif;
   --font-family-mono: "JetBrains Mono", "Fira Code", monospace;
 
   /* ─── Font sizes ─────────────────────────────────────────── */
@@ -129,11 +148,6 @@ body {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
   letter-spacing: -0.02em;
-}
-
-/* ─── BENGALI TEXT ───────────────────────────────────────────── */
-.bn {
-  font-family: var(--font-family-bengali);
 }
 
 /* ─── SCROLLBAR ──────────────────────────────────────────────── */

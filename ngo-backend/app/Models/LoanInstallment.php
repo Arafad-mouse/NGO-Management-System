@@ -41,7 +41,10 @@ class LoanInstallment extends Model
 
     public function getPaidAmountAttribute(): string
     {
-        $sum = $this->allocations()->sum('amount');
+        $sum = $this->allocations()
+            ->join('collections', 'collections.id', '=', 'collection_allocations.collection_id')
+            ->where('collections.status', 'completed')
+            ->sum('collection_allocations.amount');
         return number_format((float) ($sum ?? 0), 2, '.', '');
     }
 

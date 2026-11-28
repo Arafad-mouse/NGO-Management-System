@@ -206,7 +206,7 @@ export const DuePage: React.FC = () => {
                       $200
                     </td>
 
-                    <td className="py-3 px-4 font-bold financial-value text-teal-800 dark:text-teal-300 text-sm">
+                    <td className="py-3 px-4 font-bold financial-value text-brand-800 dark:text-brand-300 text-sm">
                       {formatCurrency(item.totalDue)}
                     </td>
 
@@ -220,7 +220,7 @@ export const DuePage: React.FC = () => {
                       <Button
                         size="sm"
                         variant="default"
-                        className="bg-teal-700 hover:bg-teal-800 text-white font-semibold h-8 text-xs gap-1.5"
+                        className="bg-brand-700 hover:bg-brand-800 text-white font-semibold h-8 text-xs gap-1.5"
                         onClick={() => setSelectedCustomerIdForCollect(item.customer.id)}
                       >
                         <HandCoins className="h-3.5 w-3.5" /> Collect ${item.totalDue}

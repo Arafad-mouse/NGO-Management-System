@@ -196,7 +196,7 @@ export const SavingsPage: React.FC = () => {
           <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white financial-value mt-1">
             {formatCurrency(totalLifetimeDeposited)}
           </div>
-          <span className="text-xs text-teal-700 dark:text-teal-400 mt-1 block font-medium">
+          <span className="text-xs text-brand-700 dark:text-brand-400 mt-1 block font-medium">
             Accumulated Member Equity
           </span>
         </div>
@@ -266,7 +266,7 @@ export const SavingsPage: React.FC = () => {
                           onClick={() => setSelectedAccountId(acc.id)}
                           className={`cursor-pointer transition-colors ${
                             selectedAccountId === acc.id
-                              ? "bg-teal-50/70 dark:bg-teal-950/40 font-semibold"
+                              ? "bg-brand-50/70 dark:bg-brand-950/40 font-semibold"
                               : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
                           }`}
                         >
@@ -476,7 +476,7 @@ export const SavingsPage: React.FC = () => {
               <select
                 value={selectedAccountId || ""}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-900 focus:outline-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-900 focus:outline-brand-600 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
               >
                 {accounts.map((acc) => {
                   const cust = customers.find((c) => c.id === acc.customerId);

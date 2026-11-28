@@ -48,7 +48,7 @@ export const CustomerSavingsPage: React.FC = () => {
 
       {/* Hero Balance Card */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="sm:col-span-2 rounded-3xl p-6 sm:p-8 border-emerald-200 bg-linear-to-br from-emerald-800 to-teal-900 text-white shadow-xs">
+        <Card className="sm:col-span-2 rounded-3xl p-6 sm:p-8 border-emerald-200 bg-linear-to-br from-emerald-800 to-brand-900 text-white shadow-xs">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
             Total Accumulated Savings Balance
           </span>
@@ -89,7 +89,7 @@ export const CustomerSavingsPage: React.FC = () => {
           </div>
 
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-400 space-y-1 mt-4">
-            <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400 font-semibold">
+            <div className="flex items-center gap-1.5 text-brand-700 dark:text-brand-400 font-semibold">
               <ShieldCheck className="h-4 w-4" /> MRA Guaranteed
             </div>
             <p className="text-[11px]">Protected member reserve fund withdrawable upon maturity.</p>

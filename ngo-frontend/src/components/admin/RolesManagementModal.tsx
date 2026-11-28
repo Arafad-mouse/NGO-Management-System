@@ -159,7 +159,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
         <DialogHeader className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 dark:bg-brand-950/60 text-brand-800 dark:text-brand-300">
                 <Shield className="h-6 w-6" />
               </div>
               <div>
@@ -176,7 +176,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
               <Button
                 size="sm"
                 onClick={handleStartCreate}
-                className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+                className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
               >
                 <Plus className="h-4 w-4" /> + Create Custom Role
               </Button>
@@ -202,7 +202,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                 }}
                 className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-2 ${
                   selectedRoleId === role.id && !isCreatingNew
-                    ? "bg-teal-50 border-teal-300 dark:bg-teal-950/50 dark:border-teal-800 shadow-xs"
+                    ? "bg-brand-50 border-brand-300 dark:bg-brand-950/50 dark:border-brand-800 shadow-xs"
                     : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
                 }`}
               >
@@ -311,7 +311,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                                   onClick={() => toggleAction(mod, act)}
                                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                                     isChecked
-                                      ? "bg-teal-700 text-white shadow-xs"
+                                      ? "bg-brand-700 text-white shadow-xs"
                                       : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
                                   }`}
                                 >
@@ -331,7 +331,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                   <Button
                     type="submit"
                     variant="default"
-                    className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs"
+                    className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs"
                   >
                     Save Role & Permissions
                   </Button>
@@ -351,7 +351,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                           System Protected
                         </Badge>
                       ) : (
-                        <Badge variant="default" className="text-[10px] bg-teal-700 text-white">
+                        <Badge variant="default" className="text-[10px] bg-brand-700 text-white">
                           Custom Role
                         </Badge>
                       )}
@@ -402,7 +402,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                                   key={act}
                                   className={`px-2 py-0.5 rounded-md text-[10px] font-semibold flex items-center gap-1 ${
                                     has
-                                      ? "bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300"
+                                      ? "bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300"
                                       : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 line-through opacity-60"
                                   }`}
                                 >
