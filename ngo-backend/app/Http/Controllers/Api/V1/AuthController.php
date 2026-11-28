@@ -97,7 +97,7 @@ class AuthController extends Controller
                 'branchId'   => (string) $user->branch_id,
                 'branchName' => $user->branch?->name,
                 'staffCode'  => $user->staff_code,
-                'customerId' => (string) $customerId,
+                'customerId' => (string) ($customerId ?? ''),
             ],
         ]);
     }

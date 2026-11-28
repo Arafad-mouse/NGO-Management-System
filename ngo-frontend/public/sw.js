@@ -1,5 +1,5 @@
 // ASHA NGO Microfinance PWA Service Worker
-const CACHE_NAME = "asha-ngo-v1";
+const CACHE_NAME = "asha-ngo-v2";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -34,6 +34,21 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+
+  // Network-first for page navigations so new deploys reach users;
+  // cache-first for hashed static assets.
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request).then((r) => r || caches.match("/")))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {

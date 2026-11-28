@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Collection;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class ReceiptNumberService
 {
