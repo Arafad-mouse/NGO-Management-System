@@ -1,5 +1,5 @@
-// ASHA NGO Microfinance PWA Service Worker
-const CACHE_NAME = "asha-ngo-v2";
+// Easy MFI System PWA Service Worker
+const CACHE_NAME = "easy-mfi-v3";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",

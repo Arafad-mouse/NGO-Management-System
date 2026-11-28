@@ -88,6 +88,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <img src="/logo.svg" className="h-9 w-9 shrink-0 object-contain group-hover:scale-105 transition-transform" alt="NGO Logo" />
             <div className="flex flex-col truncate">
               <span className="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
+                Easy MFI
+              </span>
+              <span className="text-[10px] text-teal-700 dark:text-teal-400 font-medium truncate">
                 {org.name}
               </span>
             </div>

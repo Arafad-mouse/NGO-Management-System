@@ -14,12 +14,12 @@ services:
       timeout: 5s
       retries: 10
 
-  asha-backend:
+  easy-mfi-backend:
     build:
       context: ./ngo-backend
     restart: unless-stopped
     environment:
-      APP_NAME: "ASHA NGO Microfinance"
+      APP_NAME: "Easy MFI System"
       APP_ENV: production
       APP_KEY: ${APP_KEY}
       APP_DEBUG: "false"
@@ -49,7 +49,7 @@ services:
         VITE_API_URL: /api/v1
     restart: unless-stopped
     depends_on:
-      - asha-backend
+      - easy-mfi-backend
 
 volumes:
   db_data:

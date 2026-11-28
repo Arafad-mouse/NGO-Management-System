@@ -120,7 +120,7 @@ export const LoginPage: React.FC = () => {
             Institutional Microfinance Platform
           </Badge>
           <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-white">
-            Integrated NGO Loan & Savings Management System
+            Welcome to Easy MFI
           </h2>
           <p className="text-sm text-teal-100/80 leading-relaxed">
             Professional micro-credit operations platform enabling combined loan installment and savings collection, real-time branch performance monitoring, and institutional audit reporting.
