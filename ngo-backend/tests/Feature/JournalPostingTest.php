@@ -104,7 +104,7 @@ class JournalPostingTest extends TestCase
             ->where('source_id', $collection->id)->with('lines')->get();
 
         $this->assertEquals(
-            [PostingService::EVENT_LOAN_REPAYMENT, PostingService::EVENT_SERVICE_CHARGE_RECOGNITION, PostingService::EVENT_SAVINGS_DEPOSIT],
+            [PostingService::EVENT_LOAN_REPAYMENT, PostingService::EVENT_SAVINGS_DEPOSIT, PostingService::EVENT_SERVICE_CHARGE_RECOGNITION],
             $journals->pluck('event')->sort()->values()->all()
         );
 
@@ -125,7 +125,7 @@ class JournalPostingTest extends TestCase
 
         // Recognition: 1100 * (5000/55000) = 100 charge portion.
         $recognition = $journals->firstWhere('event', PostingService::EVENT_SERVICE_CHARGE_RECOGNITION);
-        $this->assertEquals('100.00', (string) $recognition->lines->sum('debit'));
+        $this->assertEquals('100.00', number_format((float) $recognition->lines->sum('debit'), 2, '.', ''));
         $this->loan->refresh();
         $this->assertEquals('100.00', (string) $this->loan->cached_charge_recognized);
     }
@@ -230,7 +230,7 @@ class JournalPostingTest extends TestCase
 
         $this->assertEquals('USD', $je->currency);
         $this->assertEquals('570.00000000', (string) $je->fx_rate);
-        $this->assertEquals('57000.00', (string) $je->lines()->sum('base_debit'));
+        $this->assertEquals('57000.00', number_format((float) $je->lines()->sum('base_debit'), 2, '.', ''));
     }
 
     public function test_no_open_period_is_rejected(): void

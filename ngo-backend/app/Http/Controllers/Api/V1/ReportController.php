@@ -221,7 +221,7 @@ class ReportController extends Controller
             ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
             ->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_lines.account_id')
             ->whereIn('journal_entries.status', ['posted', 'reversed'])
-            ->where('journal_entries.entry_date', '<=', $asOf)
+            ->whereDate('journal_entries.entry_date', '<=', $asOf)
             ->select(
                 'chart_of_accounts.id', 'chart_of_accounts.code', 'chart_of_accounts.name', 'chart_of_accounts.type',
                 DB::raw('SUM(journal_lines.base_debit) as bd'),
@@ -231,7 +231,7 @@ class ReportController extends Controller
             ->orderBy('chart_of_accounts.code');
 
         if ($from) {
-            $q->where('journal_entries.entry_date', '>=', $from);
+            $q->whereDate('journal_entries.entry_date', '>=', $from);
         }
         if ($branchId) {
             $q->where('journal_entries.branch_id', $branchId);

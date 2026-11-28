@@ -65,10 +65,10 @@ class GlController extends Controller
             $query->where('event', $request->query('event'));
         }
         if ($request->filled('from')) {
-            $query->where('entry_date', '>=', $request->query('from'));
+            $query->whereDate('entry_date', '>=', $request->query('from'));
         }
         if ($request->filled('to')) {
-            $query->where('entry_date', '<=', $request->query('to'));
+            $query->whereDate('entry_date', '<=', $request->query('to'));
         }
 
         $journals = $query->orderByDesc('id')->paginate($request->query('per_page', 50));
