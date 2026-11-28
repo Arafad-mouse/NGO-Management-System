@@ -16,6 +16,14 @@ import {
   useAuthStore,
 } from "@/store";
 import type { Customer, Loan, SavingsAccount, Installment, Collection, PaymentMethod } from "@/types";
+
+type PayMode = "cash" | "edahab" | "zaad" | "premier_wallet";
+
+const WALLET_LABELS: Record<Exclude<PayMode, "cash">, string> = {
+  edahab: "eDahab",
+  zaad: "Zaad",
+  premier_wallet: "Premier Wallet",
+};
 import { formatCurrency, getInitials } from "@/lib/utils";
 import { toast } from "@/components/ui/toast-system";
 import { AccountAllocationViz } from "./AccountAllocationViz";
@@ -26,6 +34,7 @@ import {
   AlertCircle,
   Banknote,
   Smartphone,
+  CreditCard,
   Landmark,
   User as UserIcon,
   Zap,
@@ -57,7 +66,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
   // Amounts
   const [loanAmount, setLoanAmount] = useState<number>(0);
   const [savingsAmount, setSavingsAmount] = useState<number>(0);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
+  const [paymentMethod, setPaymentMethod] = useState<PayMode>("cash");
   const [paymentRef, setPaymentRef] = useState("");
 
   const [activeLoan, setActiveLoan] = useState<Loan | null>(null);
@@ -162,8 +171,8 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
         staffId: currentUser?.id || "st-02",
         loanAmount: numLoanAmount,
         savingsAmount: numSavingsAmount,
-        paymentMethod,
-        paymentReference: paymentRef || undefined,
+        paymentMethod: (paymentMethod === "cash" ? "cash" : "mobile_banking") as PaymentMethod,
+        paymentReference: paymentRef || (paymentMethod !== "cash" ? WALLET_LABELS[paymentMethod] : undefined),
         loanBalanceBefore: activeLoan?.outstanding || 0,
         savingsBalanceBefore: savingsAccount?.balance || 0,
         installmentNo: nextInstallment?.installmentNo || 1,
@@ -452,11 +461,12 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Payment Mode
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {[
                         { id: "cash", label: "Cash", icon: Banknote },
-                        { id: "mobile_banking", label: "bKash / Nagad", icon: Smartphone },
-                        { id: "bank", label: "Bank Transfer", icon: Landmark },
+                        { id: "edahab", label: "eDahab", icon: Smartphone },
+                        { id: "zaad", label: "Zaad", icon: Smartphone },
+                        { id: "premier_wallet", label: "Premier Wallet", icon: CreditCard },
                       ].map((item) => {
                         const Icon = item.icon;
                         const isSelected = paymentMethod === item.id;
@@ -464,7 +474,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                           <button
                             key={item.id}
                             type="button"
-                            onClick={() => setPaymentMethod(item.id as PaymentMethod)}
+                            onClick={() => setPaymentMethod(item.id as PayMode)}
                             className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                               isSelected
                                 ? "border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-500 dark:bg-teal-950/50 dark:text-teal-200 shadow-xs font-bold"
@@ -581,7 +591,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-500">Payment Mode:</span>
                   <span className="uppercase font-medium text-slate-700 dark:text-slate-300">
-                    {paymentMethod.replace("_", " ")} {paymentRef ? `(${paymentRef})` : ""}
+                    {paymentMethod === "cash" ? "Cash" : WALLET_LABELS[paymentMethod as Exclude<PayMode, "cash">]} {paymentRef ? `(${paymentRef})` : ""}
                   </span>
                 </div>
 
