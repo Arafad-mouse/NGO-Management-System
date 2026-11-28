@@ -302,19 +302,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      {/* Organization Identity */}
-      {!isCollapsed && (
-        <div className="flex items-center gap-2.5 px-4 py-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-            <Building2 className="h-3.5 w-3.5" />
-          </div>
-          <div className="flex flex-col overflow-hidden leading-tight">
-            <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">{org.name}</span>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">Organization</span>
-          </div>
-        </div>
-      )}
-
       {/* Persona Quick Switcher in Sidebar */}
       {!isCollapsed && (
         <div className="px-3 pt-2 pb-1 border-t border-slate-100 dark:border-slate-800">
