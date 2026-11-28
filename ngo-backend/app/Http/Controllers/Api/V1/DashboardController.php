@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $totalSavingsAccounts = $savingsQuery->count();
 
         // 3. Today's Collections
-        $collQuery = Collection::where('collection_date', $today);
+        $collQuery = Collection::where('collection_date', $today)->where('status', 'completed');
         if ($branchId) {
             $collQuery->where('branch_id', $branchId);
         }
@@ -103,6 +103,7 @@ class DashboardController extends Controller
         // Daily Collections
         $collections = DB::table('collections')
             ->select('collection_date', DB::raw('SUM(total_amount) as total'))
+            ->where('status', 'completed')
             ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
             ->whereBetween('collection_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
             ->groupBy('collection_date')

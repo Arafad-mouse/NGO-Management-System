@@ -206,7 +206,7 @@ export const BranchesPage: React.FC = () => {
 
           <Button
             onClick={handleStartAdd}
-            className="gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs shadow-xs"
+            className="gap-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs shadow-xs"
           >
             <Plus className="h-4 w-4" />
             + Open New Branch
@@ -296,11 +296,11 @@ export const BranchesPage: React.FC = () => {
                     <div className="space-y-1">
                       <div className="flex justify-between text-[11px]">
                         <span className="text-slate-500">Recovery Efficiency:</span>
-                        <span className="font-bold text-teal-700 dark:text-teal-400">{rate}%</span>
+                        <span className="font-bold text-brand-700 dark:text-brand-400">{rate}%</span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-linear-to-r from-teal-600 to-emerald-500"
+                          className="h-full rounded-full bg-linear-to-r from-brand-600 to-emerald-500"
                           style={{ width: `${rate}%` }}
                         />
                       </div>
@@ -316,7 +316,7 @@ export const BranchesPage: React.FC = () => {
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-400">Outstanding:</span>
-                        <div className="font-bold text-teal-800 dark:text-teal-300 financial-value">
+                        <div className="font-bold text-brand-800 dark:text-brand-300 financial-value">
                           {formatCurrency(branchOutstanding)}
                         </div>
                       </div>
@@ -332,7 +332,7 @@ export const BranchesPage: React.FC = () => {
                   {/* Manager & Contact footer */}
                   <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
                     <span className="flex items-center gap-1">
-                      <User className="h-3 w-3 text-teal-600" /> Manager: {manager?.name || "Branch Manager"}
+                      <User className="h-3 w-3 text-brand-600" /> Manager: {manager?.name || "Branch Manager"}
                     </span>
                     <span className="flex items-center gap-1 font-mono text-[10px]">
                       <Phone className="h-3 w-3" /> {b.phone}
@@ -348,7 +348,7 @@ export const BranchesPage: React.FC = () => {
         <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <Building2 className="h-5 w-5" />
                 <span>Open New Operational Branch</span>
               </DialogTitle>
@@ -427,7 +427,7 @@ export const BranchesPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Confirm Open Branch
                 </Button>
               </div>
@@ -439,7 +439,7 @@ export const BranchesPage: React.FC = () => {
         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <Edit2 className="h-5 w-5" />
                 <span>Edit Branch Details</span>
               </DialogTitle>
@@ -500,7 +500,7 @@ export const BranchesPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Save Changes
                 </Button>
               </div>

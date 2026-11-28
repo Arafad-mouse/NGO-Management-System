@@ -66,7 +66,7 @@ export const ToastContainer: React.FC = () => {
       case "warning":
         return <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />;
       default:
-        return <Info className="h-5 w-5 text-teal-500 shrink-0" />;
+        return <Info className="h-5 w-5 text-brand-500 shrink-0" />;
     }
   };
 
@@ -79,7 +79,7 @@ export const ToastContainer: React.FC = () => {
       case "warning":
         return "border-amber-500/40 bg-amber-950/90 text-amber-100";
       default:
-        return "border-teal-500/40 bg-slate-900/95 text-slate-100";
+        return "border-brand-500/40 bg-slate-900/95 text-slate-100";
     }
   };
 

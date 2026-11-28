@@ -22,9 +22,9 @@ export const AccountAllocationViz: React.FC<AccountAllocationVizProps> = ({
   const savingsAfter = savingsBalanceBefore + savingsAmount;
 
   return (
-    <div className="rounded-2xl border border-teal-200/80 bg-linear-to-b from-teal-50/70 to-slate-50/50 p-4 dark:border-teal-900/50 dark:from-teal-950/30 dark:to-slate-900/40">
+    <div className="rounded-2xl border border-brand-200/80 bg-linear-to-b from-brand-50/70 to-slate-50/50 p-4 dark:border-brand-900/50 dark:from-brand-950/30 dark:to-slate-900/40">
       <div className="text-center mb-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-800 dark:text-brand-300">
           Account Allocation Preview
         </span>
         <div className="text-xl font-bold financial-value text-slate-900 dark:text-white mt-0.5">
@@ -43,13 +43,13 @@ export const AccountAllocationViz: React.FC<AccountAllocationVizProps> = ({
           className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 relative overflow-hidden"
         >
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300">
               <Landmark className="h-3.5 w-3.5" />
             </div>
             <span>Loan Account</span>
           </div>
 
-          <div className="text-sm font-bold text-teal-700 dark:text-teal-400 financial-value">
+          <div className="text-sm font-bold text-brand-700 dark:text-brand-400 financial-value">
             +{formatCurrency(loanAmount)}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex flex-col gap-0.5">

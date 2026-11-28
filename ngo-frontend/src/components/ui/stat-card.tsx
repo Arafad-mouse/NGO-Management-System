@@ -18,11 +18,11 @@ interface StatCardProps {
 
 const colorMap = {
   teal: {
-    bg: "bg-teal-50/70 dark:bg-teal-950/30",
-    border: "border-teal-200/60 dark:border-teal-800/40",
-    text: "text-teal-900 dark:text-teal-100",
-    iconBg: "bg-teal-600 text-white",
-    subtle: "text-teal-700 dark:text-teal-300",
+    bg: "bg-brand-50/70 dark:bg-brand-950/30",
+    border: "border-brand-200/60 dark:border-brand-800/40",
+    text: "text-brand-900 dark:text-brand-100",
+    iconBg: "bg-brand-600 text-white",
+    subtle: "text-brand-700 dark:text-brand-300",
   },
   emerald: {
     bg: "bg-emerald-50/70 dark:bg-emerald-950/30",

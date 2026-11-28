@@ -224,6 +224,33 @@ class ProcessCollectionService
             $collection->savings_balance_after = $savingsBalanceAfter;
             $collection->save();
 
+            // 9b. Post GL journals (one balanced journal per financial event)
+            $glMeta = [
+                'payment_type' => $paymentMethod,
+                'branch_id'    => $branchId,
+                'entry_date'   => $collectionDate,
+                'actor'        => $staff,
+                'memo'         => "Receipt {$receiptNumber}",
+            ];
+            if ($hasLoan && $loan) {
+                PostingService::postEvent(PostingService::EVENT_LOAN_REPAYMENT, Collection::class, $collection->id, $loanAmount, $glMeta);
+
+                // Recognize earned service charge proportional to total paid (no residue).
+                if (bccomp((string) $loan->total_payable_amount, '0', 2) > 0) {
+                    $ratio = bcdiv((string) $loan->cached_total_paid, (string) $loan->total_payable_amount, 6);
+                    $target = bcmul((string) $loan->service_charge_amount, $ratio, 2);
+                    $portion = bcsub($target, (string) $loan->cached_charge_recognized, 2);
+                    if (bccomp($portion, '0', 2) > 0) {
+                        PostingService::postEvent(PostingService::EVENT_SERVICE_CHARGE_RECOGNITION, Collection::class, $collection->id, $portion, $glMeta);
+                        $loan->cached_charge_recognized = $target;
+                        $loan->save();
+                    }
+                }
+            }
+            if ($hasSavings && $savingsAccount) {
+                PostingService::postEvent(PostingService::EVENT_SAVINGS_DEPOSIT, Collection::class, $collection->id, $savingsAmount, $glMeta);
+            }
+
             // 10. Audit Log
             AuditLog::create([
                 'user_id'     => $staff->id,

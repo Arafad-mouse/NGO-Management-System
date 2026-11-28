@@ -66,7 +66,7 @@ export const CustomerLoanPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Repayment Progress
             </span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-700 dark:text-teal-400 financial-value mt-1">
+            <div className="text-2xl sm:text-3xl font-extrabold text-brand-700 dark:text-brand-400 financial-value mt-1">
               {percentPaid}%
             </div>
           </div>
@@ -75,7 +75,7 @@ export const CustomerLoanPage: React.FC = () => {
         {/* Visual Progress Bar */}
         <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-3.5 overflow-hidden">
           <div
-            className="bg-linear-to-r from-teal-600 to-emerald-500 h-full rounded-full transition-all duration-500"
+            className="bg-linear-to-r from-brand-600 to-emerald-500 h-full rounded-full transition-all duration-500"
             style={{ width: `${percentPaid}%` }}
           />
         </div>
@@ -99,7 +99,7 @@ export const CustomerLoanPage: React.FC = () => {
 
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40">
             <span className="text-[10px] text-slate-400 block uppercase">Weekly Installment</span>
-            <span className="font-bold text-teal-700 dark:text-teal-400 financial-value">{formatCurrency(activeLoan.installmentAmount)}</span>
+            <span className="font-bold text-brand-700 dark:text-brand-400 financial-value">{formatCurrency(activeLoan.installmentAmount)}</span>
           </div>
 
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40">

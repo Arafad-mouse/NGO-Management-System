@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\CollectionController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DueController;
+use App\Http\Controllers\Api\V1\GlController;
 use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReversalRequestController;
 use App\Http\Controllers\Api\V1\SavingsController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\StaffController;
@@ -55,10 +57,20 @@ Route::prefix('v1')->group(function () {
 
             // Collections
             Route::post('/collections', [CollectionController::class, 'store']);
+            Route::post('/collections/{id}/reverse', [CollectionController::class, 'reverse']);
 
             // Savings transactions
             Route::post('/savings/{id}/deposit', [SavingsController::class, 'deposit']);
             Route::post('/savings/{id}/withdraw', [SavingsController::class, 'withdraw']);
+
+            // General Ledger (reads + reversal requests; writes are admin-only below)
+            Route::get('/gl/accounts', [GlController::class, 'accounts']);
+            Route::get('/gl/journals', [GlController::class, 'journals']);
+            Route::get('/gl/journals/{id}', [GlController::class, 'journal']);
+            Route::post('/gl/journals/{id}/reverse', [GlController::class, 'reverseJournal']);
+
+            // Reversal maker-checker queue
+            Route::get('/reversal-requests', [ReversalRequestController::class, 'index']);
 
             // Branches & Staff (reads)
             Route::get('/branches', [BranchController::class, 'index']);
@@ -71,18 +83,25 @@ Route::prefix('v1')->group(function () {
             Route::get('/reports/loan-portfolio', [ReportController::class, 'loanPortfolio']);
             Route::get('/reports/savings', [ReportController::class, 'savingsLedger']);
             Route::get('/reports/branch-audit', [ReportController::class, 'branchAudit']);
+            Route::get('/reports/trial-balance', [ReportController::class, 'trialBalance']);
+            Route::get('/reports/balance-sheet', [ReportController::class, 'balanceSheet']);
+            Route::get('/reports/income-statement', [ReportController::class, 'incomeStatement']);
 
-            // Staff management: admin + branch managers
+            // Staff management + reversal review: admin + branch managers
             Route::middleware('role:admin,manager')->group(function () {
                 Route::post('/staff', [StaffController::class, 'store']);
                 Route::put('/staff/{id}', [StaffController::class, 'update']);
+                Route::post('/reversal-requests/{id}/approve', [ReversalRequestController::class, 'approve']);
+                Route::post('/reversal-requests/{id}/reject', [ReversalRequestController::class, 'reject']);
             });
 
-            // Branches & org settings: admin only
+            // Branches, org settings & GL writes: admin only
             Route::middleware('role:admin')->group(function () {
                 Route::post('/branches', [BranchController::class, 'store']);
                 Route::put('/branches/{id}', [BranchController::class, 'update']);
                 Route::put('/settings', [SettingsController::class, 'update']);
+                Route::post('/gl/accounts', [GlController::class, 'storeAccount']);
+                Route::post('/gl/journals', [GlController::class, 'storeJournal']);
             });
         });
     });

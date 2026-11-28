@@ -168,7 +168,7 @@ export const CustomerDetailPage: React.FC = () => {
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate("/admin/customers")}
-            className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-teal-700 dark:hover:text-teal-400 gap-1 cursor-pointer"
+            className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-brand-700 dark:hover:text-brand-400 gap-1 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Customers List
           </button>
@@ -202,9 +202,9 @@ export const CustomerDetailPage: React.FC = () => {
               size="sm"
               variant="default"
               onClick={() => setIsCollectModalOpen(true)}
-              className="gap-1.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold shadow-xs text-xs"
+              className="gap-1.5 bg-brand-700 hover:bg-brand-800 text-white font-semibold shadow-xs text-xs"
             >
-              <HandCoins className="h-4 w-4 text-teal-200" /> Collect Payment
+              <HandCoins className="h-4 w-4 text-brand-200" /> Collect Payment
             </Button>
           </div>
         </div>
@@ -213,7 +213,7 @@ export const CustomerDetailPage: React.FC = () => {
       <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 shadow-xs relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="h-16 w-16 rounded-2xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-xl shadow-md shrink-0">
+            <div className="h-16 w-16 rounded-2xl bg-brand-700 text-white flex items-center justify-center font-extrabold text-xl shadow-md shrink-0">
               {getInitials(customer.name)}
             </div>
 
@@ -231,7 +231,7 @@ export const CustomerDetailPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-mono font-semibold text-teal-700 dark:text-teal-400">
+                <span className="font-mono font-semibold text-brand-700 dark:text-brand-400">
                   ID: {customer.customerId}
                 </span>
                 <span className="flex items-center gap-1">
@@ -253,7 +253,7 @@ export const CustomerDetailPage: React.FC = () => {
               <div className="font-bold text-sm text-slate-800 dark:text-slate-200">
                 {branch?.name || "Main Branch"}
               </div>
-              <span className="text-[10px] text-teal-700 font-medium">
+              <span className="text-[10px] text-brand-700 font-medium">
                 Member since {customer.registeredAt || "2024-01-15"}
               </span>
             </div>
@@ -262,11 +262,11 @@ export const CustomerDetailPage: React.FC = () => {
 
         {/* Quick Highlights Bar */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-slate-100 dark:border-slate-800">
-          <div className="rounded-xl bg-teal-50/60 dark:bg-teal-950/30 p-3 border border-teal-100 dark:border-teal-900/40">
-            <span className="text-[11px] text-teal-800 dark:text-teal-300 font-semibold uppercase tracking-wider">
+          <div className="rounded-xl bg-brand-50/60 dark:bg-brand-950/30 p-3 border border-brand-100 dark:border-brand-900/40">
+            <span className="text-[11px] text-brand-800 dark:text-brand-300 font-semibold uppercase tracking-wider">
               Loan Outstanding
             </span>
-            <div className="text-xl font-extrabold text-teal-950 dark:text-teal-100 financial-value mt-0.5">
+            <div className="text-xl font-extrabold text-brand-950 dark:text-brand-100 financial-value mt-0.5">
               {formatCurrency(activeLoan?.outstanding || 0)}
             </div>
             <span className="text-[10px] text-slate-500">
@@ -327,7 +327,7 @@ export const CustomerDetailPage: React.FC = () => {
               <Card className="rounded-2xl">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-bold flex items-center gap-2">
-                    <CreditCard className="h-4 w-4 text-teal-700" />
+                    <CreditCard className="h-4 w-4 text-brand-700" />
                     Active Loan Summary ({activeLoan.loanId})
                   </CardTitle>
                 </CardHeader>
@@ -351,13 +351,13 @@ export const CustomerDetailPage: React.FC = () => {
                   <div className="space-y-1.5 pt-2">
                     <div className="flex justify-between text-[11px]">
                       <span>Repaid: {formatCurrency(activeLoan.totalPaid)}</span>
-                      <span className="font-semibold text-teal-700">
+                      <span className="font-semibold text-brand-700">
                         {Math.round((activeLoan.totalPaid / activeLoan.totalPayable) * 100)}%
                       </span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-teal-600"
+                        className="h-full rounded-full bg-brand-600"
                         style={{
                           width: `${(activeLoan.totalPaid / activeLoan.totalPayable) * 100}%`,
                         }}
@@ -373,7 +373,7 @@ export const CustomerDetailPage: React.FC = () => {
                   size="sm"
                   variant="default"
                   onClick={() => navigate("/admin/loans")}
-                  className="bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-semibold"
                 >
                   + Disburse New Loan
                 </Button>
@@ -571,7 +571,7 @@ export const CustomerDetailPage: React.FC = () => {
                     ) : (
                       custCollections.map((c) => (
                         <tr key={c.id} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-3 font-mono font-semibold text-teal-800 dark:text-teal-300">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-brand-800 dark:text-brand-300">
                             {c.receiptNo}
                           </td>
                           <td className="py-2.5 px-3 financial-value">{formatCurrency(c.loanAmount)}</td>
@@ -660,7 +660,7 @@ export const CustomerDetailPage: React.FC = () => {
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="max-w-md rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+            <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
               <Edit2 className="h-5 w-5" />
               <span>Edit Member Profile</span>
             </DialogTitle>
@@ -772,7 +772,7 @@ export const CustomerDetailPage: React.FC = () => {
               <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+              <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                 Save Member Details
               </Button>
             </div>

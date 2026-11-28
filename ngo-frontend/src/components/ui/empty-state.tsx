@@ -58,7 +58,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         className
       )}
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white dark:bg-slate-800 shadow-xs border border-slate-200/80 dark:border-slate-700 text-teal-700 dark:text-teal-400 mb-4 transition-transform hover:scale-105">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white dark:bg-slate-800 shadow-xs border border-slate-200/80 dark:border-slate-700 text-brand-700 dark:text-brand-400 mb-4 transition-transform hover:scale-105">
         <Icon className="h-8 w-8" />
       </div>
 
@@ -77,9 +77,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
               onClick={onAction}
               size="sm"
               variant="default"
-              className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+              className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
             >
-              {ActionIcon && <ActionIcon className="h-4 w-4 text-teal-200" />}
+              {ActionIcon && <ActionIcon className="h-4 w-4 text-brand-200" />}
               {actionText}
             </Button>
           )}

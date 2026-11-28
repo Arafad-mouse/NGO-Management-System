@@ -79,13 +79,13 @@ export const ActivityLogModal: React.FC = () => {
         <DialogHeader className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 dark:bg-brand-950/60 text-brand-800 dark:text-brand-300">
                 <FileCheck2 className="h-6 w-6" />
               </div>
               <div>
                 <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   Institutional Activity Log & Audit Trail
-                  <Badge variant="default" className="text-[10px] bg-teal-700 text-white">
+                  <Badge variant="default" className="text-[10px] bg-brand-700 text-white">
                     {auditLogs.length} Records
                   </Badge>
                 </DialogTitle>
@@ -132,7 +132,7 @@ export const ActivityLogModal: React.FC = () => {
                 onClick={() => setActionFilter(f.key)}
                 className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer shrink-0 ${
                   actionFilter === f.key
-                    ? "bg-teal-700 text-white shadow-xs"
+                    ? "bg-brand-700 text-white shadow-xs"
                     : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                 }`}
               >
@@ -164,7 +164,7 @@ export const ActivityLogModal: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 mt-0.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 mt-0.5">
                         <ActionIcon className="h-5 w-5" />
                       </div>
 
@@ -202,7 +202,7 @@ export const ActivityLogModal: React.FC = () => {
 
                     <div className="text-right shrink-0">
                       {log.amount !== undefined && (
-                        <div className="text-sm font-extrabold text-teal-800 dark:text-teal-300 financial-value">
+                        <div className="text-sm font-extrabold text-brand-800 dark:text-brand-300 financial-value">
                           {formatCurrency(log.amount)}
                         </div>
                       )}

@@ -107,7 +107,7 @@ export const UserProfilePage: React.FC = () => {
     <div className="space-y-6 animate-fade-in pb-16 max-w-5xl mx-auto">
       {/* Profile Header Banner */}
       <div className="relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-        <div className="h-28 sm:h-32 bg-linear-to-r from-teal-800 via-teal-700 to-emerald-800 p-4 sm:p-6 relative">
+        <div className="h-28 sm:h-32 bg-linear-to-r from-brand-800 via-brand-700 to-emerald-800 p-4 sm:p-6 relative">
           <div className="absolute top-4 right-4">
             <Badge className="bg-white/20 hover:bg-white/30 text-white backdrop-blur-md border-transparent text-xs font-semibold">
               {user?.role?.toUpperCase()} PORTAL
@@ -120,7 +120,7 @@ export const UserProfilePage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
               {/* Overlapping Avatar */}
               <div className="relative -mt-12 sm:-mt-14 shrink-0">
-                <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-3xl bg-teal-600 text-white font-extrabold text-2xl border-4 border-white dark:border-slate-900 shadow-lg">
+                <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-3xl bg-brand-600 text-white font-extrabold text-2xl border-4 border-white dark:border-slate-900 shadow-lg">
                   {getInitials(name)}
                 </div>
                 <button
@@ -137,19 +137,19 @@ export const UserProfilePage: React.FC = () => {
                   <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     {name}
                   </h1>
-                  <Badge variant="default" className="text-xs bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300 font-semibold border border-teal-200 dark:border-teal-800">
+                  <Badge variant="default" className="text-xs bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-300 font-semibold border border-brand-200 dark:border-brand-800">
                     {userRole.name}
                   </Badge>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
                   <span className="flex items-center gap-1 font-medium">
-                    <Building className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                    <Building className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                     {branch ? branch.name : "All Branches"}
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1 font-medium">
-                    <Phone className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                    <Phone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                     {phone}
                   </span>
                   <span>•</span>
@@ -165,7 +165,7 @@ export const UserProfilePage: React.FC = () => {
                 <Button
                   size="sm"
                   onClick={() => setIsRolesModalOpen(true)}
-                  className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-sm cursor-pointer"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Shield className="h-4 w-4" /> Role & Permissions Manager
                 </Button>
@@ -190,7 +190,7 @@ export const UserProfilePage: React.FC = () => {
                 onClick={() => setActiveTab(tab.key as any)}
                 className={`py-3.5 px-3 border-b-2 font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "border-teal-700 text-teal-800 dark:text-teal-400 dark:border-teal-400"
+                    ? "border-brand-700 text-brand-800 dark:text-brand-400 dark:border-brand-400"
                     : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
@@ -278,7 +278,7 @@ export const UserProfilePage: React.FC = () => {
             <div className="flex justify-end pt-3 border-t border-slate-100 dark:border-slate-800">
               <Button
                 type="submit"
-                className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+                className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
               >
                 <Save className="h-4 w-4" /> Save Profile Changes
               </Button>
@@ -296,7 +296,7 @@ export const UserProfilePage: React.FC = () => {
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Active Role: {userRole.name}
                 </h3>
-                <Badge variant="default" className="text-xs bg-teal-100 text-teal-800">
+                <Badge variant="default" className="text-xs bg-brand-100 text-brand-800">
                   Granted
                 </Badge>
               </div>
@@ -342,7 +342,7 @@ export const UserProfilePage: React.FC = () => {
                           key={act}
                           className={`px-2 py-0.5 rounded-md text-[10px] font-semibold flex items-center gap-1 ${
                             has
-                              ? "bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300"
+                              ? "bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300"
                               : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 line-through opacity-50"
                           }`}
                         >
@@ -417,7 +417,7 @@ export const UserProfilePage: React.FC = () => {
 
               <Button
                 type="submit"
-                className="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+                className="w-full bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
               >
                 <KeyRound className="h-4 w-4" /> Update Password
               </Button>
@@ -437,7 +437,7 @@ export const UserProfilePage: React.FC = () => {
 
             <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
               <div className="flex items-center gap-3">
-                <Smartphone className="h-5 w-5 text-teal-700" />
+                <Smartphone className="h-5 w-5 text-brand-700" />
                 <div>
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white">
                     Biometric & Quick PIN POS Login
@@ -454,7 +454,7 @@ export const UserProfilePage: React.FC = () => {
                   setBiometricEnabled(e.target.checked);
                   toast.info("Biometric Setting Updated", e.target.checked ? "Biometric login enabled." : "Biometric login disabled.");
                 }}
-                className="h-4 w-4 accent-teal-700 cursor-pointer"
+                className="h-4 w-4 accent-brand-700 cursor-pointer"
               />
             </div>
 

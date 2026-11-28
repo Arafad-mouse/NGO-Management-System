@@ -58,9 +58,10 @@ class ReportController extends Controller
             ];
         });
 
-        $totalLoan = (string) $collections->sum(fn($c) => $c->allocations->firstWhere('type', 'loan')?->amount ?? 0);
-        $totalSavings = (string) $collections->sum(fn($c) => $c->allocations->firstWhere('type', 'savings')?->amount ?? 0);
-        $totalCollected = (string) $collections->sum('total_amount');
+        $completed = $collections->where('status', 'completed');
+        $totalLoan = (string) $completed->sum(fn($c) => $c->allocations->firstWhere('type', 'loan')?->amount ?? 0);
+        $totalSavings = (string) $completed->sum(fn($c) => $c->allocations->firstWhere('type', 'savings')?->amount ?? 0);
+        $totalCollected = (string) $completed->sum('total_amount');
 
         return response()->json([
             'success' => true,
@@ -205,6 +206,134 @@ class ReportController extends Controller
         return response()->json([
             'success' => true,
             'data'    => $rows,
+        ]);
+    }
+
+    // ---- GL reports (functional-currency amounts from posted journals) ----
+
+    /**
+     * Per-account base debit/credit sums over posted journals.
+     * $from null = cumulative to $asOf (balance sheet); set = period (income statement).
+     */
+    private function glAccountSums(?int $branchId, string $asOf, ?string $from = null)
+    {
+        $q = DB::table('journal_lines')
+            ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
+            ->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_lines.account_id')
+            ->whereIn('journal_entries.status', ['posted', 'reversed'])
+            ->where('journal_entries.entry_date', '<=', $asOf)
+            ->select(
+                'chart_of_accounts.id', 'chart_of_accounts.code', 'chart_of_accounts.name', 'chart_of_accounts.type',
+                DB::raw('SUM(journal_lines.base_debit) as bd'),
+                DB::raw('SUM(journal_lines.base_credit) as bc')
+            )
+            ->groupBy('chart_of_accounts.id', 'chart_of_accounts.code', 'chart_of_accounts.name', 'chart_of_accounts.type')
+            ->orderBy('chart_of_accounts.code');
+
+        if ($from) {
+            $q->where('journal_entries.entry_date', '>=', $from);
+        }
+        if ($branchId) {
+            $q->where('journal_entries.branch_id', $branchId);
+        }
+
+        return $q->get();
+    }
+
+    public function trialBalance(Request $request): JsonResponse
+    {
+        $asOf = $request->query('as_of', Carbon::now('Asia/Dhaka')->format('Y-m-d'));
+        $branchId = $this->scopedBranchId($request);
+
+        $rows = $this->glAccountSums($branchId, $asOf)->map(function ($a) {
+            $net = bcsub((string) $a->bd, (string) $a->bc, 2);
+            return [
+                'code'    => $a->code,
+                'name'    => $a->name,
+                'type'    => $a->type,
+                'debit'   => bccomp($net, '0', 2) > 0 ? $net : '0.00',
+                'credit'  => bccomp($net, '0', 2) < 0 ? bcmul($net, '-1', 2) : '0.00',
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'as_of'    => $asOf,
+                'accounts' => $rows,
+                'totals'   => [
+                    'debit'  => number_format((float) $rows->sum('debit'), 2, '.', ''),
+                    'credit' => number_format((float) $rows->sum('credit'), 2, '.', ''),
+                ],
+            ],
+        ]);
+    }
+
+    public function balanceSheet(Request $request): JsonResponse
+    {
+        $asOf = $request->query('as_of', Carbon::now('Asia/Dhaka')->format('Y-m-d'));
+        $branchId = $this->scopedBranchId($request);
+
+        $sections = ['asset' => [], 'liability' => [], 'equity' => []];
+        $totals = ['asset' => '0', 'liability' => '0', 'equity' => '0'];
+        foreach ($this->glAccountSums($branchId, $asOf) as $a) {
+            if (!isset($sections[$a->type])) {
+                continue;
+            }
+            $net = $a->type === 'asset'
+                ? bcsub((string) $a->bd, (string) $a->bc, 2)
+                : bcsub((string) $a->bc, (string) $a->bd, 2);
+            if (bccomp($net, '0', 2) === 0) {
+                continue;
+            }
+            $sections[$a->type][] = ['code' => $a->code, 'name' => $a->name, 'balance' => $net];
+            $totals[$a->type] = bcadd($totals[$a->type], $net, 2);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'as_of'       => $asOf,
+                'assets'      => $sections['asset'],
+                'liabilities' => $sections['liability'],
+                'equity'      => $sections['equity'],
+                'totals'      => $totals,
+            ],
+        ]);
+    }
+
+    public function incomeStatement(Request $request): JsonResponse
+    {
+        $from = $request->query('from', Carbon::now('Asia/Dhaka')->startOfYear()->format('Y-m-d'));
+        $to = $request->query('to', Carbon::now('Asia/Dhaka')->format('Y-m-d'));
+        $branchId = $this->scopedBranchId($request);
+
+        $sections = ['income' => [], 'expense' => []];
+        $totals = ['income' => '0', 'expense' => '0'];
+        foreach ($this->glAccountSums($branchId, $to, $from) as $a) {
+            if (!isset($sections[$a->type])) {
+                continue;
+            }
+            $net = $a->type === 'income'
+                ? bcsub((string) $a->bc, (string) $a->bd, 2)
+                : bcsub((string) $a->bd, (string) $a->bc, 2);
+            if (bccomp($net, '0', 2) === 0) {
+                continue;
+            }
+            $sections[$a->type][] = ['code' => $a->code, 'name' => $a->name, 'balance' => $net];
+            $totals[$a->type] = bcadd($totals[$a->type], $net, 2);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'from'        => $from,
+                'to'          => $to,
+                'income'      => $sections['income'],
+                'expenses'    => $sections['expense'],
+                'totals'      => $totals,
+                'net_income'  => bcsub($totals['income'], $totals['expense'], 2),
+            ],
         ]);
     }
 }

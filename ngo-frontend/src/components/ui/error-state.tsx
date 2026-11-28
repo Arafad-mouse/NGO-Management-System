@@ -88,7 +88,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             onClick={onRetry}
             size="sm"
             variant="default"
-            className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+            className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Try Again

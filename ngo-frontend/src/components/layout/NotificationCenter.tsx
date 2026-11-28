@@ -36,7 +36,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       case "overdue":
         return <AlertTriangle className="h-4 w-4 text-rose-600" />;
       case "new_loan":
-        return <CreditCard className="h-4 w-4 text-teal-600" />;
+        return <CreditCard className="h-4 w-4 text-brand-600" />;
       default:
         return <Info className="h-4 w-4 text-sky-600" />;
     }
@@ -60,7 +60,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           {unreadCount > 0 && (
             <button
               onClick={markAllRead}
-              className="text-[11px] text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
+              className="text-[11px] text-brand-700 dark:text-brand-400 hover:underline flex items-center gap-1"
             >
               <CheckCheck className="h-3 w-3" /> Mark all read
             </button>
@@ -92,7 +92,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               }}
               className={`p-2.5 flex items-start gap-2.5 rounded-xl transition-colors cursor-pointer ${
                 !n.read
-                  ? "bg-teal-50/60 dark:bg-teal-950/30"
+                  ? "bg-brand-50/60 dark:bg-brand-950/30"
                   : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
               }`}
             >

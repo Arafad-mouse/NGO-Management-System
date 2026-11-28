@@ -58,7 +58,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
         {/* NGO Header */}
         <div className="text-center pb-4 border-b border-dashed border-slate-300 dark:border-slate-700">
           <div className="flex items-center justify-center gap-2 mb-1">
-            <div className="h-7 w-7 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold text-sm">
+            <div className="h-7 w-7 rounded-lg bg-brand-700 text-white flex items-center justify-center font-bold text-sm">
               {org.name.substring(0, 1)}
             </div>
             <h2 className="text-base font-bold uppercase tracking-wide text-slate-900 dark:text-white">
@@ -75,7 +75,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
 
         {/* Receipt Title */}
         <div className="py-2.5 my-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-lg">
-          <span className="text-xs font-bold uppercase tracking-widest text-teal-800 dark:text-teal-300">
+          <span className="text-xs font-bold uppercase tracking-widest text-brand-800 dark:text-brand-300">
             Money Receipt
           </span>
           <div className="text-[11px] text-slate-500 font-mono mt-0.5">
@@ -144,7 +144,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
             <tfoot>
               <tr className="border-t-2 border-slate-800 dark:border-slate-200">
                 <td className="pt-2 font-bold text-sm">TOTAL COLLECTED:</td>
-                <td className="pt-2 text-right font-bold text-base text-teal-800 dark:text-teal-300 financial-value">
+                <td className="pt-2 text-right font-bold text-base text-brand-800 dark:text-brand-300 financial-value">
                   {formatCurrency(collection.totalAmount)}
                 </td>
               </tr>
@@ -184,7 +184,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
 
         {/* Footer info */}
         <div className="text-center pt-3 text-[9px] text-slate-400 border-t border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center gap-1">
-          <ShieldCheck className="h-3 w-3 text-teal-600" />
+          <ShieldCheck className="h-3 w-3 text-brand-600" />
           <span>System Verified Digital Receipt • NGO Management System</span>
         </div>
       </div>

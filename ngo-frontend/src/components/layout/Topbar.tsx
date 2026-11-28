@@ -155,9 +155,9 @@ export const Topbar: React.FC<TopbarProps> = ({
           <Button
             size="sm"
             onClick={onOpenCollectionModal}
-            className="hidden xl:flex h-9 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs cursor-pointer"
+            className="hidden xl:flex h-9 bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs cursor-pointer"
           >
-            <HandCoins className="h-4 w-4 text-teal-200" />
+            <HandCoins className="h-4 w-4 text-brand-200" />
             + New Collection
           </Button>
         )}
@@ -169,7 +169,7 @@ export const Topbar: React.FC<TopbarProps> = ({
               onClick={() => setIsBranchDropdownOpen(!isBranchDropdownOpen)}
               className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200 cursor-pointer"
             >
-              <Building className="h-3.5 w-3.5 text-teal-600 shrink-0" />
+              <Building className="h-3.5 w-3.5 text-brand-600 shrink-0" />
               <span className="hidden sm:inline">
                 {selectedBranch ? selectedBranch.name : "All Branches"}
               </span>
@@ -188,7 +188,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                   }}
                   className={`px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${
                     selectedBranchId === null
-                      ? "bg-teal-50 text-teal-800 font-semibold dark:bg-teal-950/40 dark:text-teal-300"
+                      ? "bg-brand-50 text-brand-800 font-semibold dark:bg-brand-950/40 dark:text-brand-300"
                       : "hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -203,7 +203,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                     }}
                     className={`px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${
                       selectedBranchId === b.id
-                        ? "bg-teal-50 text-teal-800 font-semibold dark:bg-teal-950/40 dark:text-teal-300"
+                        ? "bg-brand-50 text-brand-800 font-semibold dark:bg-brand-950/40 dark:text-brand-300"
                         : "hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
@@ -222,7 +222,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             onClick={() => handleRoleSwitch("admin")}
             className={`px-2 py-0.5 rounded-lg font-medium transition-all cursor-pointer ${
               user?.role === "admin"
-                ? "bg-teal-700 text-white font-bold shadow-xs"
+                ? "bg-brand-700 text-white font-bold shadow-xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -232,7 +232,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             onClick={() => handleRoleSwitch("staff")}
             className={`px-2 py-0.5 rounded-lg font-medium transition-all cursor-pointer ${
               user?.role === "staff"
-                ? "bg-teal-700 text-white font-bold shadow-xs"
+                ? "bg-brand-700 text-white font-bold shadow-xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -242,7 +242,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             onClick={() => handleRoleSwitch("customer", "CUS-1024")}
             className={`px-2 py-0.5 rounded-lg font-medium transition-all cursor-pointer ${
               user?.role === "customer"
-                ? "bg-teal-700 text-white font-bold shadow-xs"
+                ? "bg-brand-700 text-white font-bold shadow-xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -253,7 +253,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         {/* Activity Audit Trail Trigger */}
         <button
           onClick={openAuditModal}
-          className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-teal-300 transition-colors cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-brand-300 transition-colors cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
           title="Activity Log & Audit Trail"
           aria-label="Open Activity Audit Trail"
         >
@@ -312,7 +312,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         {/* User Profile Avatar Trigger */}
         <button
           onClick={() => navigate(`/${user?.role || "admin"}/profile`)}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-bold text-xs hover:bg-teal-700 hover:text-white dark:hover:bg-teal-700 dark:hover:text-white transition-colors cursor-pointer shadow-xs border border-teal-200/50 dark:border-teal-800"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-950 text-brand-800 dark:text-brand-300 font-bold text-xs hover:bg-brand-700 hover:text-white dark:hover:bg-brand-700 dark:hover:text-white transition-colors cursor-pointer shadow-xs border border-brand-200/50 dark:border-brand-800"
           title={`My Profile (${user?.name})`}
         >
           {user?.name?.substring(0, 2).toUpperCase() || "U"}

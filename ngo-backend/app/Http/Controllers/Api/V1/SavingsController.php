@@ -7,6 +7,7 @@ use App\Http\Resources\SavingsAccountResource;
 use App\Models\SavingsAccount;
 use App\Models\SavingsTransaction;
 use App\Services\AuditLogger;
+use App\Services\PostingService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,7 +82,7 @@ class SavingsController extends Controller
             $balanceBefore = (string) $acc->cached_balance;
             $balanceAfter = bcadd($balanceBefore, $amount, 2);
 
-            SavingsTransaction::create([
+            $txn = SavingsTransaction::create([
                 'savings_account_id' => $acc->id,
                 'type'               => 'deposit',
                 'amount'             => $amount,
@@ -92,6 +93,13 @@ class SavingsController extends Controller
                 'transaction_date'   => Carbon::now('Asia/Dhaka')->format('Y-m-d'),
                 'note'               => $validated['note'] ?? 'Direct counter deposit',
                 'created_by'         => $request->user()->id,
+            ]);
+
+            PostingService::postEvent(PostingService::EVENT_SAVINGS_DEPOSIT, SavingsTransaction::class, $txn->id, $amount, [
+                'payment_type' => 'cash',
+                'branch_id'    => $acc->branch_id,
+                'actor'        => $request->user(),
+                'memo'         => 'Counter deposit',
             ]);
 
             $acc->cached_balance = $balanceAfter;
@@ -134,7 +142,7 @@ class SavingsController extends Controller
 
                 $balanceAfter = bcsub($balanceBefore, $amount, 2);
 
-                SavingsTransaction::create([
+                $txn = SavingsTransaction::create([
                     'savings_account_id' => $acc->id,
                     'type'               => 'withdrawal',
                     'amount'             => $amount,
@@ -145,6 +153,13 @@ class SavingsController extends Controller
                     'transaction_date'   => Carbon::now('Asia/Dhaka')->format('Y-m-d'),
                     'note'               => $validated['note'] ?? 'Member savings withdrawal',
                     'created_by'         => $request->user()->id,
+                ]);
+
+                PostingService::postEvent(PostingService::EVENT_SAVINGS_WITHDRAWAL, SavingsTransaction::class, $txn->id, $amount, [
+                    'payment_type' => 'cash',
+                    'branch_id'    => $acc->branch_id,
+                    'actor'        => $request->user(),
+                    'memo'         => 'Counter withdrawal',
                 ]);
 
                 $acc->cached_balance = $balanceAfter;

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class JournalEntry extends Model
+{
+    protected $fillable = [
+        'organization_id', 'journal_number', 'event', 'entry_date', 'period_id',
+        'currency', 'fx_rate', 'memo', 'source_type', 'source_id', 'status',
+        'posted_by', 'posted_at', 'reverses_id', 'created_by', 'branch_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'entry_date' => 'date',
+            'fx_rate'    => 'decimal:8',
+            'posted_at'  => 'datetime',
+        ];
+    }
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(JournalLine::class, 'journal_entry_id');
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(AccountingPeriod::class, 'period_id');
+    }
+
+    public function reversalOf(): BelongsTo
+    {
+        return $this->belongsTo(JournalEntry::class, 'reverses_id');
+    }
+
+    public function reversals(): HasMany
+    {
+        return $this->hasMany(JournalEntry::class, 'reverses_id');
+    }
+}

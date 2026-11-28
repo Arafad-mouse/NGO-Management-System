@@ -242,10 +242,10 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                           <div
                             key={cust.id}
                             onClick={() => selectCustomer(cust)}
-                            className="p-2.5 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 cursor-pointer flex items-center justify-between transition-colors"
+                            className="p-2.5 hover:bg-brand-50/70 dark:hover:bg-brand-950/40 cursor-pointer flex items-center justify-between transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="h-8 w-8 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 flex items-center justify-center font-bold text-xs">
+                              <div className="h-8 w-8 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-200 flex items-center justify-center font-bold text-xs">
                                 {getInitials(cust.name)}
                               </div>
                               <div>
@@ -281,7 +281,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40 relative">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-sm">
+                      <div className="h-10 w-10 rounded-full bg-brand-700 text-white flex items-center justify-center font-bold text-sm">
                         {getInitials(selectedCustomer.name)}
                       </div>
                       <div>
@@ -322,7 +322,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                     </div>
                     <div>
                       <span className="text-slate-500 text-[11px]">Installment Due:</span>
-                      <div className="font-bold text-teal-800 dark:text-teal-300 financial-value">
+                      <div className="font-bold text-brand-800 dark:text-brand-300 financial-value">
                         {nextInstallment ? formatCurrency(nextInstallment.expected) : "$0"}
                       </div>
                     </div>
@@ -345,7 +345,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                           setLoanAmount(nextInstallment.expected);
                           setSavingsAmount(200);
                         }}
-                        className="px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50 text-[11px] font-medium text-teal-900 hover:bg-teal-100 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 text-[11px] font-medium text-brand-900 hover:bg-brand-100 dark:border-brand-900 dark:bg-brand-950/40 dark:text-brand-200 cursor-pointer"
                       >
                         Standard Due ({formatCurrency(nextInstallment.expected + 200)})
                       </button>
@@ -385,7 +385,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                     >
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                          <Landmark className="h-4 w-4 text-teal-700" />
+                          <Landmark className="h-4 w-4 text-brand-700" />
                           Loan Installment
                         </label>
                         {nextInstallment && (
@@ -401,7 +401,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                         disabled={!activeLoan}
                         value={loanAmount === 0 ? "" : loanAmount}
                         onChange={(e) => setLoanAmount(Number(e.target.value) || 0)}
-                        className="text-base font-bold financial-value text-teal-800 dark:text-teal-300"
+                        className="text-base font-bold financial-value text-brand-800 dark:text-brand-300"
                         placeholder="0"
                       />
                       <div className="text-[10px] text-slate-500 flex justify-between">
@@ -477,7 +477,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                             onClick={() => setPaymentMethod(item.id as PayMode)}
                             className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                               isSelected
-                                ? "border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-500 dark:bg-teal-950/50 dark:text-teal-200 shadow-xs font-bold"
+                                ? "border-brand-600 bg-brand-50 text-brand-900 dark:border-brand-500 dark:bg-brand-950/50 dark:text-brand-200 shadow-xs font-bold"
                                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                             }`}
                           >
@@ -519,7 +519,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                   <div className="flex justify-between items-center pt-2 border-t border-slate-200 dark:border-slate-800">
                     <div className="text-xs">
                       <span className="text-slate-500">Total Settlement: </span>
-                      <span className="font-extrabold text-base text-teal-800 dark:text-teal-300 financial-value">
+                      <span className="font-extrabold text-base text-brand-800 dark:text-brand-300 financial-value">
                         {formatCurrency(totalAmount)}
                       </span>
                     </div>
@@ -532,7 +532,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                         variant="default"
                         disabled={isInvalid}
                         onClick={() => setStep("confirm")}
-                        className="min-w-35 font-semibold bg-teal-700 hover:bg-teal-800 text-white"
+                        className="min-w-35 font-semibold bg-brand-700 hover:bg-brand-800 text-white"
                       >
                         Review & Collect
                       </Button>
@@ -573,7 +573,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                 {numLoanAmount > 0 && (
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500">Loan Installment:</span>
-                    <span className="font-semibold financial-value text-teal-700 dark:text-teal-400">
+                    <span className="font-semibold financial-value text-brand-700 dark:text-brand-400">
                       {formatCurrency(numLoanAmount)}
                     </span>
                   </div>
@@ -597,7 +597,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
 
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
                   <span className="font-bold text-sm">TOTAL AMOUNT:</span>
-                  <span className="font-extrabold text-xl text-teal-800 dark:text-teal-300 financial-value">
+                  <span className="font-extrabold text-xl text-brand-800 dark:text-brand-300 financial-value">
                     {formatCurrency(totalAmount)}
                   </span>
                 </div>
@@ -611,7 +611,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                   variant="default"
                   isLoading={isSubmitting}
                   onClick={handleConfirmSubmit}
-                  className="min-w-40 bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                  className="min-w-40 bg-brand-700 hover:bg-brand-800 text-white font-semibold"
                 >
                   Confirm & Collect {formatCurrency(totalAmount)}
                 </Button>
