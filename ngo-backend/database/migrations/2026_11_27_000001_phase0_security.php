@@ -39,6 +39,7 @@ return new class extends Migration
             ['key' => 'loan_number',   'value' => (int) DB::table('loans')->max('id') + 1000],
             ['key' => 'customer_code', 'value' => (int) DB::table('customers')->max('id') + 1000],
             ['key' => 'staff_code',    'value' => (int) DB::table('users')->max('id')],
+            ['key' => 'savings_account','value' => (int) DB::table('savings_accounts')->max('id') + 1000],
         ]);
     }
 
