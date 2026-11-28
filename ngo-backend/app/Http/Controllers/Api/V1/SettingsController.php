@@ -16,8 +16,8 @@ class SettingsController extends Controller
 
         if (!$org) {
             $org = OrgSetting::create([
-                'name'            => 'ASHA Foundation',
-                'name_bn'         => 'ASHA Foundation',
+                'name'            => 'WE-INVEST',
+                'name_bn'         => 'WE-INVEST',
                 'tagline'         => 'Empowering Communities, Transforming Lives',
                 'registration_no' => 'MRA-REG-2018-0924',
                 'phone'           => '16255',

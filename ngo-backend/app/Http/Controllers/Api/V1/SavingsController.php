@@ -129,7 +129,7 @@ class SavingsController extends Controller
 
                 // Invariant FI-02 check inside lock
                 if (bccomp($amount, $balanceBefore, 2) > 0) {
-                    throw new \InvalidArgumentException("Withdrawal amount (${$amount}) exceeds available savings balance (${$balanceBefore}).");
+                    throw new \InvalidArgumentException("Withdrawal amount (৳{$amount}) exceeds available savings balance (৳{$balanceBefore}).");
                 }
 
                 $balanceAfter = bcsub($balanceBefore, $amount, 2);

@@ -145,8 +145,8 @@ class CollectionController extends Controller
             'success' => true,
             'data'    => [
                 'organization' => [
-                    'name'           => $org?->name ?? 'ASHA Foundation',
-                    'nameBn'         => $org?->name_bn ?? 'ASHA Foundation',
+                    'name'           => $org?->name ?? 'WE-INVEST',
+                    'nameBn'         => $org?->name_bn ?? 'WE-INVEST',
                     'registrationNo' => $org?->registration_no ?? 'MRA-REG-2018-0924',
                     'helpline'       => $org?->phone ?? '16255',
                     'address'        => $org?->address ?? 'Level 4, Asha Bhaban, Ring Road, Mohammadpur, Dhaka-1207',

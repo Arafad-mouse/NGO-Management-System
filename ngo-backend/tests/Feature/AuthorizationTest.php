@@ -162,12 +162,13 @@ class AuthorizationTest extends TestCase
         $this->actingAs($u)->getJson("/api/v1/loans/{$this->loanA->id}")->assertForbidden();
         $this->actingAs($u)->getJson("/api/v1/collections/{$this->collectionA->id}/receipt")->assertForbidden();
 
-        // Index lists exclude other-branch rows
+        // Index lists exclude other-branch rows (branch B holds customers B and C)
         $loans = $this->actingAs($u)->getJson('/api/v1/loans')->assertOk()->json('data');
         $this->assertCount(1, $loans);
 
         $customers = $this->actingAs($u)->getJson('/api/v1/customers')->assertOk()->json('data');
-        $this->assertCount(1, $customers);
+        $this->assertCount(2, $customers);
+        $this->assertNotContains($this->customerA->id, array_column($customers, 'id'));
     }
 
     public function test_staff_can_operate_within_own_branch(): void

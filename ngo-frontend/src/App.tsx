@@ -15,6 +15,7 @@ import { BranchesPage } from "@/pages/admin/BranchesPage";
 import { StaffPage } from "@/pages/admin/StaffPage";
 import { ReportsPage } from "@/pages/admin/ReportsPage";
 import { SettingsPage } from "@/pages/admin/SettingsPage";
+import { ModulePlaceholderPage } from "@/pages/admin/ModulePlaceholderPage";
 
 // Staff Pages
 import { StaffDashboardPage } from "@/pages/staff/StaffDashboardPage";
@@ -84,6 +85,8 @@ export function App() {
           <Route path="/admin/reports" element={<ReportsPage />} />
           <Route path="/admin/settings" element={<SettingsPage />} />
           <Route path="/admin/profile" element={<UserProfilePage />} />
+          {/* Placeholder for roadmap modules (groups, murabaha, treasury, etc.) */}
+          <Route path="/admin/:module" element={<ModulePlaceholderPage />} />
         </Route>
 
         {/* ─── STAFF FIELD PORTAL ROUTES ───────────────────────────── */}
