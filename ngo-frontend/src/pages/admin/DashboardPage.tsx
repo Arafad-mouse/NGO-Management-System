@@ -223,7 +223,7 @@ export const DashboardPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Executive Financial Overview
+              Easy MFI Dashboard
             </h1>
             <Badge variant="default" className="text-xs">Live System</Badge>
           </div>

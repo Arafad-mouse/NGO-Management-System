@@ -1,6 +1,6 @@
 {
-  "name": "ASHA Microfinance",
-  "short_name": "ASHA NGO",
+  "name": "Easy MFI System",
+  "short_name": "Easy MFI",
   "description": "Institutional Microfinance Management Platform for Dual-Account Loan and Savings Operations",
   "start_url": "/",
   "display": "standalone",

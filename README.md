@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏛️ ASHA NGO MICROFINANCE MANAGEMENT SYSTEM
+# 🏛️ EASY MFI SYSTEM
 ### *Enterprise Dual-Ledger Credit Portfolio, Member Savings Vault & Multi-Branch Core Banking Solution*
 
 [![Laravel](https://img.shields.io/badge/Backend-Laravel_13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
@@ -33,7 +33,7 @@
 
 Microfinance operations in emerging economies require stringent mathematical accuracy, offline field resilience, and multi-tiered regulatory compliance. Traditional spreadsheets and fragmented accounting software result in **ledger drift, unrecorded collections, loan delinquency, and double-billing**.
 
-The **ASHA NGO Microfinance System** is an enterprise-grade core microcredit and member savings platform built on **immutable double-entry ledger invariants**, **atomic collection routing**, **custom Role-Based Access Control (RBAC)**, and **real-time diagnostic observability**.
+The **Easy MFI System** is an enterprise-grade core microcredit and member savings platform built on **immutable double-entry ledger invariants**, **atomic collection routing**, **custom Role-Based Access Control (RBAC)**, and **real-time diagnostic observability**.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -201,7 +201,7 @@ php artisan view:cache
 
 #### Production `.env` Snippet:
 ```env
-APP_NAME="ASHA NGO Microfinance"
+APP_NAME="Easy MFI System"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://ngo.yourdomain.com

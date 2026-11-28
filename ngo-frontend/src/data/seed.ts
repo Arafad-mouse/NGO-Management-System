@@ -9,7 +9,7 @@ import { generateId, addWeeks } from "../lib/utils";
 
 // ─── ORG ────────────────────────────────────────────────────
 export const defaultOrg: OrgSettings = {
-  name: "Asha Foundation",
+  name: "ASHA Foundation",
   tagline: "Empowering Communities Through Microfinance",
   primaryColor: "#0f766e",
   phone: "02-9876543",
