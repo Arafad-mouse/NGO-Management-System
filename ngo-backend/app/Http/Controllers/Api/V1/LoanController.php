@@ -86,7 +86,7 @@ class LoanController extends Controller
         if ($existingActive) {
             return response()->json([
                 'success' => false,
-                'message' => "Customer {$customer->name} already has an active loan ({$existingActive->loan_number}) with outstanding balance ${$existingActive->cached_outstanding}.",
+                'message' => "Customer {$customer->name} already has an active loan ({$existingActive->loan_number}) with outstanding balance ৳{$existingActive->cached_outstanding}.",
                 'code'    => 'ACTIVE_LOAN_EXISTS',
             ], 422);
         }
@@ -94,7 +94,7 @@ class LoanController extends Controller
         $principal = (float) $validated['principal_amount'];
         $chargePct = (float) ($validated['service_charge_pct'] ?? 10.0);
         $durationWeeks = (int) ($validated['duration_weeks'] ?? 50);
-        $startDate = $validated['start_date'] ? Carbon::parse($validated['start_date']) : Carbon::now('Asia/Dhaka');
+        $startDate = isset($validated['start_date']) ? Carbon::parse($validated['start_date']) : Carbon::now('Asia/Dhaka');
         $endDate = $startDate->copy()->addWeeks($durationWeeks);
 
         // Formulas (FI-04, FI-05)

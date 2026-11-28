@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useAuthStore, useOrgStore } from "@/store";
+import { useAuthStore, useLoanStore, useOrgStore } from "@/store";
 import {
   LayoutDashboard,
   Users,
@@ -15,9 +15,25 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   HandCoins,
   ShieldCheck,
+  UserGroup,
+  UserShield,
+  Vault,
+  FileCheck2,
+  CircleDollarSign,
+  Home,
+  Handshake,
+  BadgeCheck,
+  MoneySend,
+  ClockAlert,
+  Bank,
+  Notebook,
+  Audit,
+  Sparkles,
 } from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 
@@ -27,6 +43,18 @@ interface SidebarProps {
   onOpenCollectionModal: () => void;
 }
 
+interface NavItem {
+  label: string;
+  path: string;
+  icon: LucideIcon;
+  badge?: number;
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   setIsCollapsed,
@@ -34,25 +62,69 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user, logout } = useAuthStore();
   const org = useOrgStore((s) => s.settings);
+  const pendingLoans = useLoanStore((s) => s.loans.filter((l) => l.status === "pending").length);
+  const overdueLoans = useLoanStore((s) => s.loans.filter((l) => l.status === "overdue").length);
   const location = useLocation();
 
   const role = user?.role || "admin";
 
-  // Navigation Items per Role
-  const adminNav = [
-    { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
-    { label: "Customers", path: "/admin/customers", icon: Users },
-    { label: "Loans", path: "/admin/loans", icon: CreditCard },
-    { label: "Today's Due", path: "/admin/due", icon: CalendarCheck },
-    { label: "Savings", path: "/admin/savings", icon: PiggyBank },
-    { label: "Branches", path: "/admin/branches", icon: Building2 },
-    { label: "Staff & Roles", path: "/admin/staff", icon: UserCheck },
-    { label: "Reports", path: "/admin/reports", icon: FileText },
-    { label: "Org Settings", path: "/admin/settings", icon: Settings },
-    { label: "User Profile", path: "/admin/profile", icon: ShieldCheck },
+  const adminSections: NavSection[] = [
+    {
+      title: "Overview",
+      items: [
+        { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+      ],
+    },
+    {
+      title: "Client Management",
+      items: [
+        { label: "Customers", path: "/admin/customers", icon: Users },
+        { label: "Groups", path: "/admin/groups", icon: UserGroup },
+        { label: "Guarantors", path: "/admin/guarantors", icon: UserShield },
+        { label: "Collateral", path: "/admin/collateral", icon: Vault },
+      ],
+    },
+    {
+      title: "Financing",
+      items: [
+        { label: "Financing Applications", path: "/admin/financing-applications", icon: FileCheck2 },
+        { label: "Murabaha", path: "/admin/murabaha", icon: CircleDollarSign },
+        { label: "Ijara", path: "/admin/ijara", icon: Home },
+        { label: "Musharaka", path: "/admin/musharaka", icon: Handshake },
+        { label: "Loans", path: "/admin/loans", icon: CreditCard },
+        { label: "Approvals", path: "/admin/approvals", icon: BadgeCheck, badge: pendingLoans },
+      ],
+    },
+    {
+      title: "Operations",
+      items: [
+        { label: "Disbursements", path: "/admin/disbursements", icon: MoneySend },
+        { label: "Collections", path: "/admin/due", icon: HandCoins },
+        { label: "Repayment Schedules", path: "/admin/schedules", icon: CalendarCheck },
+        { label: "Arrears & Overdue", path: "/admin/arrears", icon: ClockAlert, badge: overdueLoans },
+      ],
+    },
+    {
+      title: "Financial Management",
+      items: [
+        { label: "Savings", path: "/admin/savings", icon: PiggyBank },
+        { label: "Cash & Treasury", path: "/admin/treasury", icon: Bank },
+        { label: "General Ledger", path: "/admin/ledger", icon: Notebook },
+        { label: "Financial Reports", path: "/admin/reports", icon: FileText },
+      ],
+    },
+    {
+      title: "Administration",
+      items: [
+        { label: "Branches", path: "/admin/branches", icon: Building2 },
+        { label: "Staff & Roles", path: "/admin/staff", icon: UserCheck },
+        { label: "Audit Logs", path: "/admin/audit-logs", icon: Audit },
+        { label: "Organization Settings", path: "/admin/settings", icon: Settings },
+      ],
+    },
   ];
 
-  const staffNav = [
+  const staffNav: NavItem[] = [
     { label: "Today's Work", path: "/staff/dashboard", icon: LayoutDashboard },
     { label: "Due Collection", path: "/staff/due", icon: CalendarCheck },
     { label: "Find Customer", path: "/staff/customers", icon: Users },
@@ -60,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { label: "Officer Profile", path: "/staff/profile", icon: ShieldCheck },
   ];
 
-  const customerNav = [
+  const customerNav: NavItem[] = [
     { label: "Overview", path: "/customer/overview", icon: LayoutDashboard },
     { label: "My Loan", path: "/customer/loan", icon: CreditCard },
     { label: "My Savings", path: "/customer/savings", icon: PiggyBank },
@@ -68,7 +140,48 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { label: "Member Profile", path: "/customer/profile", icon: ShieldCheck },
   ];
 
-  const navItems = role === "admin" ? adminNav : role === "staff" ? staffNav : customerNav;
+  const flatNavItems = role === "staff" ? staffNav : customerNav;
+  const sections = role === "admin" ? adminSections : [{ title: "", items: flatNavItems }];
+
+  const isItemActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(path + "/");
+
+  // Section containing the active route starts open; others start collapsed.
+  const [openSections, setOpenSections] = React.useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      sections.map((s) => [s.title, s.items.some((i) => isItemActive(i.path))])
+    )
+  );
+
+  const toggleSection = (title: string) =>
+    setOpenSections((prev) => ({ ...prev, [title]: !prev[title] }));
+
+  const renderNavItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const isActive = isItemActive(item.path);
+    return (
+      <NavLink
+        key={item.path}
+        to={item.path}
+        className={cn(
+          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150 relative",
+          isActive
+            ? "bg-teal-700 text-white font-semibold shadow-xs"
+            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
+          isCollapsed && "justify-center px-0"
+        )}
+        title={isCollapsed ? item.label : undefined}
+      >
+        <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-white" : "text-slate-500 dark:text-slate-400")} />
+        {!isCollapsed && <span className="flex-1 truncate leading-tight">{item.label}</span>}
+        {!isCollapsed && item.badge != null && item.badge > 0 && (
+          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+            {item.badge}
+          </span>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <aside
@@ -85,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center gap-2.5 overflow-hidden group cursor-pointer hover:opacity-90 transition-opacity"
             title={`Go to ${role} dashboard`}
           >
-            <img src="/logo.svg" className="h-9 w-9 shrink-0 object-contain group-hover:scale-105 transition-transform" alt="NGO Logo" />
+            <img src="/logo.svg" className="h-9 w-9 shrink-0 object-contain group-hover:scale-105 transition-transform" alt="Easy MFI Logo" />
             <div className="flex flex-col truncate">
               <span className="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
                 Easy MFI
@@ -101,7 +214,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="mx-auto block group cursor-pointer"
             title={`Go to ${role} dashboard`}
           >
-            <img src="/logo.svg" className="h-8 w-8 object-contain group-hover:scale-110 transition-transform" alt="NGO Logo" />
+            <img src="/logo.svg" className="h-8 w-8 object-contain group-hover:scale-110 transition-transform" alt="Easy MFI Logo" />
           </NavLink>
         )}
 
@@ -137,37 +250,70 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation List */}
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
-        <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          {!isCollapsed && (role === "admin" ? "Management" : role === "staff" ? "Field Operations" : "Self Service")}
-        </div>
+        {role !== "admin" && !isCollapsed && (
+          <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            {role === "staff" ? "Field Operations" : "Self Service"}
+          </div>
+        )}
 
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + "/");
-
+        {sections.map((section) => {
+          const isOpen = section.title === "" || isCollapsed || openSections[section.title];
           return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150 relative",
-                isActive
-                  ? "bg-teal-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
-                isCollapsed && "justify-center px-0"
+            <div key={section.title || "nav"} className={cn(role === "admin" && "mb-1")}>
+              {section.title !== "" && !isCollapsed && (
+                <button
+                  onClick={() => toggleSection(section.title)}
+                  className="flex w-full items-center justify-between px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors"
+                >
+                  <span>{section.title}</span>
+                  <ChevronDown
+                    className={cn("h-3 w-3 transition-transform duration-150", !isOpen && "-rotate-90")}
+                  />
+                </button>
               )}
-              title={isCollapsed ? item.label : undefined}
-            >
-              <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-white" : "text-slate-500 dark:text-slate-400")} />
-              {!isCollapsed && (
-                <div className="flex flex-col leading-tight truncate">
-                  <span className="truncate">{item.label}</span>
+              {isOpen && (
+                <div className={cn("space-y-1", section.title !== "" && !isCollapsed && "ml-0")}>
+                  {section.items.map(renderNavItem)}
                 </div>
               )}
-            </NavLink>
+            </div>
           );
         })}
       </div>
+
+      {/* SaaS Subscription Card (Admin only) */}
+      {role === "admin" && !isCollapsed && (
+        <div className="px-3 pb-2">
+          <div className="rounded-xl bg-teal-50 p-3.5 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-teal-900 dark:text-teal-200">
+              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+              Grow with Easy MFI
+            </div>
+            <p className="mt-1.5 text-[10px] leading-snug text-teal-800/80 dark:text-teal-300/70">
+              Manage your institution, financing operations and financial performance from one platform.
+            </p>
+            <NavLink
+              to="/admin/settings"
+              className="mt-2.5 inline-flex h-7 items-center justify-center rounded-md bg-teal-600 px-3 text-[11px] font-bold text-white hover:bg-teal-700 transition-colors"
+            >
+              Manage Subscription
+            </NavLink>
+          </div>
+        </div>
+      )}
+
+      {/* Organization Identity */}
+      {!isCollapsed && (
+        <div className="flex items-center gap-2.5 px-4 py-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <Building2 className="h-3.5 w-3.5" />
+          </div>
+          <div className="flex flex-col overflow-hidden leading-tight">
+            <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">{org.name}</span>
+            <span className="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">Organization</span>
+          </div>
+        </div>
+      )}
 
       {/* Persona Quick Switcher in Sidebar */}
       {!isCollapsed && (
