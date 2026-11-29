@@ -14,6 +14,7 @@ return [
     */
 
     'default' => env('FILESYSTEM_DISK', 'local'),
+    'kyc_disk' => env('KYC_FILESYSTEM_DISK', 'local'),
 
     /*
     |--------------------------------------------------------------------------

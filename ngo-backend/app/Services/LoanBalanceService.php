@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Loan;
 use App\Models\LoanInstallment;
+use App\Support\OrganizationContext;
 use Illuminate\Support\Facades\DB;
 
 class LoanBalanceService
@@ -20,6 +21,8 @@ class LoanBalanceService
     {
         $sum = DB::table('collection_allocations')
             ->join('collections', 'collections.id', '=', 'collection_allocations.collection_id')
+            ->where('collection_allocations.organization_id', app(OrganizationContext::class)->id())
+            ->where('collections.organization_id', app(OrganizationContext::class)->id())
             ->where('collections.status', 'completed')
             ->where('collection_allocations.type', 'loan')
             ->where('collection_allocations.loan_id', $loan->id)
@@ -32,6 +35,8 @@ class LoanBalanceService
     {
         $sum = DB::table('collection_allocations')
             ->join('collections', 'collections.id', '=', 'collection_allocations.collection_id')
+            ->where('collection_allocations.organization_id', app(OrganizationContext::class)->id())
+            ->where('collections.organization_id', app(OrganizationContext::class)->id())
             ->where('collections.status', 'completed')
             ->where('collection_allocations.type', 'loan')
             ->where('collection_allocations.loan_installment_id', $installment->id)

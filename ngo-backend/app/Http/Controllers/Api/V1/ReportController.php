@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\Collection;
-use App\Models\CollectionAllocation;
-use App\Models\Customer;
 use App\Models\Loan;
 use App\Models\SavingsAccount;
+use App\Support\OrganizationContext;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,36 +41,36 @@ class ReportController extends Controller
 
         $rows = $collections->map(function ($col) {
             $loanAmt = (string) ($col->allocations->firstWhere('type', 'loan')?->amount ?? '0.00');
-            $savAmt  = (string) ($col->allocations->firstWhere('type', 'savings')?->amount ?? '0.00');
+            $savAmt = (string) ($col->allocations->firstWhere('type', 'savings')?->amount ?? '0.00');
 
             return [
-                'receiptNo'      => $col->receipt_number,
-                'customerName'   => $col->customer->name,
-                'customerCode'   => $col->customer->customer_code,
-                'branch'         => $col->branch->name,
-                'staff'          => $col->staff->name,
-                'loanAmount'     => $loanAmt,
-                'savingsAmount'  => $savAmt,
-                'totalAmount'    => (string) $col->total_amount,
-                'paymentMethod'  => strtoupper($col->payment_method),
-                'collectedAt'    => $col->created_at?->format('h:i A'),
+                'receiptNo' => $col->receipt_number,
+                'customerName' => $col->customer->name,
+                'customerCode' => $col->customer->customer_code,
+                'branch' => $col->branch->name,
+                'staff' => $col->staff->name,
+                'loanAmount' => $loanAmt,
+                'savingsAmount' => $savAmt,
+                'totalAmount' => (string) $col->total_amount,
+                'paymentMethod' => strtoupper($col->payment_method),
+                'collectedAt' => $col->created_at?->format('h:i A'),
             ];
         });
 
         $completed = $collections->where('status', 'completed');
-        $totalLoan = (string) $completed->sum(fn($c) => $c->allocations->firstWhere('type', 'loan')?->amount ?? 0);
-        $totalSavings = (string) $completed->sum(fn($c) => $c->allocations->firstWhere('type', 'savings')?->amount ?? 0);
+        $totalLoan = (string) $completed->sum(fn ($c) => $c->allocations->firstWhere('type', 'loan')?->amount ?? 0);
+        $totalSavings = (string) $completed->sum(fn ($c) => $c->allocations->firstWhere('type', 'savings')?->amount ?? 0);
         $totalCollected = (string) $completed->sum('total_amount');
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'date'           => $date,
-                'records'        => $rows,
-                'summary'        => [
-                    'totalCount'     => $collections->count(),
-                    'totalLoan'      => number_format((float) $totalLoan, 2, '.', ''),
-                    'totalSavings'   => number_format((float) $totalSavings, 2, '.', ''),
+            'data' => [
+                'date' => $date,
+                'records' => $rows,
+                'summary' => [
+                    'totalCount' => $collections->count(),
+                    'totalLoan' => number_format((float) $totalLoan, 2, '.', ''),
+                    'totalSavings' => number_format((float) $totalSavings, 2, '.', ''),
                     'totalCollected' => number_format((float) $totalCollected, 2, '.', ''),
                 ],
             ],
@@ -97,18 +96,18 @@ class ReportController extends Controller
 
         $rows = $loans->map(function ($l) {
             return [
-                'loanNumber'        => $l->loan_number,
-                'customerName'      => $l->customer->name,
-                'customerCode'      => $l->customer->customer_code,
-                'branch'            => $l->branch->name,
-                'principal'         => (string) $l->principal_amount,
-                'serviceCharge'     => (string) $l->service_charge_amount,
-                'totalPayable'      => (string) $l->total_payable_amount,
-                'totalPaid'         => (string) $l->cached_total_paid,
-                'outstanding'       => (string) $l->cached_outstanding,
-                'status'            => $l->status,
-                'startDate'         => $l->start_date?->format('Y-m-d'),
-                'endDate'           => $l->end_date?->format('Y-m-d'),
+                'loanNumber' => $l->loan_number,
+                'customerName' => $l->customer->name,
+                'customerCode' => $l->customer->customer_code,
+                'branch' => $l->branch->name,
+                'principal' => (string) $l->principal_amount,
+                'serviceCharge' => (string) $l->service_charge_amount,
+                'totalPayable' => (string) $l->total_payable_amount,
+                'totalPaid' => (string) $l->cached_total_paid,
+                'outstanding' => (string) $l->cached_outstanding,
+                'status' => $l->status,
+                'startDate' => $l->start_date?->format('Y-m-d'),
+                'endDate' => $l->end_date?->format('Y-m-d'),
             ];
         });
 
@@ -119,13 +118,13 @@ class ReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => [
+            'data' => [
                 'records' => $rows,
                 'summary' => [
-                    'totalLoans'       => $loans->count(),
-                    'totalPrincipal'   => number_format((float) $totalPrincipal, 2, '.', ''),
-                    'totalPayable'     => number_format((float) $totalPayable, 2, '.', ''),
-                    'totalPaid'        => number_format((float) $totalPaid, 2, '.', ''),
+                    'totalLoans' => $loans->count(),
+                    'totalPrincipal' => number_format((float) $totalPrincipal, 2, '.', ''),
+                    'totalPayable' => number_format((float) $totalPayable, 2, '.', ''),
+                    'totalPaid' => number_format((float) $totalPaid, 2, '.', ''),
                     'totalOutstanding' => number_format((float) $totalOutstanding, 2, '.', ''),
                 ],
             ],
@@ -149,15 +148,15 @@ class ReportController extends Controller
             $totalWdl = DB::table('savings_transactions')->where('savings_account_id', $acc->id)->where('type', 'withdrawal')->sum('amount');
 
             return [
-                'accountNumber'   => $acc->account_number,
-                'customerName'    => $acc->customer->name,
-                'customerCode'    => $acc->customer->customer_code,
-                'branch'          => $acc->branch->name,
-                'balance'         => (string) $acc->cached_balance,
-                'totalDeposited'  => number_format((float) $totalDep, 2, '.', ''),
-                'totalWithdrawn'  => number_format((float) $totalWdl, 2, '.', ''),
-                'status'          => $acc->status,
-                'openedAt'        => $acc->opened_at?->format('Y-m-d'),
+                'accountNumber' => $acc->account_number,
+                'customerName' => $acc->customer->name,
+                'customerCode' => $acc->customer->customer_code,
+                'branch' => $acc->branch->name,
+                'balance' => (string) $acc->cached_balance,
+                'totalDeposited' => number_format((float) $totalDep, 2, '.', ''),
+                'totalWithdrawn' => number_format((float) $totalWdl, 2, '.', ''),
+                'status' => $acc->status,
+                'openedAt' => $acc->opened_at?->format('Y-m-d'),
             ];
         });
 
@@ -165,11 +164,11 @@ class ReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => [
+            'data' => [
                 'records' => $rows,
                 'summary' => [
                     'totalAccounts' => $accounts->count(),
-                    'totalBalance'  => number_format((float) $totalBalance, 2, '.', ''),
+                    'totalBalance' => number_format((float) $totalBalance, 2, '.', ''),
                 ],
             ],
         ]);
@@ -178,8 +177,8 @@ class ReportController extends Controller
     public function branchAudit(Request $request): JsonResponse
     {
         $user = $request->user();
-        $branches = Branch::with(['staff', 'customers', 'loans', 'savingsAccounts'])
-            ->when(!$user->isAdmin(), fn($q) => $q->where('id', $user->branch_id))
+        $branches = Branch::with(['staffMemberships', 'customers', 'loans', 'savingsAccounts'])
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('id', $user->branch_id))
             ->get();
 
         $rows = $branches->map(function ($br) {
@@ -192,20 +191,20 @@ class ReportController extends Controller
             $recoveryRate = $payable > 0 ? ($paid / $payable) * 100 : 0;
 
             return [
-                'branchCode'      => $br->code,
-                'branchName'      => $br->name,
-                'staffCount'      => $br->staff()->count(),
-                'memberCount'     => $br->customers()->count(),
-                'totalDisbursed'  => number_format($disbursed, 2, '.', ''),
-                'outstanding'     => number_format($outstanding, 2, '.', ''),
-                'savingsBalance'  => number_format($savings, 2, '.', ''),
-                'recoveryRate'    => number_format($recoveryRate, 2, '.', ''),
+                'branchCode' => $br->code,
+                'branchName' => $br->name,
+                'staffCount' => $br->staffMemberships->count(),
+                'memberCount' => $br->customers()->count(),
+                'totalDisbursed' => number_format($disbursed, 2, '.', ''),
+                'outstanding' => number_format($outstanding, 2, '.', ''),
+                'savingsBalance' => number_format($savings, 2, '.', ''),
+                'recoveryRate' => number_format($recoveryRate, 2, '.', ''),
             ];
         });
 
         return response()->json([
             'success' => true,
-            'data'    => $rows,
+            'data' => $rows,
         ]);
     }
 
@@ -220,6 +219,9 @@ class ReportController extends Controller
         $q = DB::table('journal_lines')
             ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
             ->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_lines.account_id')
+            ->where('journal_lines.organization_id', app(OrganizationContext::class)->id())
+            ->where('journal_entries.organization_id', app(OrganizationContext::class)->id())
+            ->where('chart_of_accounts.organization_id', app(OrganizationContext::class)->id())
             ->whereIn('journal_entries.status', ['posted', 'reversed'])
             ->whereDate('journal_entries.entry_date', '<=', $asOf)
             ->select(
@@ -247,22 +249,23 @@ class ReportController extends Controller
 
         $rows = $this->glAccountSums($branchId, $asOf)->map(function ($a) {
             $net = bcsub((string) $a->bd, (string) $a->bc, 2);
+
             return [
-                'code'    => $a->code,
-                'name'    => $a->name,
-                'type'    => $a->type,
-                'debit'   => bccomp($net, '0', 2) > 0 ? $net : '0.00',
-                'credit'  => bccomp($net, '0', 2) < 0 ? bcmul($net, '-1', 2) : '0.00',
+                'code' => $a->code,
+                'name' => $a->name,
+                'type' => $a->type,
+                'debit' => bccomp($net, '0', 2) > 0 ? $net : '0.00',
+                'credit' => bccomp($net, '0', 2) < 0 ? bcmul($net, '-1', 2) : '0.00',
             ];
         });
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'as_of'    => $asOf,
+            'data' => [
+                'as_of' => $asOf,
                 'accounts' => $rows,
-                'totals'   => [
-                    'debit'  => number_format((float) $rows->sum('debit'), 2, '.', ''),
+                'totals' => [
+                    'debit' => number_format((float) $rows->sum('debit'), 2, '.', ''),
                     'credit' => number_format((float) $rows->sum('credit'), 2, '.', ''),
                 ],
             ],
@@ -277,7 +280,7 @@ class ReportController extends Controller
         $sections = ['asset' => [], 'liability' => [], 'equity' => []];
         $totals = ['asset' => '0', 'liability' => '0', 'equity' => '0'];
         foreach ($this->glAccountSums($branchId, $asOf) as $a) {
-            if (!isset($sections[$a->type])) {
+            if (! isset($sections[$a->type])) {
                 continue;
             }
             $net = $a->type === 'asset'
@@ -292,12 +295,12 @@ class ReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'as_of'       => $asOf,
-                'assets'      => $sections['asset'],
+            'data' => [
+                'as_of' => $asOf,
+                'assets' => $sections['asset'],
                 'liabilities' => $sections['liability'],
-                'equity'      => $sections['equity'],
-                'totals'      => $totals,
+                'equity' => $sections['equity'],
+                'totals' => $totals,
             ],
         ]);
     }
@@ -311,7 +314,7 @@ class ReportController extends Controller
         $sections = ['income' => [], 'expense' => []];
         $totals = ['income' => '0', 'expense' => '0'];
         foreach ($this->glAccountSums($branchId, $to, $from) as $a) {
-            if (!isset($sections[$a->type])) {
+            if (! isset($sections[$a->type])) {
                 continue;
             }
             $net = $a->type === 'income'
@@ -326,13 +329,13 @@ class ReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'from'        => $from,
-                'to'          => $to,
-                'income'      => $sections['income'],
-                'expenses'    => $sections['expense'],
-                'totals'      => $totals,
-                'net_income'  => bcsub($totals['income'], $totals['expense'], 2),
+            'data' => [
+                'from' => $from,
+                'to' => $to,
+                'income' => $sections['income'],
+                'expenses' => $sections['expense'],
+                'totals' => $totals,
+                'net_income' => bcsub($totals['income'], $totals['expense'], 2),
             ],
         ]);
     }

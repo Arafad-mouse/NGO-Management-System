@@ -24,7 +24,7 @@ class LoanController extends Controller
         $query = Loan::with(['customer', 'branch', 'staff']);
 
         if ($user->isCustomer()) {
-            $query->whereHas('customer', fn($q) => $q->where('user_id', $user->id));
+            $query->whereHas('customer', fn ($q) => $q->where('user_id', $user->id));
         } elseif (in_array($user->role, ['manager', 'staff'], true)) {
             $query->where('branch_id', $user->branch_id);
         } elseif ($request->filled('branch_id')) {
@@ -43,11 +43,11 @@ class LoanController extends Controller
             $term = $request->query('search');
             $query->where(function ($q) use ($term) {
                 $q->where('loan_number', 'LIKE', "%{$term}%")
-                  ->orWhereHas('customer', function ($cq) use ($term) {
-                      $cq->where('name', 'LIKE', "%{$term}%")
-                         ->orWhere('customer_code', 'LIKE', "%{$term}%")
-                         ->orWhere('phone', 'LIKE', "%{$term}%");
-                  });
+                    ->orWhereHas('customer', function ($cq) use ($term) {
+                        $cq->where('name', 'LIKE', "%{$term}%")
+                            ->orWhere('customer_code', 'LIKE', "%{$term}%")
+                            ->orWhere('phone', 'LIKE', "%{$term}%");
+                    });
             });
         }
 
@@ -55,11 +55,11 @@ class LoanController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => LoanResource::collection($loans->items()),
-            'meta'    => [
+            'data' => LoanResource::collection($loans->items()),
+            'meta' => [
                 'currentPage' => $loans->currentPage(),
-                'lastPage'    => $loans->lastPage(),
-                'total'       => $loans->total(),
+                'lastPage' => $loans->lastPage(),
+                'total' => $loans->total(),
             ],
         ]);
     }
@@ -67,17 +67,25 @@ class LoanController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'customer_id'       => 'required|exists:customers,id',
-            'principal_amount'  => 'required|numeric|min:1000|max:500000',
-            'service_charge_pct'=> 'nullable|numeric|min:0|max:50',
-            'duration_weeks'    => 'nullable|integer|in:44,45,46,48,50,52',
-            'start_date'        => 'nullable|date',
-            'purpose'           => 'nullable|string|max:255',
+            'customer_id' => 'required|exists:customers,id',
+            'principal_amount' => 'required|numeric|min:1000|max:500000',
+            'service_charge_pct' => 'nullable|numeric|min:0|max:50',
+            'duration_weeks' => 'nullable|integer|in:44,45,46,48,50,52',
+            'start_date' => 'nullable|date',
+            'purpose' => 'nullable|string|max:255',
         ]);
 
         $customer = Customer::findOrFail($validated['customer_id']);
 
         Gate::authorize('interact', $customer);
+
+        if ($customer->kyc_status !== 'verified') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Customer KYC must be verified before financing can be created.',
+                'code' => 'KYC_NOT_VERIFIED',
+            ], 422);
+        }
 
         // Check if customer already has an active loan
         $existingActive = Loan::where('customer_id', $customer->id)
@@ -88,7 +96,7 @@ class LoanController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => "Customer {$customer->name} already has an active loan ({$existingActive->loan_number}) with outstanding balance ৳{$existingActive->cached_outstanding}.",
-                'code'    => 'ACTIVE_LOAN_EXISTS',
+                'code' => 'ACTIVE_LOAN_EXISTS',
             ], 422);
         }
 
@@ -116,27 +124,27 @@ class LoanController extends Controller
             $request
         ) {
             $year = $startDate->format('Y');
-            $loanNumber = "LN-{$year}-" . str_pad((string) SequenceService::next('loan_number'), 5, '0', STR_PAD_LEFT);
+            $loanNumber = "LN-{$year}-".str_pad((string) SequenceService::next('loan_number'), 5, '0', STR_PAD_LEFT);
 
             $newLoan = Loan::create([
-                'loan_number'            => $loanNumber,
-                'customer_id'            => $customer->id,
-                'branch_id'              => $customer->branch_id,
-                'staff_id'               => $customer->staff_id,
-                'principal_amount'       => $principal,
-                'service_charge_amount'  => $serviceCharge,
-                'total_payable_amount'   => $totalPayable,
-                'installment_amount'     => $installmentAmount,
+                'loan_number' => $loanNumber,
+                'customer_id' => $customer->id,
+                'branch_id' => $customer->branch_id,
+                'staff_id' => $customer->staff_id,
+                'principal_amount' => $principal,
+                'service_charge_amount' => $serviceCharge,
+                'total_payable_amount' => $totalPayable,
+                'installment_amount' => $installmentAmount,
                 'number_of_installments' => $durationWeeks,
-                'frequency'              => 'weekly',
-                'start_date'             => $startDate->format('Y-m-d'),
-                'end_date'               => $endDate->format('Y-m-d'),
-                'disbursed_at'           => Carbon::now('Asia/Dhaka'),
-                'cached_outstanding'     => $totalPayable,
-                'cached_total_paid'      => 0.00,
-                'status'                 => 'active',
-                'purpose'                => $validated['purpose'] ?? null,
-                'created_by'             => $request->user()?->id,
+                'frequency' => 'weekly',
+                'start_date' => $startDate->format('Y-m-d'),
+                'end_date' => $endDate->format('Y-m-d'),
+                'disbursed_at' => Carbon::now('Asia/Dhaka'),
+                'cached_outstanding' => $totalPayable,
+                'cached_total_paid' => 0.00,
+                'status' => 'active',
+                'purpose' => $validated['purpose'] ?? null,
+                'created_by' => $request->user()?->id,
             ]);
 
             // Generate 50-week schedule
@@ -146,27 +154,27 @@ class LoanController extends Controller
             PostingService::postEvent(PostingService::EVENT_LOAN_DISBURSEMENT, Loan::class, $newLoan->id,
                 (string) $newLoan->principal_amount, [
                     'payment_type' => 'cash',
-                    'branch_id'    => $newLoan->branch_id,
-                    'entry_date'   => $startDate,
-                    'actor'        => $request->user(),
-                    'memo'         => "Disbursement {$loanNumber}",
+                    'branch_id' => $newLoan->branch_id,
+                    'entry_date' => $startDate,
+                    'actor' => $request->user(),
+                    'memo' => "Disbursement {$loanNumber}",
                 ]);
             if (bccomp((string) $newLoan->service_charge_amount, '0', 2) > 0) {
                 PostingService::postEvent(PostingService::EVENT_SERVICE_CHARGE_AT_DISBURSEMENT, Loan::class, $newLoan->id,
                     (string) $newLoan->service_charge_amount, [
                         'payment_type' => 'cash',
-                        'branch_id'    => $newLoan->branch_id,
-                        'entry_date'   => $startDate,
-                        'actor'        => $request->user(),
-                        'memo'         => "Unearned service charge {$loanNumber}",
+                        'branch_id' => $newLoan->branch_id,
+                        'entry_date' => $startDate,
+                        'actor' => $request->user(),
+                        'memo' => "Unearned service charge {$loanNumber}",
                     ]);
             }
 
             AuditLogger::record($request->user(), 'loan.created', $newLoan, null, [
-                'loan_number'       => $loanNumber,
-                'principal_amount'  => (string) $newLoan->principal_amount,
-                'total_payable'     => (string) $newLoan->total_payable_amount,
-                'status'            => $newLoan->status,
+                'loan_number' => $loanNumber,
+                'principal_amount' => (string) $newLoan->principal_amount,
+                'total_payable' => (string) $newLoan->total_payable_amount,
+                'status' => $newLoan->status,
             ]);
 
             return $newLoan;
@@ -175,7 +183,7 @@ class LoanController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Loan disbursed successfully and 50-week installment schedule generated.',
-            'data'    => new LoanResource($loan->load(['customer', 'branch', 'staff', 'installments'])),
+            'data' => new LoanResource($loan->load(['customer', 'branch', 'staff', 'installments'])),
         ], 201);
     }
 
@@ -187,7 +195,7 @@ class LoanController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => new LoanResource($loan),
+            'data' => new LoanResource($loan),
         ]);
     }
 
@@ -199,24 +207,24 @@ class LoanController extends Controller
 
         $schedule = $loan->installments->map(function ($inst) {
             return [
-                'id'            => $inst->id,
+                'id' => $inst->id,
                 'installmentNo' => $inst->installment_number,
-                'dueDate'       => $inst->due_date?->format('Y-m-d'),
-                'expected'      => (string) $inst->expected_amount,
-                'paid'          => (string) $inst->paid_amount,
-                'remaining'     => (string) $inst->remaining_amount,
-                'status'        => $inst->status,
-                'paidAt'        => $inst->paid_at?->toIso8601String(),
+                'dueDate' => $inst->due_date?->format('Y-m-d'),
+                'expected' => (string) $inst->expected_amount,
+                'paid' => (string) $inst->paid_amount,
+                'remaining' => (string) $inst->remaining_amount,
+                'status' => $inst->status,
+                'paidAt' => $inst->paid_at?->toIso8601String(),
             ];
         });
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'loanNumber'   => $loan->loan_number,
+            'data' => [
+                'loanNumber' => $loan->loan_number,
                 'totalPayable' => (string) $loan->total_payable_amount,
-                'outstanding'  => (string) $loan->cached_outstanding,
-                'totalPaid'    => (string) $loan->cached_total_paid,
+                'outstanding' => (string) $loan->cached_outstanding,
+                'totalPaid' => (string) $loan->cached_total_paid,
                 'installments' => $schedule,
             ],
         ]);

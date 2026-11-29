@@ -102,7 +102,9 @@ return new class extends Migration
         });
 
         // A line is either one-sided in transaction currency, or a base-only FX residual leg.
-        DB::statement('ALTER TABLE journal_lines ADD CONSTRAINT journal_lines_amount_xor CHECK (debit >= 0 AND credit >= 0 AND base_debit >= 0 AND base_credit >= 0 AND (((debit > 0) <> (credit > 0)) OR (debit = 0 AND credit = 0 AND ((base_debit > 0) <> (base_credit > 0)))))');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE journal_lines ADD CONSTRAINT journal_lines_amount_xor CHECK (debit >= 0 AND credit >= 0 AND base_debit >= 0 AND base_credit >= 0 AND (((debit > 0) <> (credit > 0)) OR (debit = 0 AND credit = 0 AND ((base_debit > 0) <> (base_credit > 0)))))');
+        }
 
         // ---- Reversal maker-checker ----
         Schema::create('reversal_requests', function (Blueprint $table) {

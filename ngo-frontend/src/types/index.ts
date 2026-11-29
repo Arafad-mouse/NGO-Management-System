@@ -45,11 +45,13 @@ export interface Customer {
   name: string;
   phone: string;
   alternatePhone?: string;
-  nid: string;
+  nid: string | null;
   address: string;
   branchId: string;
   staffId: string;
   status: "active" | "inactive" | "blacklisted";
+  kycStatus?: "pending_verification" | "verified" | "rejected" | "requires_additional_information";
+  customerType?: "individual" | "group" | "business";
   registeredAt: string;
   avatar?: string;
   occupation?: string;

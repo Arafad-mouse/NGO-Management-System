@@ -2,12 +2,22 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAuthStore } from "@/store";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { LoginPage } from "@/pages/auth/LoginPage";
+import { LegacyLoginPage, LoginPage, SignUpPage } from "@/pages/auth/LoginPage";
+import { ClerkSessionBridge } from "@/pages/auth/ClerkSessionBridge";
+import { OrganizationCreatePage, OrganizationSetupPage } from "@/pages/auth/OrganizationOnboardingPage";
 
 // Admin Pages
 import { DashboardPage } from "@/pages/admin/DashboardPage";
 import { CustomersPage } from "@/pages/admin/CustomersPage";
 import { CustomerDetailPage } from "@/pages/admin/CustomerDetailPage";
+import { GuarantorsPage } from "@/pages/admin/GuarantorsPage";
+import { GuarantorProfilePage } from "@/pages/admin/GuarantorProfilePage";
+import { CollateralPage } from "@/pages/admin/CollateralPage";
+import { CollateralProfilePage } from "@/pages/admin/CollateralProfilePage";
+import { FinancingApplicationsPage } from "@/pages/admin/FinancingApplicationsPage";
+import { FinancingApplicationWizardPage } from "@/pages/admin/FinancingApplicationWizardPage";
+import { FinancingApplicationDetailPage } from "@/pages/admin/FinancingApplicationDetailPage";
+import { ApprovalsPage } from "@/pages/admin/ApprovalsPage";
 import { LoansPage } from "@/pages/admin/LoansPage";
 import { SavingsPage } from "@/pages/admin/SavingsPage";
 import { DuePage } from "@/pages/admin/DuePage";
@@ -34,7 +44,11 @@ import { UserProfilePage } from "@/pages/shared/UserProfilePage";
 
 // Protected Route Guard Wrapper
 const ProtectedLayout: React.FC<{ allowedRoles?: string[] }> = ({ allowedRoles }) => {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, isInitializing, user } = useAuthStore();
+
+  if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && isInitializing) {
+    return <div role="status" className="p-8 text-center text-sm text-slate-600">Checking your secure session…</div>;
+  }
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
@@ -51,7 +65,11 @@ const ProtectedLayout: React.FC<{ allowedRoles?: string[] }> = ({ allowedRoles }
 
 // Root redirection helper
 const RootRedirect: React.FC = () => {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, isInitializing, user } = useAuthStore();
+
+  if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && isInitializing) {
+    return <div role="status" className="p-8 text-center text-sm text-slate-600">Checking your secure session…</div>;
+  }
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
@@ -63,11 +81,18 @@ const RootRedirect: React.FC = () => {
 };
 
 export function App() {
+  const clerkEnabled = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
   return (
     <BrowserRouter>
+      {clerkEnabled && <ClerkSessionBridge />}
       <Routes>
         {/* Public Authentication Route */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/legacy-login" element={<LegacyLoginPage />} />
+        {clerkEnabled && <Route path="/sign-up" element={<SignUpPage />} />}
+        {clerkEnabled && <Route path="/onboarding/organization" element={<OrganizationCreatePage />} />}
+        {clerkEnabled && <Route path="/onboarding/setup" element={<OrganizationSetupPage />} />}
 
         {/* Root Redirect */}
         <Route path="/" element={<RootRedirect />} />
@@ -77,6 +102,15 @@ export function App() {
           <Route path="/admin/dashboard" element={<DashboardPage />} />
           <Route path="/admin/customers" element={<CustomersPage />} />
           <Route path="/admin/customers/:id" element={<CustomerDetailPage />} />
+          <Route path="/admin/guarantors" element={<GuarantorsPage />} />
+          <Route path="/admin/guarantors/:id" element={<GuarantorProfilePage />} />
+          <Route path="/admin/collateral" element={<CollateralPage />} />
+          <Route path="/admin/collateral/:id" element={<CollateralProfilePage />} />
+          <Route path="/admin/financing-applications" element={<FinancingApplicationsPage />} />
+          <Route path="/admin/financing-applications/new" element={<FinancingApplicationWizardPage />} />
+          <Route path="/admin/financing-applications/:id" element={<FinancingApplicationDetailPage />} />
+          <Route path="/admin/financing-applications/:id/edit" element={<FinancingApplicationWizardPage />} />
+          <Route path="/admin/approvals" element={<ApprovalsPage />} />
           <Route path="/admin/loans" element={<LoansPage />} />
           <Route path="/admin/savings" element={<SavingsPage />} />
           <Route path="/admin/due" element={<DuePage />} />
@@ -94,6 +128,14 @@ export function App() {
           <Route path="/staff/dashboard" element={<StaffDashboardPage />} />
           <Route path="/staff/due" element={<StaffDuePage />} />
           <Route path="/staff/customers" element={<StaffCustomersPage />} />
+          <Route path="/staff/guarantors" element={<GuarantorsPage />} />
+          <Route path="/staff/guarantors/:id" element={<GuarantorProfilePage />} />
+          <Route path="/staff/collateral" element={<CollateralPage />} />
+          <Route path="/staff/collateral/:id" element={<CollateralProfilePage />} />
+          <Route path="/staff/financing-applications" element={<FinancingApplicationsPage />} />
+          <Route path="/staff/financing-applications/new" element={<FinancingApplicationWizardPage />} />
+          <Route path="/staff/financing-applications/:id" element={<FinancingApplicationDetailPage />} />
+          <Route path="/staff/financing-applications/:id/edit" element={<FinancingApplicationWizardPage />} />
           <Route path="/staff/collections" element={<StaffCollectionsPage />} />
           <Route path="/staff/profile" element={<UserProfilePage />} />
         </Route>

@@ -10,6 +10,7 @@ interface ReceiptViewProps {
   loan?: Loan;
   savingsAccount?: SavingsAccount;
   onClose?: () => void;
+  isHistorical?: boolean;
 }
 
 export const ReceiptView: React.FC<ReceiptViewProps> = ({
@@ -18,6 +19,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
   loan,
   savingsAccount,
   onClose,
+  isHistorical = false,
 }) => {
   const org = useOrgStore((s) => s.settings);
   const branches = useBranchStore((s) => s.branches);
@@ -36,7 +38,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
       <div className="flex items-center justify-between no-print pb-2 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-sm">
           <CheckCircle className="h-5 w-5" />
-          <span>Payment Collected Successfully</span>
+          <span>{isHistorical ? "Payment Receipt" : "Payment Collected Successfully"}</span>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={handlePrint} className="gap-1.5">
@@ -65,8 +67,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
               {org.name}
             </h2>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {branch?.name || "Main"} Branch • Reg No: {org.registrationNo}
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            {branch?.name || "Not available"} Branch • Reg No: {org.registrationNo}
           </p>
           <p className="text-[10px] text-slate-400 dark:text-slate-500">
             {org.address} • Hotline: {org.phone}
@@ -98,10 +100,16 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
           <div className="text-right">{customer?.phone || "N/A"}</div>
 
           <div className="text-slate-500">Collected By:</div>
-          <div className="text-right font-medium">{staff?.name || "Officer"}</div>
+          <div className="text-right font-medium">{staff?.name || "Not available"}</div>
 
           <div className="text-slate-500">Payment Mode:</div>
           <div className="text-right uppercase font-medium">{collection.paymentMethod.replace("_", " ")}</div>
+          {collection.paymentReference && (
+            <>
+              <div className="text-slate-500">Payment Reference:</div>
+              <div className="text-right font-mono font-medium">{collection.paymentReference}</div>
+            </>
+          )}
         </div>
 
         {/* Breakdown Table */}
@@ -114,36 +122,35 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              <tr>
-                <td className="py-2">
-                  <div className="font-medium text-slate-800 dark:text-slate-200">
-                    Loan Installment #{collection.installmentNo}
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    Loan ID: {loan?.loanId || "LN-REF"}
-                  </div>
-                </td>
-                <td className="py-2 text-right font-semibold financial-value text-slate-900 dark:text-white">
-                  {formatCurrency(collection.loanAmount)}
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2">
-                  <div className="font-medium text-slate-800 dark:text-slate-200">
-                    Savings Deposit
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    Weekly contribution
-                  </div>
-                </td>
-                <td className="py-2 text-right font-semibold financial-value text-slate-900 dark:text-white">
-                  {formatCurrency(collection.savingsAmount)}
-                </td>
-              </tr>
+              {collection.loanAmount > 0 && (
+                <tr>
+                  <td className="py-2">
+                    <div className="font-medium text-slate-800 dark:text-slate-200">
+                      Contractual payment · instalment #{collection.installmentNo}
+                    </div>
+                    <div className="text-[10px] text-slate-400">
+                      Contract reference: {loan?.loanId || "Not available"}
+                    </div>
+                  </td>
+                  <td className="py-2 text-right font-semibold financial-value text-slate-900 dark:text-white">
+                    {formatCurrency(collection.loanAmount)}
+                  </td>
+                </tr>
+              )}
+              {collection.savingsAmount > 0 && (
+                <tr>
+                  <td className="py-2">
+                    <div className="font-medium text-slate-800 dark:text-slate-200">Optional savings deposit</div>
+                  </td>
+                  <td className="py-2 text-right font-semibold financial-value text-slate-900 dark:text-white">
+                    {formatCurrency(collection.savingsAmount)}
+                  </td>
+                </tr>
+              )}
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-slate-800 dark:border-slate-200">
-                <td className="pt-2 font-bold text-sm">TOTAL COLLECTED:</td>
+                <td className="pt-2 font-bold text-sm">TOTAL PAYMENT:</td>
                 <td className="pt-2 text-right font-bold text-base text-brand-800 dark:text-brand-300 financial-value">
                   {formatCurrency(collection.totalAmount)}
                 </td>
@@ -154,18 +161,22 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
 
         {/* Balances Summary Box */}
         <div className="my-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 p-3 text-[11px] space-y-1.5 border border-slate-200/60 dark:border-slate-700/60">
-          <div className="flex justify-between">
-            <span className="text-slate-500">Loan Outstanding After Payment:</span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200 financial-value">
-              {formatCurrency(collection.loanBalanceAfter)}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">Savings Balance After Deposit:</span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400 financial-value">
-              {formatCurrency(collection.savingsBalanceAfter)}
-            </span>
-          </div>
+          {collection.loanAmount > 0 && (
+            <div className="flex justify-between">
+              <span className="text-slate-500">Contract outstanding after payment:</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200 financial-value">
+                {formatCurrency(collection.loanBalanceAfter)}
+              </span>
+            </div>
+          )}
+          {collection.savingsAmount > 0 && (
+            <div className="flex justify-between">
+              <span className="text-slate-500">Savings balance after deposit:</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200 financial-value">
+                {formatCurrency(collection.savingsBalanceAfter)}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Signatures */}

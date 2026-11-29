@@ -9,7 +9,10 @@ use App\Models\FxRate;
 use App\Models\GlAccount;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
+use App\Models\Organization;
+use App\Models\Journal;
 use App\Models\User;
+use App\Support\OrganizationContext;
 use Carbon\Carbon;
 use InvalidArgumentException;
 
@@ -38,7 +41,9 @@ class PostingService
      */
     public static function postEvent(string $event, string $sourceType, int $sourceId, string $amount, array $meta = []): JournalEntry
     {
+        $organizationId = self::organizationId();
         $existing = JournalEntry::where('source_type', $sourceType)
+            ->where('organization_id', $organizationId)
             ->where('source_id', $sourceId)
             ->where('event', $event)
             ->first();
@@ -47,7 +52,8 @@ class PostingService
         }
 
         $paymentType = (string) ($meta['payment_type'] ?? '');
-        $mapping = AccountMapping::where('event', $event)
+        $mapping = AccountMapping::where('organization_id', $organizationId)
+            ->where('event', $event)
             ->whereIn('payment_type', [$paymentType, ''])
             ->orderByRaw('CASE WHEN payment_type = ? THEN 0 ELSE 1 END', [$paymentType])
             ->first();
@@ -59,7 +65,7 @@ class PostingService
         return self::createJournal([
             ['account_id' => $mapping->debit_account_id,  'debit' => $amount, 'credit' => '0'],
             ['account_id' => $mapping->credit_account_id, 'debit' => '0',     'credit' => $amount],
-        ], $event, $sourceType, $sourceId, $meta);
+        ], $event, $sourceType, $sourceId, array_replace($meta, ['journal_id' => $mapping->journal_id]));
     }
 
     /**
@@ -88,6 +94,7 @@ class PostingService
         }
 
         $existing = JournalEntry::where('source_type', self::EVENT_JOURNAL_REVERSAL)
+            ->where('organization_id', self::organizationId())
             ->where('source_id', $je->id)
             ->where('event', self::EVENT_JOURNAL_REVERSAL)
             ->first();
@@ -106,6 +113,7 @@ class PostingService
             'branch_id'   => $je->branch_id,
             'memo'        => 'Reversal of ' . $je->journal_number . ($reason ? ": {$reason}" : ''),
             'reverses_id' => $je->id,
+            'journal_id'  => $je->journal_id,
             'actor'       => $actor,
             // FX moved since original posting: residual routes to FX Gain/Loss, not absorbed.
             'fx_residual' => true,
@@ -119,14 +127,21 @@ class PostingService
 
     private static function createJournal(array $lines, string $event, ?string $sourceType, ?int $sourceId, array $meta): JournalEntry
     {
+        $organizationId = self::organizationId();
+        $organization = Organization::query()->findOrFail($organizationId);
+        if ($organization->accounting_status !== 'ready' || $organization->status !== 'active') {
+            throw new InvalidArgumentException('Accounting is not ready for this organization.');
+        }
+
         $entryDate = isset($meta['entry_date']) ? Carbon::parse($meta['entry_date']) : Carbon::now('Asia/Dhaka');
-        $functional = self::functionalCurrency();
+        $functional = self::functionalCurrency($organizationId);
         $currency = strtoupper($meta['currency'] ?? $functional);
         $fxRate = $currency === $functional
             ? '1'
-            : self::fxRate($currency, $functional, $entryDate);
+            : self::fxRate($organizationId, $currency, $functional, $entryDate);
 
-        $period = AccountingPeriod::where('status', 'open')
+        $period = AccountingPeriod::where('organization_id', $organizationId)
+            ->where('status', 'open')
             ->whereDate('start_date', '<=', $entryDate)
             ->whereDate('end_date', '>=', $entryDate)
             ->orderByDesc('start_date')
@@ -135,11 +150,26 @@ class PostingService
             throw new InvalidArgumentException("No open accounting period covers {$entryDate->toDateString()}.");
         }
 
+        $journal = Journal::where('organization_id', $organizationId)
+            ->whereKey($meta['journal_id'] ?? null)
+            ->where('is_active', true)
+            ->first();
+        if (! $journal && empty($meta['journal_id'])) {
+            $journal = Journal::where('organization_id', $organizationId)
+                ->where('code', 'JV')
+                ->where('is_active', true)
+                ->first();
+        }
+        if (! $journal) {
+            throw new InvalidArgumentException('No active journal is configured for this accounting event.');
+        }
+
         $totalD = '0';
         $totalC = '0';
         $normalized = [];
         foreach ($lines as $line) {
-            $account = GlAccount::findOrFail($line['account_id']);
+            $account = GlAccount::where('organization_id', $organizationId)
+                ->findOrFail($line['account_id']);
             if (!$account->is_postable || !$account->is_active) {
                 throw new InvalidArgumentException("GL account {$account->code} is not postable.");
             }
@@ -177,7 +207,10 @@ class PostingService
             if (!empty($meta['fx_residual'])) {
                 $gain = bccomp($residual, '0', 2) > 0;
                 $normalized[] = [
-                    'account_id'  => GlAccount::byCode($gain ? '4020' : '5010')->id,
+                    'account_id'  => GlAccount::where('organization_id', $organizationId)
+                        ->where('code', $gain ? '4020' : '5010')
+                        ->firstOrFail()
+                        ->id,
                     'branch_id'   => $meta['branch_id'] ?? null,
                     'debit'       => '0',
                     'credit'      => '0',
@@ -199,9 +232,13 @@ class PostingService
         }
 
         $actor = $meta['actor'] ?? null;
-        $journalNumber = 'JV-' . $entryDate->format('Y') . '-' . str_pad((string) SequenceService::next('journal_number'), 6, '0', STR_PAD_LEFT);
+        $sequenceKey = "journal_number:{$organizationId}:{$journal->id}:".$entryDate->format('Y');
+        $journalNumber = $journal->code.'-'.$entryDate->format('Y').'-'
+            .str_pad((string) SequenceService::next($sequenceKey), 6, '0', STR_PAD_LEFT);
 
         $je = JournalEntry::create([
+            'organization_id' => $organizationId,
+            'journal_id'      => $journal->id,
             'journal_number' => $journalNumber,
             'event'          => $event,
             'entry_date'     => $entryDate->toDateString(),
@@ -220,7 +257,10 @@ class PostingService
         ]);
 
         foreach ($normalized as $n) {
-            JournalLine::create($n + ['journal_entry_id' => $je->id]);
+            JournalLine::create($n + [
+                'organization_id' => $organizationId,
+                'journal_entry_id' => $je->id,
+            ]);
         }
 
         $je->status = 'posted';
@@ -229,14 +269,18 @@ class PostingService
         return $je;
     }
 
-    public static function functionalCurrency(): string
+    public static function functionalCurrency(?int $organizationId = null): string
     {
-        return Currency::where('is_functional', true)->value('code') ?? 'SLSH';
+        $organizationId ??= self::organizationId();
+
+        return Organization::query()->whereKey($organizationId)->value('primary_currency') ?? 'SLSH';
     }
 
-    private static function fxRate(string $from, string $to, Carbon $date): string
+    private static function fxRate(int $organizationId, string $from, string $to, Carbon $date): string
     {
-        $rate = FxRate::where('from_ccy', $from)->where('to_ccy', $to)
+        $rate = FxRate::where('organization_id', $organizationId)
+            ->where('from_ccy', $from)
+            ->where('to_ccy', $to)
             ->whereDate('rate_date', '<=', $date)
             ->orderByDesc('rate_date')
             ->orderByDesc('id')
@@ -247,5 +291,19 @@ class PostingService
         }
 
         return (string) $rate;
+    }
+
+    private static function organizationId(): int
+    {
+        $organizationId = app(OrganizationContext::class)->id();
+        if ($organizationId === null && app()->environment('testing')) {
+            $organizationId = Organization::query()->where('is_legacy', true)->value('id');
+        }
+
+        if ($organizationId === null) {
+            throw new InvalidArgumentException('An active organization context is required for financial posting.');
+        }
+
+        return $organizationId;
     }
 }

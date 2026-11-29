@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\OrganizationContext;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'staff_code',
         'status',
         'last_login_at',
+        'clerk_user_id',
     ];
 
     protected $hidden = [
@@ -35,8 +37,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'last_login_at'     => 'datetime',
-            'password'          => 'hashed',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
         ];
     }
 
@@ -53,6 +55,35 @@ class User extends Authenticatable
     public function collections(): HasMany
     {
         return $this->hasMany(Collection::class, 'staff_id');
+    }
+
+    public function organizationMemberships(): HasMany
+    {
+        return $this->hasMany(OrganizationMembership::class);
+    }
+
+    public function currentOrganizationMembership(): ?OrganizationMembership
+    {
+        $context = app(OrganizationContext::class);
+        $membership = $context->membership();
+        if ($membership && (string) $membership->user_id === (string) $this->getKey()) {
+            return $membership;
+        }
+
+        $organizationId = $context->id();
+        if ($organizationId === null) {
+            return null;
+        }
+
+        if ($this->relationLoaded('organizationMemberships')) {
+            return $this->organizationMemberships->first(
+                fn (OrganizationMembership $membership): bool => (int) $membership->organization_id === $organizationId
+            );
+        }
+
+        return $this->organizationMemberships()
+            ->where('organization_id', $organizationId)
+            ->first();
     }
 
     public function isAdmin(): bool
@@ -73,5 +104,19 @@ class User extends Authenticatable
     public function isCustomer(): bool
     {
         return $this->role === 'customer';
+    }
+
+    public function getRoleAttribute(mixed $value): mixed
+    {
+        $role = $this->currentOrganizationMembership()?->application_role;
+
+        return $role === 'owner' ? 'admin' : ($role ?? $value);
+    }
+
+    public function getBranchIdAttribute(mixed $value): mixed
+    {
+        $membership = $this->currentOrganizationMembership();
+
+        return $membership ? $membership->branch_id : $value;
     }
 }

@@ -34,7 +34,7 @@ export const StaffCustomersPage: React.FC = () => {
       c.name.toLowerCase().includes(search.toLowerCase()) ||
       c.customerId.toLowerCase().includes(search.toLowerCase()) ||
       c.phone.includes(search) ||
-      c.nid.includes(search)
+      (c.nid ?? "").includes(search)
     );
   });
 

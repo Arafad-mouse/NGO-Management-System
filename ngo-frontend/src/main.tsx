@@ -2,6 +2,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
+import { ClerkProvider } from "@clerk/react";
+import { useAuthStore } from "./store";
+
+const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+if (publishableKey) {
+  useAuthStore.setState({ isInitializing: true });
+}
 
 // Register PWA service worker
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
@@ -19,6 +26,12 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    {publishableKey ? (
+      <ClerkProvider publishableKey={publishableKey} afterSignOutUrl="/">
+        <App />
+      </ClerkProvider>
+    ) : (
+      <App />
+    )}
   </StrictMode>
 );
