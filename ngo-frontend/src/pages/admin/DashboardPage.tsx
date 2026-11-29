@@ -1,4 +1,16 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  BinaryCodeIcon,
+  ChartLineIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MoreHorizontalIcon,
+  PencilEdit01Icon,
+  UserIcon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import {
   useCustomerStore,
   useLoanStore,
@@ -7,22 +19,17 @@ import {
   useBranchStore,
   useDueItems,
 } from "@/store";
-import { formatCurrency, formatCurrencyFull, formatDateTime, getInitials } from "@/lib/utils";
+import { formatCurrency, formatTime, getInitials } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast-system";
 import { CardSkeleton, TableSkeleton } from "@/components/ui/loading-state";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBoundary } from "@/components/ui/error-state";
 import {
   HandCoins,
   FileText,
-  CreditCard,
-  PiggyBank,
-  TrendingUp,
   Users,
   Building2,
   CalendarCheck,
@@ -32,23 +39,134 @@ import {
   Calendar,
   Layers,
   Sparkles,
+  Bell,
+  CheckCircle,
+  Plus,
 } from "@/lib/icons";
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
-  BarChart,
   Bar,
+  ComposedChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
-  Legend,
 } from "recharts";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { useNavigate } from "react-router-dom";
 
-type TrendRange = "daily" | "weekly" | "monthly" | "yearly" | "custom";
+type ApplicantStatusFilter = "All" | "In-Review" | "Interview" | "Hired";
+
+const vacancies = [
+  {
+    title: "Software Developer",
+    type: "Full-time",
+    location: "Remote",
+    applicants: 120,
+    salary: "$70K - $90K",
+    salaryNote: "per year",
+    icon: BinaryCodeIcon,
+    iconColor: "bg-brand-200",
+  },
+  {
+    title: "Graphic Designer",
+    type: "Part-time",
+    location: "Hybrid",
+    applicants: 75,
+    salary: "$40K - $55K",
+    salaryNote: "per year (pro-rated)",
+    icon: PencilEdit01Icon,
+    iconColor: "bg-accent-300",
+  },
+  {
+    title: "Sales Manager",
+    type: "Full-time",
+    location: "On-site",
+    applicants: 75,
+    salary: "$65K - $80K",
+    salaryNote: "per year + commission",
+    icon: ChartLineIcon,
+    iconColor: "bg-brand-200",
+  },
+  {
+    title: "HR Coordinator",
+    type: "Contract",
+    location: "Remote",
+    applicants: 60,
+    salary: "$50K - $60K",
+    salaryNote: "per year",
+    icon: UserIcon,
+    iconColor: "bg-accent-300",
+  },
+];
+
+const applicationTrend = [
+  { month: "Jun", applications: 118, trend: 250 },
+  { month: "Jul", applications: 145, trend: 315 },
+  { month: "Aug", applications: 205, trend: 155 },
+  { month: "Sep", applications: 152, trend: 315 },
+  { month: "Oct", applications: 112, trend: 70 },
+  { month: "Nov", applications: 222, trend: 220 },
+  { month: "Dec", applications: 298, trend: 390 },
+];
+
+const departmentApplications = [
+  { name: "Engineering", percent: 30, applications: 158, color: "bg-brand-300" },
+  { name: "Sales", percent: 25, applications: 131, color: "bg-accent-300" },
+  { name: "Marketing", percent: 20, applications: 105, color: "bg-brand-200" },
+  { name: "Human Resources", percent: 25, applications: 131, color: "bg-brand-300" },
+];
+
+const employmentTypes = [
+  { name: "Full Time", percent: 50, people: 263, color: "bg-accent-300" },
+  { name: "Contract", percent: 25, people: 131, color: "bg-brand-300" },
+  { name: "Part Time", percent: 20, people: 105, color: "bg-brand-200" },
+  { name: "Intern", percent: 5, people: 26, color: "bg-slate-200" },
+];
+
+const scheduleDays = [
+  { weekday: "Sat", date: 9 },
+  { weekday: "Sun", date: 10 },
+  { weekday: "Mon", date: 11 },
+  { weekday: "Tue", date: 12, active: true },
+  { weekday: "Wed", date: 13, muted: true },
+  { weekday: "Thu", date: 14, muted: true },
+  { weekday: "Fri", date: 15, muted: true },
+];
+
+const scheduleEvents = [
+  { time: "10:00 AM", title: "Product Training Session", team: "Customer Support", color: "bg-brand-50" },
+  { time: "11:30 AM", title: "Budget Review Meeting", team: "Finance", color: "bg-accent-100" },
+  { time: "2:00 PM", title: "Website Redesign Update", team: "Marketing", color: "bg-brand-50" },
+  { time: "3:30 PM", title: "Compliance Training", team: "Human Resources", color: "bg-accent-100" },
+];
+
+const applicantRecords = [
+  { name: "Alex Boide", email: "a.boide@hirezy.com", role: "Software Engineer", date: "2030-04-15", employment: "Full-time", status: "Interview", score: 70 },
+  { name: "Sandra Maxine", email: "s.maxine@hirezy.com", role: "Marketing Manager", date: "2030-04-20", employment: "Part-time", status: "Hired", score: 90 },
+  { name: "Bob Lee", email: "b.lee@hirezy.com", role: "Sales Associate", date: "2030-04-18", employment: "Temporary", status: "In-Review", score: 30 },
+  { name: "Alice Johnson", email: "a.johnson@hirezy.com", role: "HR Specialist", date: "2030-04-10", employment: "Contract", status: "Interview", score: 80 },
+  { name: "Mark Brown", email: "m.brown@hirezy.com", role: "Financial Analyst", date: "2030-04-22", employment: "Full-time", status: "Hired", score: 100 },
+];
+
+const activityGroups = [
+  {
+    label: "Today",
+    events: [
+      { time: "10:15 AM", text: "Darren Wright viewed 15 candidate profiles for the Software Developer position", icon: Eye, color: "bg-accent-300" },
+      { time: "9:50 AM", text: "Caren Smith scheduled interviews with 3 candidates for the Marketing Manager role", icon: Calendar, color: "bg-brand-200" },
+      { time: "9:30 AM", text: "Automated reminder sent to Bob Lee to complete interview feedback", icon: Bell, color: "bg-accent-300" },
+    ],
+  },
+  {
+    label: "Yesterday",
+    events: [
+      { time: "4:45 PM", text: "New job posting for a Project Manager created by Alice Johnson", icon: Plus, color: "bg-brand-200" },
+      { time: "3:30 PM", text: "Offer letter accepted by candidate Mark Brown for the Financial Analyst position", icon: CheckCircle, color: "bg-accent-300" },
+    ],
+  },
+];
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -59,11 +177,10 @@ export const DashboardPage: React.FC = () => {
   const { branches, selectedBranchId } = useBranchStore();
 
   const dueItems = useDueItems(selectedBranchId);
-  const [trendRange, setTrendRange] = useState<TrendRange>("daily");
-  const [dailySubRange, setDailySubRange] = useState<7 | 14 | 30>(7);
-  const [customStartDate, setCustomStartDate] = useState("2026-08-01");
-  const [customEndDate, setCustomEndDate] = useState("2026-08-25");
-  const [chartType, setChartType] = useState<"area" | "bar">("area");
+  const [applicantFilter, setApplicantFilter] = useState<ApplicantStatusFilter>("All");
+  const visibleApplicants = applicantRecords.filter(
+    (applicant) => applicantFilter === "All" || applicant.status === applicantFilter
+  );
 
   const [selectedCustomerIdForCollect, setSelectedCustomerIdForCollect] = useState<string | null>(null);
   const [isCollectModalOpen, setIsCollectModalOpen] = useState(false);
@@ -94,100 +211,6 @@ export const DashboardPage: React.FC = () => {
   const activeLoansCount = loans.filter((l) => l.status === "active").length;
   const activeCustomersCount = customers.filter((c) => c.status === "active").length;
 
-  // DYNAMIC COLLECTION TREND GENERATOR
-  const trendData = useMemo(() => {
-    if (trendRange === "daily") {
-      const count = dailySubRange;
-      const days = ["19 Aug", "20 Aug", "21 Aug", "22 Aug", "23 Aug", "24 Aug", "25 Aug", "26 Aug", "27 Aug", "28 Aug", "29 Aug", "30 Aug", "31 Aug", "01 Sep"];
-      const baseValues = [
-        { label: "19 Aug", loan: 82000, savings: 14000 },
-        { label: "20 Aug", loan: 94000, savings: 18000 },
-        { label: "21 Aug", loan: 89000, savings: 16500 },
-        { label: "22 Aug", loan: 102000, savings: 21000 },
-        { label: "23 Aug", loan: 98000, savings: 19000 },
-        { label: "24 Aug", loan: 110000, savings: 22500 },
-        { label: "25 Aug", loan: todayLoanTotal > 0 ? todayLoanTotal : 105000, savings: todaySavingsTotal > 0 ? todaySavingsTotal : 20500 },
-      ];
-
-      if (count === 7) {
-        return baseValues.map((d) => ({
-          name: d.label,
-          loan: d.loan,
-          savings: d.savings,
-          total: d.loan + d.savings,
-          rate: Math.round((d.loan / (d.loan + 12000)) * 100),
-        }));
-      }
-
-      // 14 or 30 days
-      const result = [];
-      for (let i = 1; i <= count; i++) {
-        const loan = Math.round(75000 + Math.sin(i) * 25000 + (i * 1200));
-        const savings = Math.round(14000 + Math.cos(i) * 6000 + (i * 300));
-        result.push({
-          name: `Day ${i}`,
-          loan,
-          savings,
-          total: loan + savings,
-          rate: Math.min(99, Math.round(90 + (i % 8))),
-        });
-      }
-      return result;
-    }
-
-    if (trendRange === "weekly") {
-      return [
-        { name: "W1 (Jul)", loan: 520000, savings: 98000, total: 618000, rate: 93 },
-        { name: "W2 (Jul)", loan: 560000, savings: 105000, total: 665000, rate: 95 },
-        { name: "W3 (Jul)", loan: 590000, savings: 112000, total: 702000, rate: 94 },
-        { name: "W4 (Jul)", loan: 610000, savings: 118000, total: 728000, rate: 96 },
-        { name: "W1 (Aug)", loan: 580000, savings: 110000, total: 690000, rate: 92 },
-        { name: "W2 (Aug)", loan: 640000, savings: 125000, total: 765000, rate: 97 },
-        { name: "W3 (Aug)", loan: 710000, savings: 140000, total: 850000, rate: 98 },
-        { name: "W4 (Aug)", loan: 695000, savings: 138000, total: 833000, rate: 96 },
-      ];
-    }
-
-    if (trendRange === "monthly") {
-      return [
-        { name: "Jan", loan: 2100000, savings: 410000, total: 2510000, rate: 92 },
-        { name: "Feb", loan: 2250000, savings: 435000, total: 2685000, rate: 94 },
-        { name: "Mar", loan: 2400000, savings: 460000, total: 2860000, rate: 93 },
-        { name: "Apr", loan: 2350000, savings: 450000, total: 2800000, rate: 91 },
-        { name: "May", loan: 2600000, savings: 495000, total: 3095000, rate: 96 },
-        { name: "Jun", loan: 2750000, savings: 520000, total: 3270000, rate: 97 },
-        { name: "Jul", loan: 2900000, savings: 550000, total: 3450000, rate: 98 },
-        { name: "Aug (MTD)", loan: 2625000, savings: 513000, total: 3138000, rate: 96 },
-      ];
-    }
-
-    if (trendRange === "yearly") {
-      return [
-        { name: "2022", loan: 18500000, savings: 3200000, total: 21700000, rate: 89 },
-        { name: "2023", loan: 24200000, savings: 4400000, total: 28600000, rate: 92 },
-        { name: "2024", loan: 31000000, savings: 5900000, total: 36900000, rate: 95 },
-        { name: "2025", loan: 38400000, savings: 7100000, total: 45500000, rate: 97 },
-        { name: "2026 (YTD)", loan: 20975000, savings: 3833000, total: 24808000, rate: 98 },
-      ];
-    }
-
-    // Custom range
-    return [
-      { name: "Period 1", loan: 340000, savings: 65000, total: 405000, rate: 93 },
-      { name: "Period 2", loan: 420000, savings: 78000, total: 498000, rate: 95 },
-      { name: "Period 3", loan: 390000, savings: 72000, total: 462000, rate: 94 },
-      { name: "Period 4", loan: 460000, savings: 89000, total: 549000, rate: 97 },
-      { name: "Period 5", loan: 510000, savings: 96000, total: 606000, rate: 98 },
-    ];
-  }, [trendRange, dailySubRange, todayLoanTotal, todaySavingsTotal]);
-
-  const trendTotalInflow = trendData.reduce((sum, d) => sum + d.total, 0);
-  const trendTotalLoan = trendData.reduce((sum, d) => sum + d.loan, 0);
-  const trendTotalSavings = trendData.reduce((sum, d) => sum + d.savings, 0);
-  const avgEfficiency = Math.round(
-    trendData.reduce((sum, d) => sum + d.rate, 0) / (trendData.length || 1)
-  );
-
   const handleCollectCustomer = (customerId: string) => {
     setSelectedCustomerIdForCollect(customerId);
     setIsCollectModalOpen(true);
@@ -204,12 +227,6 @@ export const DashboardPage: React.FC = () => {
           <div className="h-10 w-36 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
         </div>
         <CardSkeleton count={4} />
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-          <div className="xl:col-span-2">
-            <div className="h-72 w-full animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800" />
-          </div>
-          <div className="h-72 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800" />
-        </div>
         <TableSkeleton rows={5} cols={5} />
       </div>
     );
@@ -259,255 +276,514 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Primary KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="flex flex-wrap gap-4">
         <StatCard
           title="Today's Combined Collection"
           value={formatCurrency(todayTotal)}
-          variant="teal"
-          icon={HandCoins}
-          trend={{ value: "+14.2% vs yesterday", isPositive: true }}
+          trend={{ value: "+14.2% vs yesterday" }}
           subtitle={`Loan: ${formatCurrency(todayLoanTotal)} • Savings: ${formatCurrency(todaySavingsTotal)}`}
         />
 
         <StatCard
           title="Active Loan Portfolio"
           value={formatCurrency(totalOutstanding)}
-          variant="amber"
-          icon={CreditCard}
           subtitle={`${activeLoansCount} Running Weekly Cycles`}
         />
 
         <StatCard
           title="Member Savings Vault"
           value={formatCurrency(totalSavings)}
-          variant="emerald"
-          icon={PiggyBank}
-          trend={{ value: "+$18,500 this week", isPositive: true }}
+          trend={{ value: "+$18,500 this week" }}
           subtitle="Total member deposits in vault"
         />
 
         <StatCard
           title="Collection Efficiency"
           value="96.4%"
-          variant="indigo"
-          icon={TrendingUp}
-          trend={{ value: "Target: 95.0%", isPositive: true }}
+          trend={{ value: "Target: 95.0%" }}
           subtitle="Dual account recovery rate"
         />
       </div>
 
-      {/* COLLECTION PERFORMANCE & TREND ENGINE */}
-      <Card className="rounded-3xl p-6 space-y-5 border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-lg bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 flex items-center justify-center">
-                <TrendingUp className="h-4 w-4" />
+      {/* Vacancies and application insights */}
+      <div className="grid w-full grid-cols-1 items-start gap-5 xl:grid-cols-3">
+      <section className="w-full space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-baseline gap-1">
+            <h2 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Current Vacancies
+            </h2>
+            <span className="text-xs leading-4 text-slate-500 dark:text-slate-400">
+              (104)
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => toast.info("Vacancy listings are not connected yet.")}
+            className="rounded-md bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            See All
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {vacancies.map((vacancy) => (
+            <article
+              key={vacancy.title}
+              className="rounded-xl bg-[#F7F8F6] p-4 dark:bg-slate-800/60"
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${vacancy.iconColor}`}
+                >
+                  <HugeiconsIcon icon={vacancy.icon} size={22} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-base leading-[21px] text-slate-900 dark:text-white">
+                    {vacancy.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-[17px] text-slate-500 dark:text-slate-400">
+                    {vacancy.type}
+                    <span className="mx-2 text-slate-300">•</span>
+                    {vacancy.location}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="rounded-md bg-slate-100 p-1.5 text-slate-500 dark:bg-slate-700 dark:text-slate-300"
+                >
+                  <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
+                </span>
               </div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                Collection Performance & Trend
-              </h2>
+
+              <div className="mt-3 flex items-end justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                  <span className="rounded bg-brand-50 p-1 text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+                    <HugeiconsIcon icon={UsersIcon} size={16} />
+                  </span>
+                  <span>
+                    <strong className="font-bold text-slate-900 dark:text-white">
+                      {vacancy.applicants}
+                    </strong>{" "}
+                    Applicants
+                  </span>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-semibold leading-5 text-slate-900 dark:text-white">
+                    {vacancy.salary}
+                  </div>
+                  <div className="text-[10px] leading-[14px] text-slate-500 dark:text-slate-400">
+                    {vacancy.salaryNote}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="w-full min-w-0 space-y-4">
+        <Card className="h-[270px] rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Applications
+            </h2>
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+              Last 7 Months
+              <HugeiconsIcon icon={ChevronDownIcon} size={14} />
+            </span>
+          </div>
+          <div className="mt-3 h-[205px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart
+                data={applicationTrend}
+                margin={{ top: 8, right: 4, left: -18, bottom: 0 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#E7E7E8"
+                />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 10, fill: "#B1B2B5" }}
+                />
+                <YAxis
+                  domain={[0, 400]}
+                  ticks={[0, 100, 200, 300, 400]}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 10, fill: "#B1B2B5" }}
+                />
+                <Tooltip
+                  formatter={(value) => [`${value}`, "Applications"]}
+                  contentStyle={{
+                    border: "1px solid #E7E7E8",
+                    borderRadius: 6,
+                    fontSize: 11,
+                  }}
+                />
+                <Bar
+                  dataKey="applications"
+                  fill="#AFB7FF"
+                  radius={[5, 5, 0, 0]}
+                  barSize={22}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="trend"
+                  stroke="#D2F55C"
+                  strokeWidth={2}
+                  dot={{ r: 3, fill: "#D2F55C", stroke: "#FDFDFD", strokeWidth: 2 }}
+                  activeDot={{ r: 4 }}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        <Card className="rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Applications by Departments
+            </h2>
+            <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+              Today
+            </span>
+          </div>
+          <div className="mt-5 space-y-4">
+            {departmentApplications.map((department) => (
+              <div key={department.name} className="space-y-1.5">
+                <div className="h-4 overflow-hidden rounded bg-brand-50 dark:bg-slate-700">
+                  <div
+                    className={`h-full rounded ${department.color}`}
+                    style={{ width: `${department.percent}%` }}
+                  />
+                </div>
+                <div className="flex items-baseline justify-between gap-2 text-xs">
+                  <span className="text-slate-600 dark:text-slate-300">
+                    {department.name}{" "}
+                    <span className="text-slate-400">({department.percent}%)</span>
+                  </span>
+                  <span className="shrink-0 font-semibold text-slate-900 dark:text-white">
+                    {department.applications}{" "}
+                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                      applications
+                    </span>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+      </div>
+
+      <div className="w-full min-w-0 space-y-4">
+        <Card className="rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Employment Type
+            </h2>
+            <HugeiconsIcon
+              icon={MoreHorizontalIcon}
+              size={22}
+              className="text-slate-500"
+            />
+          </div>
+          <div className="mt-4">
+            <div className="flex items-baseline gap-2">
+              <span className="text-xl font-semibold text-slate-900 dark:text-white">
+                526
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Total Employer &amp; Staff
+              </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Dual-stream tracking of Loan Installments vs. Savings Deposits over selected period.
-            </p>
+            <div
+              className="mt-4 flex h-7 gap-[3px]"
+              role="img"
+              aria-label="Employment types: full time 50%, contract 25%, part time 20%, intern 5%"
+            >
+              {employmentTypes.map((type) => (
+                <div
+                  key={type.name}
+                  className={`h-full rounded-sm ${type.color}`}
+                  style={{ width: `${type.percent}%` }}
+                />
+              ))}
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
+              {employmentTypes.map((type) => (
+                <div key={type.name} className="flex items-start gap-2">
+                  <span className={`mt-1 h-2 w-2 shrink-0 rounded-sm ${type.color}`} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-1 text-sm font-medium text-slate-900 dark:text-white">
+                      {type.name}
+                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                        ({type.percent}%)
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {type.people} people
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+
+        <Card className="rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Schedule
+            </h2>
+            <HugeiconsIcon
+              icon={MoreHorizontalIcon}
+              size={22}
+              className="text-slate-500"
+            />
           </div>
 
-          {/* Time Range Selector Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: "daily", label: "Daily" },
-              { id: "weekly", label: "Weekly" },
-              { id: "monthly", label: "Monthly" },
-              { id: "yearly", label: "Yearly" },
-              { id: "custom", label: "Custom" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setTrendRange(tab.id as TrendRange);
-                  toast.info(`Switched trend view to ${tab.label}`);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  trendRange === tab.id
-                    ? "bg-brand-700 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="mt-3 rounded-lg bg-brand-200 px-3 py-3 dark:bg-slate-700">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-xl font-bold leading-6 text-slate-900 dark:text-white">
+                April <span className="text-slate-600 dark:text-slate-300">2028</span>
+              </h3>
+              <div className="flex items-center gap-1">
+                <span className="rounded-md p-1.5 text-slate-700 dark:text-slate-200">
+                  <HugeiconsIcon icon={ChevronLeftIcon} size={20} />
+                </span>
+                <span className="rounded-md p-1.5 text-slate-700 dark:text-slate-200">
+                  <HugeiconsIcon icon={ChevronRightIcon} size={20} />
+                </span>
+              </div>
+            </div>
 
-            {/* Sub-selectors */}
-            {trendRange === "daily" && (
-              <div className="flex items-center gap-1 ml-2 border-l border-slate-200 dark:border-slate-700 pl-2">
-                {[7, 14, 30].map((days) => (
-                  <button
-                    key={days}
-                    onClick={() => setDailySubRange(days as any)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
-                      dailySubRange === days
-                        ? "bg-brand-100 text-brand-900 font-bold dark:bg-brand-950 dark:text-brand-200"
-                        : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            <div className="grid grid-cols-7 gap-1">
+              {scheduleDays.map((day) => (
+                <div
+                  key={day.weekday}
+                  className={`flex flex-col items-center gap-1 rounded-lg p-1 ${
+                    day.active ? "bg-white dark:bg-slate-900" : ""
+                  }`}
+                >
+                  <span className="text-xs text-slate-600 dark:text-slate-300">
+                    {day.weekday}
+                  </span>
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg text-base font-medium ${
+                      day.active
+                        ? "bg-accent-300 text-slate-900"
+                        : day.muted
+                          ? "text-slate-400"
+                          : "text-slate-900 dark:text-white"
                     }`}
                   >
-                    {days}D
-                  </button>
+                    {day.date}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            {scheduleEvents.map((event, index) => (
+              <div
+                key={event.time}
+                className="grid grid-cols-[54px_12px_minmax(0,1fr)] gap-2"
+              >
+                <span className="pt-1 text-right text-[11px] text-slate-400">
+                  {event.time}
+                </span>
+                <div className="flex flex-col items-center">
+                  <span className="mt-1 h-3 w-3 rounded-full border-2 border-brand-300 bg-white dark:bg-slate-900" />
+                  {index < scheduleEvents.length - 1 && (
+                    <span className="mt-1 h-9 border-l border-dashed border-slate-300 dark:border-slate-600" />
+                  )}
+                </div>
+                <div className={`rounded-lg ${event.color} px-2 py-1.5 dark:bg-slate-700`}>
+                  <div className="text-xs font-medium leading-4 text-slate-900 dark:text-white">
+                    {event.title}
+                  </div>
+                  <div className="text-[11px] leading-4 text-slate-500 dark:text-slate-300">
+                    {event.team}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+      </div>
+
+      {/* Applicants and recent activity */}
+      <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <Card className="min-w-0 rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+          <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="shrink-0 text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Applicants <span className="text-xs font-normal text-slate-500">(1,242)</span>
+            </h2>
+            <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+              <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-700">
+                {(["All", "In-Review", "Interview", "Hired"] as ApplicantStatusFilter[]).map(
+                  (status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      aria-pressed={applicantFilter === status}
+                      onClick={() => setApplicantFilter(status)}
+                      className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        applicantFilter === status
+                          ? "bg-accent-300 text-slate-900"
+                          : "text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-600"
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  )
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => toast.info("The full applicant list is not connected yet.")}
+                className="shrink-0 rounded-md bg-slate-100 px-2 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+              >
+                See All
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
+              <thead>
+                <tr className="bg-slate-100 text-[10px] font-medium text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+                  {["Name", "Applied Role", "Applied Date", "Employment Type", "Status", "Score"].map(
+                    (heading) => (
+                      <th key={heading} className="px-3 py-2.5 font-medium first:rounded-l-md last:rounded-r-md">
+                        {heading}
+                      </th>
+                    )
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {visibleApplicants.map((applicant) => (
+                  <tr
+                    key={applicant.email}
+                    className="border-b border-slate-200 bg-white text-xs last:[&>td]:border-0 dark:bg-slate-900"
+                  >
+                    <td className="border-b border-slate-100 px-3 py-3 dark:border-slate-800">
+                      <div className="font-medium text-slate-900 dark:text-white">
+                        {applicant.name}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {applicant.email}
+                      </div>
+                    </td>
+                    <td className="border-b border-slate-100 px-3 py-3 text-slate-700 dark:border-slate-800 dark:text-slate-300">
+                      {applicant.role}
+                    </td>
+                    <td className="border-b border-slate-100 px-3 py-3 text-slate-700 dark:border-slate-800 dark:text-slate-300">
+                      {applicant.date}
+                    </td>
+                    <td className="border-b border-slate-100 px-3 py-3 text-slate-700 dark:border-slate-800 dark:text-slate-300">
+                      {applicant.employment}
+                    </td>
+                    <td className="border-b border-slate-100 px-3 py-3 dark:border-slate-800">
+                      <span
+                        className={`inline-flex rounded px-2 py-1 text-[11px] font-medium text-slate-900 ${
+                          applicant.status === "Interview"
+                            ? "bg-accent-300"
+                            : applicant.status === "Hired"
+                              ? "bg-brand-200"
+                              : "bg-brand-100"
+                        }`}
+                      >
+                        {applicant.status}
+                      </span>
+                    </td>
+                    <td className="border-b border-slate-100 px-3 py-3 dark:border-slate-800">
+                      <div
+                        role="img"
+                        aria-label={`Score ${applicant.score}%`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full p-[3px]"
+                        style={{
+                          background: `conic-gradient(#afb7ff ${applicant.score}%, #f3f3f3 ${applicant.score}% 100%)`,
+                        }}
+                      >
+                        <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[10px] font-medium text-slate-900 dark:bg-slate-900 dark:text-white">
+                          {applicant.score}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
                 ))}
-              </div>
-            )}
-
-            {trendRange === "custom" && (
-              <div className="flex items-center gap-1.5 ml-2">
-                <Input
-                  type="date"
-                  value={customStartDate}
-                  onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="h-8 text-xs w-32"
-                />
-                <span className="text-xs text-slate-400">to</span>
-                <Input
-                  type="date"
-                  value={customEndDate}
-                  onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="h-8 text-xs w-32"
-                />
-              </div>
-            )}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </Card>
 
-        {/* Dynamic Metric Badges for Selected Period */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-              Period Inflow
-            </span>
-            <div className="text-lg font-extrabold text-brand-900 dark:text-brand-200 financial-value mt-0.5">
-              {formatCurrency(trendTotalInflow)}
-            </div>
+        <Card className="min-w-0 rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
+              Recent Activity
+            </h2>
+            <HugeiconsIcon
+              icon={MoreHorizontalIcon}
+              size={22}
+              className="text-slate-500"
+            />
           </div>
-
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-              Loan Recovered
-            </span>
-            <div className="text-lg font-extrabold text-slate-900 dark:text-white financial-value mt-0.5">
-              {formatCurrency(trendTotalLoan)}
-            </div>
+          <div className="space-y-5">
+            {activityGroups.map((group) => (
+              <section key={group.label} className="space-y-3">
+                <h3 className="text-sm text-slate-700 dark:text-slate-300">
+                  {group.label}
+                </h3>
+                <div className="space-y-3">
+                  {group.events.map((event) => {
+                    const ActivityIcon = event.icon;
+                    return (
+                      <div key={`${group.label}-${event.time}`} className="flex gap-3">
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${event.color}`}>
+                          <ActivityIcon className="h-4 w-4 text-slate-900" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[11px] leading-[17px] text-slate-700 dark:text-slate-300">
+                            {event.text}
+                          </p>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {event.time}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
+        </Card>
+      </div>
 
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-              Savings Deposited
-            </span>
-            <div className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 financial-value mt-0.5">
-              {formatCurrency(trendTotalSavings)}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-              Avg Recovery Rate
-            </span>
-            <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 flex items-center gap-1">
-              <span>{avgEfficiency}%</span>
-              <Badge variant="success" className="text-[10px]">Optimal</Badge>
-            </div>
-          </div>
-        </div>
-
-        {/* Recharts Area / Bar Visualization */}
-        <div className="h-80 w-full pt-2">
-          <ResponsiveContainer width="100%" height="100%">
-            {chartType === "area" ? (
-              <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="loanGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0f766e" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#0f766e" stopOpacity={0.0} />
-                  </linearGradient>
-                  <linearGradient id="savingsGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.2)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                <YAxis
-                  tick={{ fontSize: 11 }}
-                  stroke="#94a3b8"
-                  tickFormatter={(v) => `$${(v / 1000).toLocaleString()}k`}
-                />
-                <Tooltip
-                  formatter={(value: any) => [formatCurrency(Number(value)), ""]}
-                  contentStyle={{
-                    backgroundColor: "rgba(15, 23, 42, 0.95)",
-                    borderColor: "#334155",
-                    borderRadius: "14px",
-                    color: "#fff",
-                    fontSize: "12px",
-                    boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.3)",
-                  }}
-                />
-                <Legend iconType="circle" />
-                <Area
-                  type="monotone"
-                  name="Loan Repayment"
-                  dataKey="loan"
-                  stroke="#0f766e"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#loanGrad)"
-                />
-                <Area
-                  type="monotone"
-                  name="Savings Deposit"
-                  dataKey="savings"
-                  stroke="#10b981"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#savingsGrad)"
-                />
-              </AreaChart>
-            ) : (
-              <BarChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.2)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                <YAxis
-                  tick={{ fontSize: 11 }}
-                  stroke="#94a3b8"
-                  tickFormatter={(v) => `$${(v / 1000).toLocaleString()}k`}
-                />
-                <Tooltip
-                  formatter={(value: any) => [formatCurrency(Number(value)), ""]}
-                  contentStyle={{
-                    backgroundColor: "rgba(15, 23, 42, 0.95)",
-                    borderRadius: "14px",
-                  }}
-                />
-                <Legend iconType="circle" />
-                <Bar name="Loan Repayment" dataKey="loan" fill="#0f766e" radius={[6, 6, 0, 0]} />
-                <Bar name="Savings Deposit" dataKey="savings" fill="#10b981" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            )}
-          </ResponsiveContainer>
-        </div>
-      </Card>
-
-      {/* Two-Column Section: Today's Due Recovery Queue & Recent Collections */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Today's Due Field Recovery */}
-        <div className="lg:col-span-2 space-y-4">
-          <Card className="rounded-3xl p-5 shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <CalendarCheck className="h-5 w-5 text-brand-700" />
+      {/* Due and receipts */}
+      <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <div className="min-w-0">
+          <Card className="rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 pb-3 dark:border-slate-700">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-200 text-slate-900">
+                  <CalendarCheck className="h-5 w-5" />
+                </span>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                  <h3 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
                     Today's Due Recovery Queue
                   </h3>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     {dueItems.length} members scheduled for weekly collection
                   </span>
                 </div>
@@ -523,21 +799,21 @@ export const DashboardPage: React.FC = () => {
               </Button>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="mt-2 divide-y divide-slate-200/70 dark:divide-slate-700">
               {dueItems.slice(0, 5).map((item) => (
                 <div
                   key={item.customer.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 p-2 rounded-2xl transition-colors"
+                  className="flex flex-col justify-between gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-white/70 dark:hover:bg-slate-700/50 sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-2xl bg-brand-100 dark:bg-brand-950 text-brand-800 dark:text-brand-200 flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-200 text-xs font-bold text-slate-900">
                       {getInitials(item.customer.name)}
                     </div>
                     <div>
-                      <div className="font-bold text-xs text-slate-900 dark:text-white">
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
                         {item.customer.name}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         {item.customer.customerId} • {item.customer.phone}
                       </div>
                     </div>
@@ -545,10 +821,10 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="flex items-center justify-between sm:justify-end gap-4 text-xs">
                     <div className="text-right">
-                      <div className="font-bold financial-value text-brand-800 dark:text-brand-300">
+                      <div className="font-semibold financial-value text-slate-900 dark:text-white">
                         {formatCurrency(item.totalDue)}
                       </div>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
                         Loan: {formatCurrency(item.installment.expected)} + Sav: {formatCurrency(item.savingsAccount.monthlyContribution / 4)}
                       </span>
                     </div>
@@ -556,10 +832,10 @@ export const DashboardPage: React.FC = () => {
                     <Button
                       size="sm"
                       variant="default"
-                      className="h-8 text-xs bg-brand-700 hover:bg-brand-800 text-white font-semibold"
+                      className="h-8 bg-accent-300 text-xs font-semibold text-slate-900 hover:bg-accent-500"
                       onClick={() => handleCollectCustomer(item.customer.id)}
                     >
-                      <HandCoins className="h-3.5 w-3.5 mr-1 text-brand-200" /> Collect
+                      <HandCoins className="mr-1 h-3.5 w-3.5" /> Collect
                     </Button>
                   </div>
                 </div>
@@ -568,24 +844,25 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </div>
 
-        {/* Right 1 Col: Recent Verified Money Receipts */}
-        <div className="space-y-4">
-          <Card className="rounded-3xl p-5 shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="min-w-0">
+          <Card className="rounded-xl border-0 bg-[#F7F8F6] p-4 shadow-none dark:bg-slate-800/60">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 pb-3 dark:border-slate-700">
               <div className="flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-brand-700" />
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-300 text-slate-900">
+                  <Receipt className="h-5 w-5" />
+                </span>
+                <h3 className="text-base font-semibold leading-5 text-slate-900 dark:text-white">
                   Recent Receipts
                 </h3>
               </div>
               <Badge variant="default" className="text-[10px]">Real-time</Badge>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="mt-2 divide-y divide-slate-200/70 dark:divide-slate-700">
               {todayCollections.map((col) => {
                 const cust = customers.find((c) => c.id === col.customerId);
                 return (
-                  <div key={col.id} className="py-2.5 flex items-center justify-between text-xs">
+                  <div key={col.id} className="flex items-center justify-between gap-3 px-2 py-3 text-xs">
                     <div>
                       <div className="font-mono font-bold text-brand-800 dark:text-brand-300 text-[11px]">
                         {col.receiptNo}
@@ -593,8 +870,8 @@ export const DashboardPage: React.FC = () => {
                       <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium">
                         {cust?.name || "Customer"}
                       </div>
-                      <span className="text-[10px] text-slate-400">
-                        {formatDateTime(col.collectedAt).split(",")[1]}
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {formatTime(col.collectedAt)}
                       </span>
                     </div>
 
@@ -624,4 +901,3 @@ export const DashboardPage: React.FC = () => {
     </ErrorBoundary>
   );
 };
-

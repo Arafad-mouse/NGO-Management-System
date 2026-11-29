@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Loan extends Model
 {
+    use BelongsToOrganization;
     use HasFactory;
 
     protected $fillable = [
@@ -36,16 +38,16 @@ class Loan extends Model
     protected function casts(): array
     {
         return [
-            'principal_amount'      => 'decimal:2',
+            'principal_amount' => 'decimal:2',
             'service_charge_amount' => 'decimal:2',
-            'total_payable_amount'  => 'decimal:2',
-            'installment_amount'    => 'decimal:2',
-            'cached_outstanding'    => 'decimal:2',
-            'cached_total_paid'     => 'decimal:2',
+            'total_payable_amount' => 'decimal:2',
+            'installment_amount' => 'decimal:2',
+            'cached_outstanding' => 'decimal:2',
+            'cached_total_paid' => 'decimal:2',
             'cached_charge_recognized' => 'decimal:2',
-            'start_date'            => 'date',
-            'end_date'              => 'date',
-            'disbursed_at'          => 'datetime',
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'disbursed_at' => 'datetime',
         ];
     }
 

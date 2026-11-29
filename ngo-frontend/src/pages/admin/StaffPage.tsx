@@ -68,9 +68,9 @@ export const StaffPage: React.FC = () => {
     if (!formData.name.trim() || formData.name.trim().length < 3) {
       errs.name = "Staff name must be at least 3 characters.";
     }
-    const cleanPhone = formData.phone.replace(/[\s-]/g, "");
-    if (!cleanPhone || !/^01[3-9]\d{8}$/.test(cleanPhone)) {
-      errs.phone = "Enter valid Bangladesh phone number (01XXXXXXXXX).";
+    const cleanPhone = formData.phone.replace(/[\s()-]/g, "");
+    if (!cleanPhone || !/^\+\d{7,15}$/.test(cleanPhone)) {
+      errs.phone = "Enter a valid international phone number, including +252.";
     }
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errs.email = "Enter a valid email address.";
@@ -405,7 +405,7 @@ export const StaffPage: React.FC = () => {
                       setFormData({ ...formData, phone: e.target.value });
                       if (errors.phone) setErrors({ ...errors, phone: "" });
                     }}
-                    placeholder="01711223344"
+                    placeholder="+252612345678"
                     className={errors.phone ? "border-rose-500" : ""}
                   />
                   {errors.phone && <p className="text-[10px] text-rose-500 mt-0.5">{errors.phone}</p>}

@@ -399,7 +399,7 @@ export const BranchesPage: React.FC = () => {
                       setFormData({ ...formData, phone: e.target.value });
                       if (errors.phone) setErrors({ ...errors, phone: "" });
                     }}
-                    placeholder="01711223344"
+                    placeholder="+252612345678"
                     className={errors.phone ? "border-rose-500" : ""}
                   />
                   {errors.phone && <p className="text-[10px] text-rose-500 mt-0.5">{errors.phone}</p>}

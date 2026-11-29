@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SavingsAccount extends Model
 {
+    use BelongsToOrganization;
     use HasFactory;
 
     protected $fillable = [
@@ -24,9 +26,9 @@ class SavingsAccount extends Model
     protected function casts(): array
     {
         return [
-            'cached_balance'       => 'decimal:2',
+            'cached_balance' => 'decimal:2',
             'monthly_contribution' => 'decimal:2',
-            'opened_at'            => 'datetime',
+            'opened_at' => 'datetime',
         ];
     }
 

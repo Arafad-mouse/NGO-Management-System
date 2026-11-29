@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'clerk' => [
+        'secret_key' => env('CLERK_SECRET_KEY'),
+        'jwt_key' => env('CLERK_JWT_KEY'),
+        'issuer' => env('CLERK_ISSUER'),
+        'webhook_secret' => env('CLERK_WEBHOOK_SECRET'),
+        'authorized_parties' => array_filter(explode(
+            ',',
+            env('CLERK_AUTHORIZED_PARTIES') ?: (env('APP_ENV') === 'local' ? 'http://localhost:5173' : '')
+        )),
+    ],
+
 ];

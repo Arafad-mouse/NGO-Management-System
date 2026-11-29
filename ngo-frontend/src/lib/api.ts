@@ -1,6 +1,9 @@
 // ============================================================
 // NGO SYSTEM: RESTful API Client with Live/Demo Fallback
 // ============================================================
+import type { GuaranteeCommitment, GuarantorProfile, GuarantorSummary } from "@/types/guarantor";
+import type { CollateralAsset, CollateralSummary } from "@/types/collateral";
+import type { FinancingApplication, FinancingApplicationSummary } from "@/types/financing";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 
@@ -30,6 +33,13 @@ class ApiError extends Error {
 export const getAuthToken = (): string | null => localStorage.getItem("ngo_token");
 export const setAuthToken = (token: string): void => localStorage.setItem("ngo_token", token);
 export const clearAuthToken = (): void => localStorage.removeItem("ngo_token");
+let clerkTokenProvider: (() => Promise<string | null>) | null = null;
+export const setClerkTokenProvider = (provider: (() => Promise<string | null>) | null): void => {
+  clerkTokenProvider = provider;
+};
+
+export const getAccessToken = async (): Promise<string | null> =>
+  (await clerkTokenProvider?.()) || getAuthToken();
 
 // Mode storage (live vs demo)
 export const getApiMode = (): "live" | "demo" => {
@@ -41,12 +51,18 @@ export const setApiMode = (mode: "live" | "demo"): void => {
 
 // Generic fetch wrapper
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
-  const token = getAuthToken();
+  // getToken() can hang on a stale Clerk session — bound it so callers don't wait forever
+  const token = (await Promise.race([
+    clerkTokenProvider?.() ?? Promise.resolve(null),
+    new Promise<null>((resolve) => setTimeout(resolve, 6000)),
+  ])) || getAuthToken();
   const headers: HeadersInit = {
-    "Content-Type": "application/json",
     "Accept": "application/json",
     ...(options.headers || {}),
   };
+  if (!(options.body instanceof FormData)) {
+    (headers as Record<string, string>)["Content-Type"] = "application/json";
+  }
 
   if (token) {
     (headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
@@ -58,6 +74,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     const response = await fetch(url, {
       ...options,
       headers,
+      signal: options.signal ?? AbortSignal.timeout(20000),
     });
 
     const data: ApiResponse<T> = await response.json().catch(() => ({
@@ -136,6 +153,28 @@ export const api = {
     me: () => request<any>("/auth/me"),
     logout: () => request<any>("/auth/logout", { method: "POST" }),
   },
+  organizations: {
+    synchronize: (name: string) =>
+      request<any>("/organizations/synchronize", { method: "POST", body: JSON.stringify({ name }) }),
+    current: () => request<any>("/organizations/current"),
+    update: (data: Record<string, unknown>) =>
+      request<any>("/organizations/current", { method: "PUT", body: JSON.stringify(data) }),
+    updateGuaranteePolicy: (limits: Record<string, string>) =>
+      request<{ limits: Record<string, string> }>("/organizations/current/guarantee-policy", {
+        method: "PUT",
+        body: JSON.stringify({ limits }),
+      }),
+    updateCollateralPolicy: (maxLtvPercent: string) =>
+      request<{ maxLtvPercent: string }>("/organizations/current/collateral-policy", {
+        method: "PUT",
+        body: JSON.stringify({ max_ltv_percent: maxLtvPercent }),
+      }),
+    updateFinancingPolicy: (policy: Record<string, unknown>) =>
+      request<Record<string, unknown>>("/organizations/current/financing-policy", {
+        method: "PUT",
+        body: JSON.stringify(policy),
+      }),
+  },
 
   // Dashboard
   dashboard: {
@@ -155,16 +194,202 @@ export const api = {
       return request<any[]>(`/customers?${q.toString()}`);
     },
     get: (id: string | number) => request<any>(`/customers/${id}`),
-    create: (data: any) =>
-      request<any>("/customers", {
-        method: "POST",
-        body: JSON.stringify(data),
-      }),
     update: (id: string | number, data: any) =>
       request<any>(`/customers/${id}`, {
         method: "PUT",
         body: JSON.stringify(data),
       }),
+  },
+
+  customerRegistrations: {
+    list: () => request<any[]>("/customer-registrations"),
+    get: (id: number | string) => request<any>(`/customer-registrations/${id}`),
+    create: (payload: Record<string, unknown>) =>
+      request<any>("/customer-registrations", { method: "POST", body: JSON.stringify({ payload }) }),
+    update: (id: number | string, payload: Record<string, unknown>) =>
+      request<any>(`/customer-registrations/${id}`, { method: "PUT", body: JSON.stringify({ payload }) }),
+    submit: (id: number | string) =>
+      request<any>(`/customer-registrations/${id}/submit`, { method: "POST", body: JSON.stringify({}) }),
+    uploadDocument: (id: number | string, key: string, file: File) => {
+      const body = new FormData();
+      body.append("key", key);
+      body.append("file", file);
+      return request<any>(`/customer-registrations/${id}/documents`, { method: "POST", body });
+    },
+    reviewGuarantor: (registrationId: number | string, guarantorId: number | string, status: string, reviewNotes?: string) =>
+      request<any>(`/customer-registrations/${registrationId}/guarantors/${guarantorId}/review`, {
+        method: "POST",
+        body: JSON.stringify({ status, reviewNotes }),
+      }),
+  },
+
+  guarantors: {
+    list: (params?: { search?: string; branch_id?: string; status?: string; date_from?: string; date_to?: string; per_page?: number; page?: number }) => {
+      const query = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") query.set(key, String(value));
+      });
+      return request<GuarantorProfile[]>(`/guarantors?${query.toString()}`);
+    },
+    summary: () => request<GuarantorSummary>("/guarantors/summary"),
+    get: (id: string) => request<GuarantorProfile>(`/guarantors/${id}`),
+    create: (data: Record<string, unknown>) => request<GuarantorProfile>("/guarantors", { method: "POST", body: JSON.stringify(data) }),
+    update: (id: string, data: Record<string, unknown>) => request<GuarantorProfile>(`/guarantors/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+    submit: (id: string, data: Record<string, unknown>) => request<GuarantorProfile>(`/guarantors/${id}/submit`, { method: "POST", body: JSON.stringify(data) }),
+    review: (id: string, data: Record<string, unknown>) => request<GuarantorProfile>(`/guarantors/${id}/review`, { method: "POST", body: JSON.stringify(data) }),
+    uploadDocument: (id: string, documentType: string, file: File) => {
+      const body = new FormData();
+      body.append("document_type", documentType);
+      body.append("file", file);
+      return request<GuarantorProfile>(`/guarantors/${id}/documents`, { method: "POST", body });
+    },
+    createAssessment: (id: string, data: Record<string, unknown>) =>
+      request<any>(`/guarantors/${id}/assessments`, { method: "POST", body: JSON.stringify(data) }),
+    reviewAssessment: (id: string, assessmentId: string, data: Record<string, unknown>) =>
+      request<any>(`/guarantors/${id}/assessments/${assessmentId}/review`, { method: "POST", body: JSON.stringify(data) }),
+    deactivate: (id: string) => request<GuarantorProfile>(`/guarantors/${id}/deactivate`, { method: "POST", body: JSON.stringify({}) }),
+  },
+
+  guarantees: {
+    list: (params?: { search?: string; status?: string; guarantor_id?: string; date_from?: string; date_to?: string; per_page?: number; page?: number }) => {
+      const query = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") query.set(key, String(value));
+      });
+      return request<GuaranteeCommitment[]>(`/guarantees?${query.toString()}`);
+    },
+    create: (data: Record<string, unknown>, consentEvidence?: File) => {
+      if (!consentEvidence) {
+        return request<GuaranteeCommitment>("/guarantees", { method: "POST", body: JSON.stringify(data) });
+      }
+      const body = new FormData();
+      Object.entries(data).forEach(([key, value]) => body.append(key, String(value ?? "")));
+      body.append("consent_evidence", consentEvidence);
+      return request<GuaranteeCommitment>("/guarantees", { method: "POST", body });
+    },
+    approve: (id: string, data: Record<string, unknown>) => request<GuaranteeCommitment>(`/guarantees/${id}/approve`, { method: "POST", body: JSON.stringify(data) }),
+    activate: (id: string) => request<GuaranteeCommitment>(`/guarantees/${id}/activate`, { method: "POST", body: JSON.stringify({}) }),
+    release: (id: string, data: Record<string, unknown>, evidence?: File) => {
+      if (!evidence) {
+        return request<GuaranteeCommitment>(`/guarantees/${id}/release`, { method: "POST", body: JSON.stringify(data) });
+      }
+      const body = new FormData();
+      Object.entries(data).forEach(([key, value]) => body.append(key, String(value ?? "")));
+      body.append("evidence", evidence);
+      return request<GuaranteeCommitment>(`/guarantees/${id}/release`, { method: "POST", body });
+    },
+    dispute: (id: string, data: Record<string, unknown>) => request<GuaranteeCommitment>(`/guarantees/${id}/dispute`, { method: "POST", body: JSON.stringify(data) }),
+  },
+
+  collaterals: {
+    list: (params?: { search?: string; branch_id?: string; status?: string; category?: string; customer_id?: string; date_from?: string; date_to?: string; per_page?: number; page?: number }) => {
+      const query = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") query.set(key, String(value));
+      });
+      return request<CollateralAsset[]>(`/collaterals?${query.toString()}`);
+    },
+    summary: () => request<CollateralSummary>("/collaterals/summary"),
+    get: (id: string) => request<CollateralAsset>(`/collaterals/${id}`),
+    create: (data: Record<string, unknown>) => request<CollateralAsset>("/collaterals", { method: "POST", body: JSON.stringify(data) }),
+    update: (id: string, data: Record<string, unknown>) => request<CollateralAsset>(`/collaterals/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+    submit: (id: string) => request<CollateralAsset>(`/collaterals/${id}/submit`, { method: "POST", body: JSON.stringify({}) }),
+    review: (id: string, data: Record<string, unknown>) => request<CollateralAsset>(`/collaterals/${id}/review`, { method: "POST", body: JSON.stringify(data) }),
+    createValuation: (id: string, data: Record<string, unknown>) =>
+      request<any>(`/collaterals/${id}/valuations`, { method: "POST", body: JSON.stringify(data) }),
+    reviewValuation: (id: string, valuationId: string, data: Record<string, unknown>) =>
+      request<any>(`/collaterals/${id}/valuations/${valuationId}/review`, { method: "POST", body: JSON.stringify(data) }),
+    uploadDocument: (id: string, documentType: string, file: File) => {
+      const body = new FormData();
+      body.append("document_type", documentType);
+      body.append("file", file);
+      return request<CollateralAsset>(`/collaterals/${id}/documents`, { method: "POST", body });
+    },
+    downloadDocument: async (id: string, documentId: string, filename: string): Promise<void> => {
+      const token = await getAccessToken();
+      const response = await fetch(`${API_BASE_URL}/collaterals/${id}/documents/${documentId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        throw new ApiError("The document could not be downloaded.", response.status);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    pledge: (id: string, loanId: string) =>
+      request<CollateralAsset>(`/collaterals/${id}/pledges`, { method: "POST", body: JSON.stringify({ loan_id: loanId }) }),
+    release: (id: string, pledgeId: string, data: Record<string, unknown>, evidence?: File) => {
+      if (!evidence) {
+        return request<CollateralAsset>(`/collaterals/${id}/pledges/${pledgeId}/release`, { method: "POST", body: JSON.stringify(data) });
+      }
+      const body = new FormData();
+      Object.entries(data).forEach(([key, value]) => body.append(key, String(value ?? "")));
+      body.append("evidence", evidence);
+      return request<CollateralAsset>(`/collaterals/${id}/pledges/${pledgeId}/release`, { method: "POST", body });
+    },
+  },
+
+  financingApplications: {
+    list: (params?: {
+      search?: string; branch_id?: string; status?: string; product?: string;
+      customer_type?: string; officer_id?: string; date_from?: string; date_to?: string;
+      amount_min?: string; amount_max?: string; per_page?: number; page?: number;
+    }) => {
+      const query = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") query.set(key, String(value));
+      });
+      return request<FinancingApplication[]>(`/financing-applications?${query.toString()}`);
+    },
+    summary: () => request<FinancingApplicationSummary>("/financing-applications/summary"),
+    get: (id: string) => request<FinancingApplication>(`/financing-applications/${id}`),
+    create: (data: Record<string, unknown>) =>
+      request<FinancingApplication>("/financing-applications", { method: "POST", body: JSON.stringify(data) }),
+    update: (id: string, data: Record<string, unknown>) =>
+      request<FinancingApplication>(`/financing-applications/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+    submit: (id: string) =>
+      request<FinancingApplication>(`/financing-applications/${id}/submit`, { method: "POST", body: JSON.stringify({}) }),
+    decide: (id: string, data: { action: string; notes?: string }) =>
+      request<FinancingApplication>(`/financing-applications/${id}/decision`, { method: "POST", body: JSON.stringify(data) }),
+    uploadDocument: (id: string, documentType: string, file: File) => {
+      const body = new FormData();
+      body.append("document_type", documentType);
+      body.append("file", file);
+      return request<FinancingApplication>(`/financing-applications/${id}/documents`, { method: "POST", body });
+    },
+    downloadDocument: async (id: string, documentId: string, filename: string): Promise<void> => {
+      const token = await getAccessToken();
+      const response = await fetch(`${API_BASE_URL}/financing-applications/${id}/documents/${documentId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        throw new ApiError("The document could not be downloaded.", response.status);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    attachGuarantor: (id: string, guarantorId: string) =>
+      request<any>(`/financing-applications/${id}/guarantors`, { method: "POST", body: JSON.stringify({ guarantor_id: guarantorId }) }),
+    detachGuarantor: (id: string, linkId: string) =>
+      request<any>(`/financing-applications/${id}/guarantors/${linkId}`, { method: "DELETE" }),
+    reviewGuarantorLink: (id: string, linkId: string, data: { status: string; review_notes?: string }) =>
+      request<FinancingApplication>(`/financing-applications/${id}/guarantors/${linkId}/review`, { method: "PUT", body: JSON.stringify(data) }),
+    attachCollateral: (id: string, collateralAssetId: string) =>
+      request<any>(`/financing-applications/${id}/collaterals`, { method: "POST", body: JSON.stringify({ collateral_asset_id: collateralAssetId }) }),
+    detachCollateral: (id: string, linkId: string) =>
+      request<any>(`/financing-applications/${id}/collaterals/${linkId}`, { method: "DELETE" }),
+    reviewCollateralLink: (id: string, linkId: string, data: { status: string; review_notes?: string }) =>
+      request<FinancingApplication>(`/financing-applications/${id}/collaterals/${linkId}/review`, { method: "PUT", body: JSON.stringify(data) }),
   },
 
   // Loans

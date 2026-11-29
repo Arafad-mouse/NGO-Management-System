@@ -46,7 +46,7 @@ export const UserProfilePage: React.FC = () => {
 
   // Form State for editing personal details
   const [name, setName] = useState(user?.name || "Nurul Islam");
-  const [phone, setPhone] = useState(user?.phone || "01711-000001");
+  const [phone, setPhone] = useState(user?.phone || "+252");
   const [email, setEmail] = useState(user?.email || "admin@asha.org.bd");
   const [address, setAddress] = useState("House 42, Road 9/A, Dhanmondi, Dhaka");
 

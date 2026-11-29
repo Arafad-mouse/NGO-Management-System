@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { SignIn, SignUp } from "@clerk/react";
 import { useAuthStore, useOrgStore } from "@/store";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +18,165 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "@/lib/icons";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-export const LoginPage: React.FC = () => {
+const LOGIN_STORIES = [
+  {
+    image: "/Landing_image.jpg",
+    alt: "Farmer reviewing his finances on a phone in a cultivated field",
+    eyebrow: "Community",
+    headline: "Request, approve\nand pay easily",
+  },
+  {
+    image: "/Landing_image_02.jpg",
+    alt: "Market vendor counting payments at her grain stall",
+    eyebrow: "Entrepreneurs",
+    headline: "Empowering women\nin business",
+  },
+];
+
+const LoginStoryCarousel: React.FC = () => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const slide = LOGIN_STORIES[activeSlide];
+  const shouldRotate = !isPaused && !hasFocus && !isHovered && !prefersReducedMotion;
+
+  useEffect(() => {
+    if (!shouldRotate) return;
+
+    const interval = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % LOGIN_STORIES.length);
+    }, 6500);
+
+    return () => window.clearInterval(interval);
+  }, [shouldRotate]);
+
+  const selectSlide = (index: number) => {
+    setActiveSlide((index + LOGIN_STORIES.length) % LOGIN_STORIES.length);
+    setIsPaused(true);
+  };
+
+  return (
+    <section
+      aria-label="Easy MFI stories"
+      aria-roledescription="carousel"
+      className="relative isolate flex h-full min-h-[642px] flex-col overflow-hidden bg-brand-950 px-6 py-6 text-white sm:px-8 sm:py-8 lg:px-9"
+      onFocusCapture={() => setHasFocus(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setHasFocus(false);
+        }
+      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div
+        aria-live="off"
+        className="absolute inset-0 -z-20"
+        role="group"
+        aria-label={`Slide ${activeSlide + 1} of ${LOGIN_STORIES.length}`}
+        aria-roledescription="slide"
+      >
+        <motion.img
+          key={slide.image}
+          src={slide.image}
+          alt={slide.alt}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: "easeOut" }}
+          className="h-full w-full object-cover"
+          fetchPriority={activeSlide === 0 ? "high" : "auto"}
+          loading={activeSlide === 0 ? "eager" : "lazy"}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 -z-10 h-44 bg-gradient-to-t from-brand-950/85 to-transparent"
+      />
+
+      <div className="flex-1" />
+
+      <motion.p
+        key={slide.image}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.5, ease: "easeOut" }}
+        className="whitespace-pre-line pb-4 text-center text-2xl font-extrabold tracking-tight drop-shadow-md sm:text-3xl"
+      >
+        {slide.headline}
+      </motion.p>
+
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex items-center gap-1" role="group" aria-label="Choose a story">
+          {LOGIN_STORIES.map((story, index) => (
+            <button
+              key={story.eyebrow}
+              type="button"
+              onClick={() => selectSlide(index)}
+              aria-label={`Show story ${index + 1}: ${story.eyebrow}`}
+              aria-pressed={activeSlide === index}
+              className="flex min-h-11 items-center justify-center rounded-full px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-300"
+            >
+              <span
+                className={`h-0.5 w-10 rounded-full transition-all motion-reduce:transition-none ${
+                  activeSlide === index ? "bg-accent-300" : "bg-white/30"
+                }`}
+              />
+            </button>
+          ))}
+          <span className="ml-2 text-xs font-medium tabular-nums text-white/75">
+            {String(activeSlide + 1).padStart(2, "0")} / {String(LOGIN_STORIES.length).padStart(2, "0")}
+          </span>
+        </div>
+
+      </div>
+    </section>
+  );
+};
+
+const ClerkAuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <main className="flex min-h-svh flex-col items-center justify-center bg-white p-4 dark:bg-slate-950 sm:p-6 md:p-10">
+    <div className="w-full max-w-sm md:max-w-[1118px]">
+      <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2">
+        <div className="relative hidden md:block">
+          <LoginStoryCarousel />
+        </div>
+
+        <section className="flex flex-col justify-center bg-[#F7F8F6] p-6 sm:p-8 md:p-10 dark:bg-slate-800/40">
+          <div className="mb-7 flex items-center justify-center gap-3">
+            <img src="/logo.svg" alt="" className="h-10 w-10 rounded-xl bg-white p-1.5" />
+            <div>
+              <p className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">Easy MFI System</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Institutional workspace</p>
+            </div>
+          </div>
+
+          <div className="flex w-full justify-center">
+            {children}
+          </div>
+
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 text-center">
+            <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <ShieldCheck className="h-4 w-4 text-primary-700" aria-hidden="true" />
+              Secure access for your institution
+            </p>
+            <Link
+              to="/legacy-login"
+              className="rounded-md text-xs font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Use a legacy account
+            </Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+);
+
+export const LegacyLoginPage: React.FC = () => {
   const { login, loginWithCredentials, checkHealth, backendOnline } = useAuthStore();
   const org = useOrgStore((s) => s.settings);
   const navigate = useNavigate();
@@ -294,3 +451,21 @@ export const LoginPage: React.FC = () => {
     </div>
   );
 };
+
+export const LoginPage: React.FC = () => {
+  if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
+    return <LegacyLoginPage />;
+  }
+
+  return (
+    <ClerkAuthLayout>
+      <SignIn routing="hash" signUpUrl="/sign-up" />
+    </ClerkAuthLayout>
+  );
+};
+
+export const SignUpPage: React.FC = () => (
+  <ClerkAuthLayout>
+    <SignUp routing="hash" signInUrl="/login" />
+  </ClerkAuthLayout>
+);

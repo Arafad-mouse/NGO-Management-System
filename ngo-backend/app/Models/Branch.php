@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Support\OrganizationContext;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Branch extends Model
 {
+    use BelongsToOrganization;
     use HasFactory;
 
     protected $fillable = [
@@ -20,9 +23,12 @@ class Branch extends Model
         'status',
     ];
 
-    public function staff(): HasMany
+    public function staffMemberships(): HasMany
     {
-        return $this->hasMany(User::class, 'branch_id');
+        return $this->hasMany(OrganizationMembership::class, 'branch_id')
+            ->where('organization_id', app(OrganizationContext::class)->id())
+            ->where('status', 'active')
+            ->whereIn('application_role', ['owner', 'admin', 'manager', 'staff']);
     }
 
     public function customers(): HasMany

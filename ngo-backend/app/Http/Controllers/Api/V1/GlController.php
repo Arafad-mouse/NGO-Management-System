@@ -10,6 +10,7 @@ use App\Services\PostingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class GlController extends Controller
 {
@@ -37,10 +38,16 @@ class GlController extends Controller
     public function storeAccount(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'code'        => 'required|string|max:20|unique:chart_of_accounts,code',
+            'code'        => [
+                'required', 'string', 'max:20',
+                Rule::unique('chart_of_accounts', 'code')->where('organization_id', app(\App\Support\OrganizationContext::class)->id()),
+            ],
             'name'        => 'required|string|max:120',
             'type'        => 'required|in:asset,liability,equity,income,expense',
-            'parent_id'   => 'nullable|exists:chart_of_accounts,id',
+            'parent_id'   => [
+                'nullable',
+                Rule::exists('chart_of_accounts', 'id')->where('organization_id', app(\App\Support\OrganizationContext::class)->id()),
+            ],
             'currency'    => 'nullable|string|max:5',
             'is_postable' => 'boolean',
         ]);

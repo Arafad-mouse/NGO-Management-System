@@ -18,11 +18,11 @@
         </include>
     </source>
     <php>
-        <!-- <server> sets $_SERVER (wins over container env); <env> alone does not -->
+        <!-- Keep SQLite as the default while allowing isolated PostgreSQL test runs via the process environment. -->
         <server name="APP_ENV" value="testing"/>
         <server name="CACHE_STORE" value="array"/>
-        <server name="DB_CONNECTION" value="sqlite"/>
-        <server name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
         <server name="QUEUE_CONNECTION" value="sync"/>
         <server name="SESSION_DRIVER" value="array"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

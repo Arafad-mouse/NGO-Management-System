@@ -38,6 +38,11 @@ return [
     */
 
     'guards' => [
+        // Sanctum remains only as the legacy-account bridge until the Clerk import is run.
+        'clerk' => [
+            'driver' => 'clerk',
+            'provider' => 'users',
+        ],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
