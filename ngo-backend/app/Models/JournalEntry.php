@@ -15,6 +15,7 @@ class JournalEntry extends Model
         'organization_id', 'journal_id', 'journal_number', 'event', 'entry_date', 'period_id',
         'currency', 'fx_rate', 'memo', 'source_type', 'source_id', 'status',
         'posted_by', 'posted_at', 'reverses_id', 'created_by', 'branch_id',
+        'submitted_by', 'submitted_at', 'rejection_reason',
     ];
 
     protected function casts(): array
@@ -23,6 +24,7 @@ class JournalEntry extends Model
             'entry_date' => 'date',
             'fx_rate' => 'decimal:8',
             'posted_at' => 'datetime',
+            'submitted_at' => 'datetime',
         ];
     }
 

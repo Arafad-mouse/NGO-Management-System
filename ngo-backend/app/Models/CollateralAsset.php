@@ -16,7 +16,7 @@ class CollateralAsset extends Model
     protected $fillable = [
         'organization_id', 'branch_id', 'customer_id', 'reference', 'category',
         'name', 'owner_name', 'estimated_value', 'assessed_value', 'currency_code',
-        'attributes', 'status', 'created_by', 'submitted_by', 'reviewed_by',
+        'attributes', 'status', 'lien_status', 'created_by', 'submitted_by', 'reviewed_by',
         'review_notes', 'submitted_at', 'reviewed_at',
     ];
 

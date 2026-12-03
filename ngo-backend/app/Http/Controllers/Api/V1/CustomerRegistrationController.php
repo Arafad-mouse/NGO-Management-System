@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\CustomerRegistration;
 use App\Models\CustomerRegistrationGuarantor;
+use App\Models\CustomerRegistrationReview;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\SequenceService;
@@ -24,11 +25,24 @@ class CustomerRegistrationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = CustomerRegistration::query()->latest();
+        $query = CustomerRegistration::query()->with(['branch', 'staff'])->latest('submitted_at')->latest();
         if ($request->user()->role === 'staff') {
             $query->where('staff_id', $request->user()->id);
         } elseif ($request->user()->role !== 'admin') {
             $query->where('branch_id', $request->user()->branch_id);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->query('status'));
+        }
+        if ($request->filled('branch_id') && $request->user()->role === 'admin') {
+            $query->where('branch_id', $request->query('branch_id'));
+        }
+        if ($request->filled('search')) {
+            $term = $request->query('search');
+            $query->where(function ($q) use ($term): void {
+                $q->where('registration_code', 'LIKE', "%{$term}%")
+                    ->orWhereHas('staff', fn ($staff) => $staff->where('name', 'LIKE', "%{$term}%"));
+            });
         }
 
         $registrations = $query->limit(100)->get();
@@ -38,6 +52,11 @@ class CustomerRegistrationController extends Controller
             'registration_code' => $registration->registration_code,
             'status' => $registration->status,
             'applicant_name' => $registration->payload['personal']['fullName'] ?? '',
+            'customer_type' => $registration->payload['financial']['customerType'] ?? 'individual',
+            'branch_name' => $registration->branch?->name,
+            'staff_id' => $registration->staff_id,
+            'staff_name' => $registration->staff?->name,
+            'submitted_at' => $registration->submitted_at,
             'updated_at' => $registration->updated_at,
         ])]);
     }
@@ -162,9 +181,10 @@ class CustomerRegistrationController extends Controller
             'reviewNotes' => ['nullable', 'string', 'max:2000'],
         ]);
         if ($validated['status'] === 'verified') {
+            $organizationId = app(OrganizationContext::class)->id();
             validator($customerRegistration->payload, [
-                'personal.phone' => ['required', 'string', 'max:30', Rule::unique('customers', 'phone')],
-                'identity.number' => ['nullable', 'string', 'max:30', Rule::unique('customers', 'nid')],
+                'personal.phone' => ['required', 'string', 'max:30', Rule::unique('customers', 'phone')->where('organization_id', $organizationId)],
+                'identity.number' => ['nullable', 'string', 'max:30', Rule::unique('customers', 'nid')->where('organization_id', $organizationId)],
             ])->validate();
         }
 
@@ -198,6 +218,14 @@ class CustomerRegistrationController extends Controller
                     'registration_code' => $customerRegistration->registration_code,
                 ]);
             }
+            CustomerRegistrationReview::create([
+                'customer_registration_id' => $customerRegistration->id,
+                'from_status' => 'pending_verification',
+                'to_status' => $validated['status'],
+                'review_notes' => $validated['reviewNotes'] ?? null,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
             $customerRegistration->update([
                 'status' => $validated['status'],
                 'review_notes' => $validated['reviewNotes'] ?? null,
@@ -413,6 +441,14 @@ class CustomerRegistrationController extends Controller
             'review_notes' => $registration->review_notes,
             'submitted_at' => $registration->submitted_at,
             'reviewed_at' => $registration->reviewed_at,
+            'reviews' => $registration->reviews->map(fn (CustomerRegistrationReview $review) => [
+                'id' => $review->id,
+                'from_status' => $review->from_status,
+                'to_status' => $review->to_status,
+                'review_notes' => $review->review_notes,
+                'reviewer_name' => $review->reviewer?->name,
+                'reviewed_at' => $review->reviewed_at,
+            ])->values(),
         ];
     }
 }

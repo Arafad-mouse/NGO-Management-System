@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LoanResource;
 use App\Models\Customer;
+use App\Models\Disbursement;
+use App\Models\FinancingContract;
 use App\Models\Loan;
 use App\Services\AuditLogger;
 use App\Services\LoanScheduleGenerator;
@@ -149,6 +151,48 @@ class LoanController extends Controller
 
             // Generate 50-week schedule
             LoanScheduleGenerator::generate($newLoan);
+
+            // Operations layer: every disbursed loan is backed by a product-typed
+            // financing contract and a completed disbursement record. Islamic
+            // products will create their own contract engines; this row marks the
+            // conventional weekly-loan contract type explicitly.
+            $contract = FinancingContract::create([
+                'branch_id' => $newLoan->branch_id,
+                'customer_id' => $newLoan->customer_id,
+                'loan_id' => $newLoan->id,
+                'reference' => 'FC-'.$loanNumber,
+                'product' => 'conventional_loan',
+                'status' => 'active',
+                'contract_terms' => ['frequency' => 'weekly', 'installments' => $durationWeeks],
+                'principal_amount' => $principal,
+                'profit_amount' => '0.00',
+                'total_payable_amount' => $totalPayable,
+                'currency_code' => 'USD',
+                'start_date' => $startDate->format('Y-m-d'),
+                'end_date' => $endDate->format('Y-m-d'),
+                'approved_by' => $request->user()?->id,
+                'activated_at' => Carbon::now('Asia/Dhaka'),
+            ]);
+
+            $newLoan->financing_contract_id = $contract->id;
+            $newLoan->product = 'conventional_loan';
+            $newLoan->save();
+
+            Disbursement::create([
+                'branch_id' => $newLoan->branch_id,
+                'financing_contract_id' => $contract->id,
+                'disbursement_number' => 'DISB-'.str_pad((string) SequenceService::next('disbursement_number'), 5, '0', STR_PAD_LEFT),
+                'amount' => $principal,
+                'currency_code' => 'USD',
+                'status' => 'completed',
+                'payment_channel' => 'cash',
+                'idempotency_key' => 'loan-'.$newLoan->id,
+                'requested_by' => $request->user()?->id,
+                'authorized_by' => $request->user()?->id,
+                'requested_at' => Carbon::now('Asia/Dhaka'),
+                'authorized_at' => Carbon::now('Asia/Dhaka'),
+                'completed_at' => Carbon::now('Asia/Dhaka'),
+            ]);
 
             // GL: disbursement (Dr Loans Receivable / Cr Cash) + deferred service charge.
             PostingService::postEvent(PostingService::EVENT_LOAN_DISBURSEMENT, Loan::class, $newLoan->id,

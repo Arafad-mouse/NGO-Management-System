@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -23,10 +23,28 @@ import { AccountAllocationViz } from "./AccountAllocationViz";
 import { ReceiptView } from "./ReceiptView";
 import { AlertCircle, Banknote, CheckCircle2, CreditCard, Landmark, Search, Smartphone } from "@/lib/icons";
 
+export interface DueCollectionContext {
+  installmentId: string | number;
+  installmentNo?: number;
+  dueDate?: string;
+  expectedAmount?: string | number;
+  remainingAmount?: string | number;
+  loanId: string | number;
+  loanNumber?: string;
+  loanOutstanding?: string | number;
+  customerId: string | number;
+  customerCode?: string;
+  customerName: string;
+  phone?: string;
+  branchId?: string | number;
+  branchName?: string;
+}
+
 interface CombinedCollectionModalProps {
   isOpen: boolean;
   onClose: () => void;
   preselectedCustomerId?: string;
+  dueItem?: DueCollectionContext | null;
 }
 
 const getNextInstallment = (installments: Installment[]): Installment | null =>
@@ -46,6 +64,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
   isOpen,
   onClose,
   preselectedCustomerId,
+  dueItem,
 }) => {
   const user = useAuthStore((state) => state.user);
   const isLive = useAuthStore((state) => state.isLive);
@@ -55,6 +74,46 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
   const savingsAccounts = useSavingsStore((state) => state.accounts);
   const branches = useBranchStore((state) => state.branches);
   const submitCollection = useCollectionStore((state) => state.submitCollection);
+
+  // Live due rows carry backend IDs that may not exist in the demo seed stores —
+  // build a minimal customer/loan context so collection does not depend on them.
+  const dueCustomer: Customer | null = useMemo(() => (dueItem
+    ? {
+        id: String(dueItem.customerId),
+        customerId: dueItem.customerCode ?? String(dueItem.customerId),
+        name: dueItem.customerName,
+        phone: dueItem.phone ?? "",
+        nid: null,
+        address: "",
+        branchId: String(dueItem.branchId ?? ""),
+        staffId: "",
+        status: "active",
+        registeredAt: "",
+      }
+    : null), [dueItem]);
+  const dueLoan: Loan | null = useMemo(() => (dueItem
+    ? {
+        id: String(dueItem.loanId),
+        loanId: dueItem.loanNumber ?? String(dueItem.loanId),
+        customerId: String(dueItem.customerId),
+        branchId: String(dueItem.branchId ?? ""),
+        staffId: "",
+        principal: 0,
+        serviceCharge: 0,
+        totalPayable: Number(dueItem.loanOutstanding ?? dueItem.remainingAmount ?? 0),
+        installmentAmount: Number(dueItem.expectedAmount ?? 0),
+        frequency: "weekly",
+        durationWeeks: 0,
+        startDate: "",
+        endDate: "",
+        disbursedAt: "",
+        outstanding: Number(dueItem.loanOutstanding ?? dueItem.remainingAmount ?? 0),
+        totalPaid: 0,
+        status: "active",
+        installments: [],
+      }
+    : null), [dueItem]);
+  const sourceLoans = dueLoan ? [dueLoan] : loans;
 
   const [step, setStep] = useState<"form" | "confirm" | "success">("form");
   const [searchQuery, setSearchQuery] = useState("");
@@ -101,7 +160,10 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
         paidAt: item.paidAt,
       }));
       setContractSchedule(installments);
-      const next = getNextInstallment(installments);
+      const preferred = dueItem
+        ? installments.find((item) => String(item.id) === String(dueItem.installmentId) && item.status !== "paid")
+        : undefined;
+      const next = preferred ?? getNextInstallment(installments);
       setContractAmountMinor(next ? remainingInstallmentMinorUnits(next) : 0);
     } catch (error) {
       if (requestId === scheduleRequestRef.current) {
@@ -131,7 +193,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
   };
 
   const selectCustomer = (customer: Customer) => {
-    const contracts = getOpenContracts(loans, customer.id);
+    const contracts = getOpenContracts(sourceLoans, customer.id);
     const firstContract = contracts[0] ?? null;
     setSelectedCustomer(customer);
     setSearchQuery("");
@@ -153,6 +215,10 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
       resetState();
       return;
     }
+    if (dueItem && dueCustomer) {
+      selectCustomer(dueCustomer);
+      return;
+    }
     if (preselectedCustomerId) {
       const customer = customers.find((item) => String(item.id) === String(preselectedCustomerId));
       if (customer) selectCustomer(customer);
@@ -160,14 +226,19 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
     } else {
       resetState();
     }
-  }, [isOpen, preselectedCustomerId]);
+  }, [isOpen, preselectedCustomerId, dueItem, dueCustomer]);
 
   const customerLoans = selectedCustomer
-    ? loans.filter((loan) => String(loan.customerId) === String(selectedCustomer.id))
+    ? sourceLoans.filter((loan) => String(loan.customerId) === String(selectedCustomer.id))
     : [];
-  const openContracts = selectedCustomer ? getOpenContracts(loans, selectedCustomer.id) : [];
+  const openContracts = selectedCustomer ? getOpenContracts(sourceLoans, selectedCustomer.id) : [];
   const activeContract = openContracts.find((loan) => String(loan.id) === String(selectedContractId)) ?? null;
-  const nextInstallment = scheduleContractId === selectedContractId ? getNextInstallment(contractSchedule) : null;
+  const preferredInstallment = dueItem
+    ? contractSchedule.find((item) => String(item.id) === String(dueItem.installmentId) && item.status !== "paid")
+    : undefined;
+  const nextInstallment = scheduleContractId === selectedContractId
+    ? (preferredInstallment ?? getNextInstallment(contractSchedule))
+    : null;
   const savingsAccount = selectedCustomer
     ? savingsAccounts.find((account) => String(account.customerId) === String(selectedCustomer.id)) ?? null
     : null;
@@ -254,7 +325,7 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
     return !query || [customer.name, customer.customerId, customer.phone].some((value) => value.toLowerCase().includes(query));
   });
   const receiptLoan = createdCollection
-    ? loans.find((loan) => String(loan.id) === String(createdCollection.loanId)) ?? activeContract
+    ? sourceLoans.find((loan) => String(loan.id) === String(createdCollection.loanId)) ?? activeContract
     : activeContract;
 
   return (
@@ -343,14 +414,14 @@ export const CombinedCollectionModal: React.FC<CombinedCollectionModalProps> = (
                               <p className="truncate text-xs text-slate-500 dark:text-slate-400">{assignedBranch?.name ?? "Branch unavailable"}</p>
                             </div>
                           </div>
-                          <Button size="sm" variant="outline" onClick={() => {
+                          {!dueItem && <Button size="sm" variant="outline" onClick={() => {
                             setSelectedCustomer(null);
                             setSelectedContractId("");
                             setContractAmountMinor(0);
                             setIncludeSavings(false);
                             setSavingsAmountMinor(0);
                             setStep("form");
-                          }}>Change Customer</Button>
+                          }}>Change Customer</Button>}
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3 dark:border-slate-800">

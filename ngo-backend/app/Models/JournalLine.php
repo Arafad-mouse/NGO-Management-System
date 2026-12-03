@@ -12,16 +12,17 @@ class JournalLine extends Model
 
     protected $fillable = [
         'organization_id', 'journal_entry_id', 'account_id', 'branch_id',
-        'debit', 'credit', 'base_debit', 'base_credit',
+        'debit', 'credit', 'currency', 'fx_rate', 'base_debit', 'base_credit',
     ];
 
     protected function casts(): array
     {
         return [
-            'debit' => 'decimal:2',
-            'credit' => 'decimal:2',
-            'base_debit' => 'decimal:2',
-            'base_credit' => 'decimal:2',
+            'debit' => 'decimal:4',
+            'credit' => 'decimal:4',
+            'fx_rate' => 'decimal:8',
+            'base_debit' => 'decimal:4',
+            'base_credit' => 'decimal:4',
         ];
     }
 

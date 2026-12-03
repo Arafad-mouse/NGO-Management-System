@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\GuaranteeResource;
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\FinancingContract;
 use App\Models\Guarantee;
 use App\Models\GuaranteeApproval;
 use App\Models\GuaranteeDispute;
@@ -99,7 +100,8 @@ class GuaranteeController extends Controller
     {
         $validated = $request->validate([
             'guarantor_id' => ['required', 'integer'],
-            'loan_id' => ['required', 'integer'],
+            'loan_id' => ['required_without:financing_contract_id', 'nullable', 'integer'],
+            'financing_contract_id' => ['required_without:loan_id', 'nullable', 'integer'],
             'relationship' => ['required', 'string', 'max:100'],
             'proposed_amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
             'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
@@ -124,8 +126,28 @@ class GuaranteeController extends Controller
             $guarantee = DB::transaction(function () use ($request, $validated, $organization, &$storedEvidencePath): Guarantee {
                 $guarantor = Guarantor::whereKey($validated['guarantor_id'])->lockForUpdate()->firstOrFail();
                 $this->assertBranchAccess($request, (int) $guarantor->branch_id);
-                $loan = Loan::whereKey($validated['loan_id'])->lockForUpdate()->firstOrFail();
-                $customer = Customer::whereKey($loan->customer_id)->firstOrFail();
+                // Guarantee may bind either to an active legacy loan or to a
+                // pre-release financing contract (murabaha procurement chain).
+                $financingContract = null;
+                if (! empty($validated['financing_contract_id'])) {
+                    $financingContract = FinancingContract::whereKey($validated['financing_contract_id'])->lockForUpdate()->firstOrFail();
+                    abort_unless(in_array($financingContract->status, ['pending_disbursement', 'purchased', 'ownership_verified'], true), 422, 'The financing contract is not eligible for a guarantee.');
+                    abort_unless((int) $financingContract->organization_id === (int) $guarantor->organization_id, 422, 'The financing contract belongs to another organization.');
+                    $loan = null;
+                    $customer = Customer::whereKey($financingContract->customer_id)->firstOrFail();
+                    $contractBranchId = (int) $financingContract->branch_id;
+                    $coverageCeiling = (string) $financingContract->total_payable_amount;
+                    $contractType = 'financing_contract';
+                    $contractRef = $financingContract->reference;
+                } else {
+                    $loan = Loan::whereKey($validated['loan_id'])->lockForUpdate()->firstOrFail();
+                    abort_unless(in_array($loan->status, ['active', 'overdue'], true), 422, 'The financing contract is not eligible for a guarantee.');
+                    $customer = Customer::whereKey($loan->customer_id)->firstOrFail();
+                    $contractBranchId = (int) $loan->branch_id;
+                    $coverageCeiling = (string) $loan->cached_outstanding;
+                    $contractType = 'legacy_mfi_loan';
+                    $contractRef = (string) $loan->id;
+                }
 
                 abort_unless($guarantor->status === 'verified', 422, 'The guarantor must be verified before a commitment is proposed.');
                 abort_unless(
@@ -133,22 +155,22 @@ class GuaranteeController extends Controller
                     422,
                     'A verified financial assessment in the commitment currency is required.'
                 );
-                abort_unless(in_array($loan->status, ['active', 'overdue'], true), 422, 'The financing contract is not eligible for a guarantee.');
                 abort_unless($customer->status === 'active' && $customer->kyc_status === 'verified', 422, 'The contract customer must have verified KYC.');
                 abort_unless(
-                    (int) $loan->branch_id === (int) $guarantor->branch_id
+                    $contractBranchId === (int) $guarantor->branch_id
                     && (int) $customer->branch_id === (int) $guarantor->branch_id,
                     422,
                     'The guarantor and financing contract must belong to the same branch.'
                 );
                 abort_unless(
-                    bccomp((string) $validated['proposed_amount'], (string) $loan->cached_outstanding, 2) <= 0,
+                    bccomp((string) $validated['proposed_amount'], $coverageCeiling, 2) <= 0,
                     422,
                     'Guarantee coverage cannot exceed the current contractual obligation.'
                 );
                 abort_if(
                     $guarantor->guarantees()
-                        ->where('loan_id', $loan->id)
+                        ->where('contract_type', $contractType)
+                        ->where('contract_id', $contractRef)
                         ->whereIn('status', ['pending_approval', 'approved', 'active', 'under_dispute'])
                         ->exists(),
                     409,
@@ -167,9 +189,9 @@ class GuaranteeController extends Controller
                     'reference' => 'GUA-'.Str::upper(Str::random(10)),
                     'guarantor_id' => $guarantor->id,
                     'customer_id' => $customer->id,
-                    'loan_id' => $loan->id,
-                    'contract_type' => 'legacy_mfi_loan',
-                    'contract_id' => (string) $loan->id,
+                    'loan_id' => $loan?->id,
+                    'contract_type' => $contractType,
+                    'contract_id' => $contractRef,
                     'relationship' => $validated['relationship'],
                     'proposed_amount' => $validated['proposed_amount'],
                     'currency_code' => $validated['currency_code'],

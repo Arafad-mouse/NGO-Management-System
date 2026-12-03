@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountingPeriod;
 use App\Models\GlAccount;
 use App\Models\JournalEntry;
 use App\Services\AuditLogger;
+use App\Services\FiscalPeriodService;
 use App\Services\PostingService;
+use App\Support\OrganizationContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,37 +21,40 @@ class GlController extends Controller
     {
         $accounts = GlAccount::with('children')->whereNull('parent_id')->orderBy('code')->get();
 
-        $map = fn(GlAccount $a) => [
-            'id'         => $a->id,
-            'code'       => $a->code,
-            'name'       => $a->name,
-            'type'       => $a->type,
-            'currency'   => $a->currency,
-            'isPostable' => $a->is_postable,
-            'isActive'   => $a->is_active,
-            'children'   => $a->children->map($map)->values(),
-        ];
+        // Recursive closures cannot self-capture in PHP — pass the mapper by reference.
+        $map = function (GlAccount $a) use (&$map) {
+            return [
+                'id' => $a->id,
+                'code' => $a->code,
+                'name' => $a->name,
+                'type' => $a->type,
+                'currency' => $a->currency,
+                'isPostable' => $a->is_postable,
+                'isActive' => $a->is_active,
+                'children' => $a->children->map($map)->values(),
+            ];
+        };
 
         return response()->json([
             'success' => true,
-            'data'    => $accounts->map($map)->values(),
+            'data' => $accounts->map($map)->values(),
         ]);
     }
 
     public function storeAccount(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'code'        => [
+            'code' => [
                 'required', 'string', 'max:20',
-                Rule::unique('chart_of_accounts', 'code')->where('organization_id', app(\App\Support\OrganizationContext::class)->id()),
+                Rule::unique('chart_of_accounts', 'code')->where('organization_id', app(OrganizationContext::class)->id()),
             ],
-            'name'        => 'required|string|max:120',
-            'type'        => 'required|in:asset,liability,equity,income,expense',
-            'parent_id'   => [
+            'name' => 'required|string|max:120',
+            'type' => 'required|in:asset,liability,equity,income,expense',
+            'parent_id' => [
                 'nullable',
-                Rule::exists('chart_of_accounts', 'id')->where('organization_id', app(\App\Support\OrganizationContext::class)->id()),
+                Rule::exists('chart_of_accounts', 'id')->where('organization_id', app(OrganizationContext::class)->id()),
             ],
-            'currency'    => 'nullable|string|max:5',
+            'currency' => 'nullable|string|max:5',
             'is_postable' => 'boolean',
         ]);
 
@@ -61,7 +67,13 @@ class GlController extends Controller
     public function journals(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = JournalEntry::with(['lines.account'])->whereIn('status', ['posted', 'reversed']);
+        $query = JournalEntry::with(['lines.account']);
+        // Checkers need draft/submitted visibility; the default stays posted history.
+        if ($request->filled('status') && in_array($request->query('status'), ['draft', 'submitted', 'posted', 'reversed'], true)) {
+            $query->where('status', $request->query('status'));
+        } else {
+            $query->whereIn('status', ['posted', 'reversed']);
+        }
 
         if (in_array($user->role, ['manager', 'staff'], true)) {
             $query->where('branch_id', $user->branch_id);
@@ -82,11 +94,11 @@ class GlController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $journals->items(),
-            'meta'    => [
+            'data' => $journals->items(),
+            'meta' => [
                 'currentPage' => $journals->currentPage(),
-                'lastPage'    => $journals->lastPage(),
-                'total'       => $journals->total(),
+                'lastPage' => $journals->lastPage(),
+                'total' => $journals->total(),
             ],
         ]);
     }
@@ -103,37 +115,155 @@ class GlController extends Controller
         return response()->json(['success' => true, 'data' => $je]);
     }
 
+    /** Manual journals enter as drafts; they reach the ledger only through submit -> approve. */
     public function storeJournal(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'lines'              => 'required|array|min:2',
-            'lines.*.account_id' => 'required|exists:chart_of_accounts,id',
-            'lines.*.debit'      => 'required|numeric|min:0',
-            'lines.*.credit'     => 'required|numeric|min:0',
-            'memo'               => 'nullable|string|max:500',
-            'entry_date'         => 'nullable|date',
-            'branch_id'          => 'nullable|exists:branches,id',
-            'currency'           => 'nullable|string|max:5',
-        ]);
+        $validated = $request->validate($this->journalRules());
 
         $je = DB::transaction(function () use ($validated, $request) {
-            return PostingService::postManual($validated['lines'], [
-                'memo'       => $validated['memo'] ?? null,
-                'entry_date' => $validated['entry_date'] ?? null,
-                'branch_id'  => $validated['branch_id'] ?? null,
-                'currency'   => $validated['currency'] ?? null,
-                'actor'      => $request->user(),
-            ]);
+            return PostingService::createDraft($validated['lines'], $this->journalMeta($validated, $request));
         });
 
-        AuditLogger::record($request->user(), 'gl.journal.posted', $je, null, [
-            'journal_number' => $je->journal_number,
+        AuditLogger::record($request->user(), 'gl.journal.drafted', $je, null, [
+            'event' => $je->event,
         ]);
 
         return response()->json([
             'success' => true,
-            'data'    => $je->load('lines.account'),
+            'data' => $je->load('lines.account'),
         ], 201);
+    }
+
+    public function updateJournal(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate($this->journalRules());
+
+        $je = DB::transaction(function () use ($id, $validated, $request) {
+            return PostingService::updateDraft(
+                JournalEntry::findOrFail($id),
+                $validated['lines'],
+                $this->journalMeta($validated, $request),
+                $request->user(),
+            );
+        });
+
+        AuditLogger::record($request->user(), 'gl.journal.updated', $je, null, null);
+
+        return response()->json(['success' => true, 'data' => $je->load('lines.account')]);
+    }
+
+    public function submitJournal(Request $request, int $id): JsonResponse
+    {
+        $je = DB::transaction(fn () => PostingService::submitDraft(JournalEntry::findOrFail($id), $request->user()));
+
+        AuditLogger::record($request->user(), 'gl.journal.submitted', $je, ['status' => 'draft'], ['status' => 'submitted']);
+
+        return response()->json(['success' => true, 'data' => $je]);
+    }
+
+    public function approveJournal(Request $request, int $id): JsonResponse
+    {
+        $je = DB::transaction(fn () => PostingService::approveAndPost(JournalEntry::findOrFail($id), $request->user()));
+
+        AuditLogger::record($request->user(), 'gl.journal.posted', $je, ['status' => 'submitted'], [
+            'status' => 'posted',
+            'journal_number' => $je->journal_number,
+        ]);
+
+        return response()->json(['success' => true, 'data' => $je->load('lines.account')]);
+    }
+
+    public function rejectJournal(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate(['reason' => 'required|string|max:500']);
+
+        $je = DB::transaction(fn () => PostingService::rejectDraft(JournalEntry::findOrFail($id), $request->user(), $validated['reason']));
+
+        AuditLogger::record($request->user(), 'gl.journal.rejected', $je, ['status' => 'submitted'], [
+            'status' => 'draft',
+            'reason' => $validated['reason'],
+        ]);
+
+        return response()->json(['success' => true, 'data' => $je]);
+    }
+
+    public function periods(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => AccountingPeriod::orderByDesc('start_date')->get(),
+        ]);
+    }
+
+    public function closeReadiness(int $id): JsonResponse
+    {
+        $period = AccountingPeriod::findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'period' => $period,
+                'ready' => FiscalPeriodService::closeReadiness($period) === [],
+                'blockers' => FiscalPeriodService::closeReadiness($period),
+            ],
+        ]);
+    }
+
+    public function closePeriod(Request $request, int $id): JsonResponse
+    {
+        $period = FiscalPeriodService::close(AccountingPeriod::findOrFail($id), $request->user());
+
+        return response()->json(['success' => true, 'data' => $period]);
+    }
+
+    public function reopenPeriod(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate(['reason' => 'required|string|max:500']);
+        $period = FiscalPeriodService::reopen(AccountingPeriod::findOrFail($id), $request->user(), $validated['reason']);
+
+        return response()->json(['success' => true, 'data' => $period]);
+    }
+
+    public function lockPeriod(Request $request, int $id): JsonResponse
+    {
+        $period = FiscalPeriodService::lock(AccountingPeriod::findOrFail($id), $request->user());
+
+        return response()->json(['success' => true, 'data' => $period]);
+    }
+
+    /** @return array<string, mixed> */
+    private function journalRules(): array
+    {
+        return [
+            'lines' => 'required|array|min:2',
+            'lines.*.account_id' => [
+                'required',
+                Rule::exists('chart_of_accounts', 'id')
+                    ->where('organization_id', app(OrganizationContext::class)->id()),
+            ],
+            'lines.*.debit' => 'required|numeric|min:0',
+            'lines.*.credit' => 'required|numeric|min:0',
+            'memo' => 'nullable|string|max:500',
+            'entry_date' => 'nullable|date',
+            'branch_id' => [
+                'nullable',
+                Rule::exists('branches', 'id')
+                    ->where('organization_id', app(OrganizationContext::class)->id()),
+            ],
+            'currency' => ['nullable', 'string', 'max:5', Rule::exists('currencies', 'code')],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function journalMeta(array $validated, Request $request): array
+    {
+        return [
+            'memo' => $validated['memo'] ?? null,
+            'entry_date' => $validated['entry_date'] ?? null,
+            'branch_id' => $validated['branch_id'] ?? null,
+            'currency' => $validated['currency'] ?? null,
+            'actor' => $request->user(),
+        ];
     }
 
     /**
@@ -150,7 +280,7 @@ class GlController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Reversal request created; pending approval.',
-            'data'    => $req,
+            'data' => $req,
         ], 201);
     }
 }

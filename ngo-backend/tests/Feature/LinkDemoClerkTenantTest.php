@@ -9,6 +9,7 @@ use App\Models\OrganizationMembership;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class LinkDemoClerkTenantTest extends TestCase
@@ -20,6 +21,14 @@ class LinkDemoClerkTenantTest extends TestCase
         $records = $this->seededTenant();
 
         $exitCode = Artisan::call('ngo:link-demo-clerk-tenant', $this->clerkIds());
+
+        if (! $this->commandAllowsCurrentDatabase()) {
+            $this->assertSame(1, $exitCode);
+            $this->assertStringContainsString('Refusing to run', Artisan::output());
+            $this->assertNull($records['organization']->fresh()->clerk_organization_id);
+
+            return;
+        }
 
         $this->assertSame(0, $exitCode);
         $this->assertNull($records['organization']->fresh()->clerk_organization_id);
@@ -33,6 +42,14 @@ class LinkDemoClerkTenantTest extends TestCase
         $records = $this->seededTenant();
 
         $exitCode = Artisan::call('ngo:link-demo-clerk-tenant', $this->clerkIds() + ['--apply' => true]);
+
+        if (! $this->commandAllowsCurrentDatabase()) {
+            $this->assertSame(1, $exitCode);
+            $this->assertStringContainsString('Refusing to run', Artisan::output());
+            $this->assertNull($records['organization']->fresh()->clerk_organization_id);
+
+            return;
+        }
 
         $this->assertSame(0, $exitCode);
         $this->assertSame('org_demo', $records['organization']->fresh()->clerk_organization_id);
@@ -75,10 +92,8 @@ class LinkDemoClerkTenantTest extends TestCase
      */
     private function seededTenant(): array
     {
-        $organization = Organization::factory()->create([
-            'name' => 'WE-INVEST',
-            'is_legacy' => true,
-        ]);
+        $organization = Organization::where('is_legacy', true)->firstOrFail();
+        $organization->update(['name' => 'WE-INVEST']);
         $branch = Branch::factory()->create();
         $admin = User::factory()->create([
             'name' => 'Nurul Islam (Executive Director)',
@@ -143,5 +158,11 @@ class LinkDemoClerkTenantTest extends TestCase
             '--customer-user-id' => 'user_customer',
             '--customer-membership-id' => 'orgmem_customer',
         ];
+    }
+
+    private function commandAllowsCurrentDatabase(): bool
+    {
+        return DB::getDriverName() === 'sqlite'
+            && config('database.connections.sqlite.database') === ':memory:';
     }
 }

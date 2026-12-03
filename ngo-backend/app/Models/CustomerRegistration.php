@@ -59,4 +59,9 @@ class CustomerRegistration extends Model
     {
         return $this->hasMany(CustomerRegistrationGuarantor::class);
     }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CustomerRegistrationReview::class)->latest('reviewed_at');
+    }
 }

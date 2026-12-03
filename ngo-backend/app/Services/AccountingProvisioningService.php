@@ -17,7 +17,7 @@ class AccountingProvisioningService
                     ->lockForUpdate()
                     ->findOrFail($organization->id);
 
-                if ($tenant->accounting_status === 'ready') {
+                if ($tenant->accounting_status === 'ready' && $this->isComplete($tenant->id)) {
                     return;
                 }
 
@@ -43,8 +43,13 @@ class AccountingProvisioningService
                 $journals = $this->ensureJournals($tenant->id);
                 $accounts = $this->copyAccounts((int) $templateOrganizationId, $tenant->id);
                 $this->copyPeriods((int) $templateOrganizationId, $tenant->id);
+                $this->ensureCurrentPeriod($tenant->id);
                 $this->copyMappings((int) $templateOrganizationId, $tenant->id, $accounts, $journals);
                 $this->attachExistingEntries($tenant->id, $journals['JV']);
+
+                if (! $this->isComplete($tenant->id)) {
+                    throw new RuntimeException('The accounting environment is incomplete.');
+                }
 
                 $tenant->accounting_status = 'ready';
                 $tenant->save();
@@ -56,6 +61,25 @@ class AccountingProvisioningService
 
             throw $exception;
         }
+    }
+
+    private function isComplete(int $organizationId): bool
+    {
+        $today = now()->toDateString();
+
+        return DB::table('chart_of_accounts')->where('organization_id', $organizationId)->exists()
+            && DB::table('account_mappings')->where('organization_id', $organizationId)
+                ->whereNotNull('journal_id')->exists()
+            && ! DB::table('account_mappings')->where('organization_id', $organizationId)
+                ->whereNull('journal_id')->exists()
+            && DB::table('journals')->where('organization_id', $organizationId)
+                ->where('code', 'JV')->where('is_active', true)->exists()
+            && DB::table('accounting_periods')->where('organization_id', $organizationId)
+                ->where('status', 'open')->whereDate('start_date', '<=', $today)
+                ->whereDate('end_date', '>=', $today)->exists()
+            && DB::table('currencies')
+                ->where('code', Organization::query()->whereKey($organizationId)->value('primary_currency'))
+                ->exists();
     }
 
     /**
@@ -149,11 +173,42 @@ class AccountingProvisioningService
                 'start_date' => $period->start_date,
                 'end_date' => $period->end_date,
                 'status' => $period->status,
-                'closed_at' => null,
+                'closed_at' => $period->closed_at,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
         }
+    }
+
+    private function ensureCurrentPeriod(int $organizationId): void
+    {
+        $today = now();
+        $covered = DB::table('accounting_periods')
+            ->where('organization_id', $organizationId)
+            ->where('status', 'open')
+            ->whereDate('start_date', '<=', $today)
+            ->whereDate('end_date', '>=', $today)
+            ->exists();
+
+        if ($covered) {
+            return;
+        }
+
+        $year = $today->year;
+        $name = "FY-{$year}";
+        if (DB::table('accounting_periods')->where('organization_id', $organizationId)->where('name', $name)->exists()) {
+            throw new RuntimeException("Accounting period '{$name}' exists but is not open.");
+        }
+
+        DB::table('accounting_periods')->insert([
+            'organization_id' => $organizationId,
+            'name' => $name,
+            'start_date' => "{$year}-01-01",
+            'end_date' => "{$year}-12-31",
+            'status' => 'open',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     /**

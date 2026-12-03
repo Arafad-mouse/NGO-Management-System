@@ -202,7 +202,14 @@ export const api = {
   },
 
   customerRegistrations: {
-    list: () => request<any[]>("/customer-registrations"),
+    list: (params?: { status?: string; branch_id?: string; search?: string }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      const suffix = q.toString() ? `?${q.toString()}` : "";
+      return request<any[]>(`/customer-registrations${suffix}`);
+    },
     get: (id: number | string) => request<any>(`/customer-registrations/${id}`),
     create: (payload: Record<string, unknown>) =>
       request<any>("/customer-registrations", { method: "POST", body: JSON.stringify({ payload }) }),
@@ -216,11 +223,65 @@ export const api = {
       body.append("file", file);
       return request<any>(`/customer-registrations/${id}/documents`, { method: "POST", body });
     },
+    review: (id: number | string, status: string, reviewNotes?: string) =>
+      request<any>(`/customer-registrations/${id}/review`, {
+        method: "POST",
+        body: JSON.stringify({ status, reviewNotes }),
+      }),
+    downloadDocument: async (id: number | string, key: string): Promise<Blob> => {
+      const token = await getAccessToken();
+      const response = await fetch(`${API_BASE_URL}/customer-registrations/${id}/documents/${key}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) throw new ApiError("Document download failed", response.status);
+      return response.blob();
+    },
     reviewGuarantor: (registrationId: number | string, guarantorId: number | string, status: string, reviewNotes?: string) =>
       request<any>(`/customer-registrations/${registrationId}/guarantors/${guarantorId}/review`, {
         method: "POST",
         body: JSON.stringify({ status, reviewNotes }),
       }),
+  },
+
+  gl: {
+    accounts: () => request<any[]>("/gl/accounts"),
+    createAccount: (data: Record<string, unknown>) =>
+      request<any>("/gl/accounts", { method: "POST", body: JSON.stringify(data) }),
+    journals: (params?: { status?: string; branch_id?: string; event?: string; from?: string; to?: string; per_page?: number; page?: number }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      const suffix = q.toString() ? `?${q.toString()}` : "";
+      return request<any[]>(`/gl/journals${suffix}`);
+    },
+    journal: (id: number | string) => request<any>(`/gl/journals/${id}`),
+    createJournal: (data: Record<string, unknown>) =>
+      request<any>("/gl/journals", { method: "POST", body: JSON.stringify(data) }),
+    submitJournal: (id: number | string) =>
+      request<any>(`/gl/journals/${id}/submit`, { method: "POST", body: JSON.stringify({}) }),
+    approveJournal: (id: number | string) =>
+      request<any>(`/gl/journals/${id}/approve`, { method: "POST", body: JSON.stringify({}) }),
+    rejectJournal: (id: number | string, reason: string) =>
+      request<any>(`/gl/journals/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
+    reverseJournal: (id: number | string, reason: string) =>
+      request<any>(`/gl/journals/${id}/reverse`, { method: "POST", body: JSON.stringify({ reason }) }),
+    periods: () => request<any[]>("/gl/periods"),
+    closeReadiness: (id: number | string) => request<any>(`/gl/periods/${id}/close-readiness`),
+    closePeriod: (id: number | string) =>
+      request<any>(`/gl/periods/${id}/close`, { method: "POST", body: JSON.stringify({}) }),
+    reopenPeriod: (id: number | string, reason: string) =>
+      request<any>(`/gl/periods/${id}/reopen`, { method: "POST", body: JSON.stringify({ reason }) }),
+    lockPeriod: (id: number | string) =>
+      request<any>(`/gl/periods/${id}/lock`, { method: "POST", body: JSON.stringify({}) }),
+    trialBalance: (params?: { as_of?: string; branch_id?: string }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      const suffix = q.toString() ? `?${q.toString()}` : "";
+      return request<any>(`/reports/trial-balance${suffix}`);
+    },
   },
 
   guarantors: {
@@ -420,13 +481,80 @@ export const api = {
 
   // Due Queue
   due: {
-    list: (params?: { date?: string; branch_id?: string | number | null; search?: string }) => {
+    list: (params?: { date?: string; branch_id?: string | number | null; search?: string; page?: number; per_page?: number }) => {
       const q = new URLSearchParams();
       if (params?.date) q.append("date", params.date);
       if (params?.branch_id) q.append("branch_id", String(params.branch_id));
       if (params?.search) q.append("search", params.search);
+      if (params?.page) q.append("page", String(params.page));
+      if (params?.per_page) q.append("per_page", String(params.per_page));
       return request<any[]>(`/installments/due?${q.toString()}`);
     },
+  },
+
+  // Operations: Disbursements
+  disbursements: {
+    list: (params?: { search?: string; branch_id?: string | number | null; status?: string; per_page?: number }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      return request<any[]>(`/disbursements?${q.toString()}`);
+    },
+    summary: (branchId?: string | number | null) =>
+      request<any>(`/disbursements/summary${branchId ? `?branch_id=${branchId}` : ""}`),
+    create: (data: Record<string, unknown>) =>
+      request<any>("/disbursements", { method: "POST", body: JSON.stringify(data) }),
+    get: (id: string | number) => request<any>(`/disbursements/${id}`),
+    authorize: (id: string | number) =>
+      request<any>(`/disbursements/${id}/authorize`, { method: "POST", body: JSON.stringify({}) }),
+    execute: (id: string | number) =>
+      request<any>(`/disbursements/${id}/execute`, { method: "POST", body: JSON.stringify({}) }),
+    fail: (id: string | number, reason: string) =>
+      request<any>(`/disbursements/${id}/fail`, { method: "POST", body: JSON.stringify({ reason }) }),
+    cancel: (id: string | number, reason: string) =>
+      request<any>(`/disbursements/${id}/cancel`, { method: "POST", body: JSON.stringify({ reason }) }),
+  },
+
+  // Operations: Financing Contracts
+  contracts: {
+    list: (params?: { search?: string; branch_id?: string | number | null; status?: string; product?: string; per_page?: number }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      return request<any[]>(`/contracts?${q.toString()}`);
+    },
+    get: (id: string | number) => request<any>(`/contracts/${id}`),
+  },
+
+  // Operations: Repayment Schedules
+  schedules: {
+    list: (params?: { search?: string; branch_id?: string | number | null; status?: string; product?: string; due_from?: string; due_to?: string; per_page?: number }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      return request<any[]>(`/schedules?${q.toString()}`);
+    },
+    summary: (branchId?: string | number | null) =>
+      request<any>(`/schedules/summary${branchId ? `?branch_id=${branchId}` : ""}`),
+  },
+
+  // Operations: Arrears & Recovery
+  arrears: {
+    list: (params?: { search?: string; branch_id?: string | number | null; bucket?: string; per_page?: number }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") q.set(key, String(value));
+      });
+      return request<any[]>(`/arrears?${q.toString()}`);
+    },
+    summary: (branchId?: string | number | null) =>
+      request<any>(`/arrears/summary${branchId ? `?branch_id=${branchId}` : ""}`),
+    activities: (loanId: string | number) => request<any[]>(`/loans/${loanId}/recovery-activities`),
+    addActivity: (loanId: string | number, data: Record<string, unknown>) =>
+      request<any>(`/loans/${loanId}/recovery-activities`, { method: "POST", body: JSON.stringify(data) }),
   },
 
   // Collections (Atomic)

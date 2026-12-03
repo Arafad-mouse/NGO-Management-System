@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Collection;
 use App\Models\Customer;
+use App\Models\FxRate;
 use App\Models\GlAccount;
 use App\Models\JournalEntry;
 use App\Models\Loan;
-use App\Models\LoanInstallment;
+use App\Models\Organization;
+use App\Models\OrganizationMembership;
 use App\Models\ReversalRequest;
 use App\Models\SavingsAccount;
 use App\Models\SavingsTransaction;
@@ -16,6 +18,7 @@ use App\Models\User;
 use App\Services\LoanScheduleGenerator;
 use App\Services\PostingService;
 use App\Services\ProcessCollectionService;
+use App\Support\OrganizationContext;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
@@ -26,12 +29,19 @@ class JournalPostingTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $manager;
+
     protected User $staff;
+
     protected Branch $branch;
+
     protected Customer $customer;
+
     protected SavingsAccount $savingsAccount;
+
     protected Loan $loan;
+
     protected ProcessCollectionService $service;
 
     protected function setUp(): void
@@ -55,6 +65,15 @@ class JournalPostingTest extends TestCase
             'name' => 'Staff', 'phone' => '01711000003', 'password' => bcrypt('x'),
             'branch_id' => $this->branch->id, 'role' => 'staff', 'status' => 'active',
         ]);
+        $organization = Organization::where('is_legacy', true)->firstOrFail();
+        $membership = OrganizationMembership::create([
+            'organization_id' => $organization->id,
+            'user_id' => $this->staff->id,
+            'branch_id' => $this->branch->id,
+            'application_role' => 'staff',
+            'status' => 'active',
+        ]);
+        app(OrganizationContext::class)->set($organization, $membership);
         $this->customer = Customer::create([
             'customer_code' => 'CUS-GL-01', 'name' => 'Borrower', 'phone' => '01711999999',
             'nid' => '1234567890123', 'address' => 'Village',
@@ -86,13 +105,13 @@ class JournalPostingTest extends TestCase
     private function makeCollection(array $overrides = []): Collection
     {
         return $this->service->execute(array_merge([
-            'customer_id'    => $this->customer->id,
-            'loan_id'        => $this->loan->id,
+            'customer_id' => $this->customer->id,
+            'loan_id' => $this->loan->id,
             'installment_id' => $this->loan->installments()->first()->id,
-            'loan_amount'    => '1100.00',
+            'loan_amount' => '1100.00',
             'savings_amount' => '200.00',
             'payment_method' => 'cash',
-            'idempotency_key' => 'GL-' . uniqid(),
+            'idempotency_key' => 'GL-'.uniqid(),
         ], $overrides), $this->staff);
     }
 
@@ -219,7 +238,7 @@ class JournalPostingTest extends TestCase
             $this->assertStringContainsString('No FX rate', $e->getMessage());
         }
 
-        \App\Models\FxRate::create([
+        FxRate::create([
             'from_ccy' => 'USD', 'to_ccy' => 'SLSH', 'rate' => '570', 'rate_date' => Carbon::now()->format('Y-m-d'),
         ]);
 
@@ -231,6 +250,37 @@ class JournalPostingTest extends TestCase
         $this->assertEquals('USD', $je->currency);
         $this->assertEquals('570.00000000', (string) $je->fx_rate);
         $this->assertEquals('57000.00', number_format((float) $je->lines()->sum('base_debit'), 2, '.', ''));
+
+        // Line-level provenance: currency and rate frozen on every line.
+        foreach ($je->lines as $line) {
+            $this->assertEquals('USD', $line->currency);
+            $this->assertEquals('570.00000000', (string) $line->fx_rate);
+        }
+    }
+
+    public function test_fx_conversion_preserves_4dp_precision_and_rounds_half_up(): void
+    {
+        FxRate::create([
+            'from_ccy' => 'USD', 'to_ccy' => 'SLSH', 'rate' => '573.45678901', 'rate_date' => Carbon::now()->format('Y-m-d'),
+        ]);
+
+        $je = PostingService::postManual([
+            ['account_id' => GlAccount::byCode('1010')->id, 'debit' => '33.33', 'credit' => '0'],
+            ['account_id' => GlAccount::byCode('1100')->id, 'debit' => '0', 'credit' => '33.33'],
+        ], ['currency' => 'USD', 'actor' => $this->admin]);
+
+        // 33.33 x 573.45678901 = 19113.31477770... -> half-up at 4dp = 19113.3148 (lost at 2dp).
+        $line = $je->lines()->where('debit', '>', 0)->first();
+        $this->assertEquals('19113.3148', (string) $line->base_debit);
+
+        $raw = \DB::table('journal_lines')->where('id', $line->id)->first();
+        $this->assertEquals('33.3300', $raw->debit);
+        $this->assertEquals('19113.3148', $raw->base_debit);
+
+        // Journal stays balanced in functional currency within the 0.005 tolerance.
+        $sums = \DB::table('journal_lines')->where('journal_entry_id', $je->id)
+            ->selectRaw('COALESCE(SUM(base_debit),0) as bd, COALESCE(SUM(base_credit),0) as bc')->first();
+        $this->assertEquals(0, bccomp((string) $sums->bd, (string) $sums->bc, 4));
     }
 
     public function test_no_open_period_is_rejected(): void

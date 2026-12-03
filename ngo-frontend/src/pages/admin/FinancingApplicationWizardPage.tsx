@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast-system";
-import { ArrowLeft, ArrowRight, Check, FileText, Upload } from "@/lib/icons";
+import { ArrowLeft, ArrowRight, Audit, Check, CreditCard, Eye, FileText, FolderOpen, Upload, User, UserShield } from "@/lib/icons";
 
 const PRODUCTS: { value: FinancingProduct; label: string; description: string }[] = [
   { value: "murabaha", label: "Murabaha", description: "Asset or inventory purchase and resale financing" },
@@ -17,6 +17,7 @@ const PRODUCTS: { value: FinancingProduct; label: string; description: string }[
 ];
 
 const STEPS = ["Customer", "Product", "Details", "Assessment", "Guarantors & Collateral", "Documents", "Review"];
+const STEP_ICONS = [User, CreditCard, FileText, Audit, UserShield, FolderOpen, Eye];
 
 const DOCUMENT_TYPES: { value: string; label: string }[] = [
   { value: "identification", label: "Identification" },
@@ -317,15 +318,37 @@ export const FinancingApplicationWizardPage: React.FC = () => {
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Complete all steps, then save as draft or submit for review. Submission never approves or executes a contract.</p>
       </header>
 
-      <div className="flex flex-wrap gap-2">
-        {STEPS.map((name, index) => (
-          <div key={name} className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${index === step ? "bg-[#D2F55C] text-[#0C0D19]" : index < step ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>
-            {index < step ? <Check className="h-3 w-3" /> : <span>{index + 1}</span>} {name}
-          </div>
-        ))}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900">
+        <ol className="flex w-full min-w-max items-start">
+          {STEPS.map((name, index) => {
+            const completed = index < step;
+            const current = index === step;
+            const StepIcon = STEP_ICONS[index];
+            const reached = completed || current;
+            const lineCls = `mt-[17px] h-0.5 flex-1`;
+            return (
+              <li key={name} aria-current={current ? "step" : undefined} className="flex flex-1 items-start">
+                <div aria-hidden="true" className={`${lineCls} ${index === 0 ? "bg-transparent" : reached ? "bg-emerald-500" : "bg-slate-200 dark:bg-slate-700"}`} />
+                <div className="flex w-[110px] shrink-0 flex-col items-center gap-1 text-center">
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${completed ? "bg-emerald-500 text-white" : current ? "bg-brand-700 text-white ring-4 ring-brand-100 dark:ring-brand-900/40" : "border border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800"}`}>
+                    {completed ? <Check className="h-4 w-4" /> : <StepIcon className="h-4 w-4" />}
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400">Step {index + 1}</p>
+                    <p className="mt-0.5 text-xs font-bold leading-4 text-slate-900 dark:text-white">{name}</p>
+                    <p className={`mt-0.5 text-[10px] font-medium ${completed ? "text-emerald-600" : current ? "text-brand-700 dark:text-brand-300" : "text-slate-400"}`}>
+                      {completed ? "Completed" : current ? "In Progress" : "Pending"}
+                    </p>
+                  </div>
+                </div>
+                <div aria-hidden="true" className={`${lineCls} ${index === STEPS.length - 1 ? "bg-transparent" : index < step ? "bg-emerald-500" : "bg-slate-200 dark:bg-slate-700"}`} />
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
-      <Card className="rounded-2xl">
+      <Card className="rounded-2xl shadow-none">
         <CardHeader><CardTitle className="text-base">{STEPS[step]}</CardTitle></CardHeader>
         <CardContent>
           {step === 0 && <div className="grid gap-4 sm:grid-cols-2">

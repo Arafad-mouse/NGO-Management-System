@@ -10,7 +10,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
   useSidebar,
   Collapsible,
   CollapsibleContent,
@@ -23,6 +22,7 @@ import {
   PiggyBank,
   Settings,
   Receipt,
+  Calculator,
   ChevronDown,
   ChevronRight,
   ShieldCheck,
@@ -82,6 +82,7 @@ export const AppSidebar: React.FC = () => {
       icon: Users,
       children: [
         { label: "Customers", path: "/admin/customers" },
+        { label: "KYC Review", path: "/admin/kyc-review" },
         { label: "Guarantors", path: "/admin/guarantors" },
         { label: "Collateral", path: "/admin/collateral" },
       ],
@@ -113,6 +114,16 @@ export const AppSidebar: React.FC = () => {
         { label: "Cash & Treasury", path: "/admin/treasury" },
         { label: "General Ledger", path: "/admin/ledger" },
         { label: "Financial Reports", path: "/admin/reports" },
+      ],
+    },
+    {
+      label: "Accounting",
+      icon: Calculator,
+      children: [
+        { label: "Chart of Accounts", path: "/admin/accounting/accounts" },
+        { label: "Journal Entries", path: "/admin/accounting/journals" },
+        { label: "Fiscal Periods", path: "/admin/accounting/periods" },
+        { label: "Trial Balance", path: "/admin/accounting/trial-balance" },
       ],
     },
     {
@@ -167,6 +178,22 @@ export const AppSidebar: React.FC = () => {
     const Icon = group.icon;
     const active = groupActive(group);
 
+    if (collapsed) {
+      const path = group.path ?? group.children![0].path;
+      return (
+        <SidebarMenuItem key={group.label}>
+          <SidebarMenuButton asChild isActive={active} tooltip={group.label}>
+            <NavLink to={path} onClick={closeMobile} aria-label={group.label}>
+              <Icon className={iconCls(active)} />
+            </NavLink>
+          </SidebarMenuButton>
+          {group.badge != null && group.badge > 0 && (
+            <span className={cn(badgeCls, "absolute right-0 top-0")}>{group.badge}</span>
+          )}
+        </SidebarMenuItem>
+      );
+    }
+
     if (!group.children) {
       return (
         <SidebarMenuItem key={group.label}>
@@ -179,20 +206,6 @@ export const AppSidebar: React.FC = () => {
           {group.badge != null && group.badge > 0 && (
             <span className={cn(badgeCls, "absolute right-2.5 top-1.5")}>{group.badge}</span>
           )}
-        </SidebarMenuItem>
-      );
-    }
-
-    // Collapsed icon rail: parent acts as a shortcut to its first child
-    if (collapsed) {
-      const first = group.children[0];
-      return (
-        <SidebarMenuItem key={group.label}>
-          <SidebarMenuButton asChild isActive={active} tooltip={group.label}>
-            <NavLink to={first.path} onClick={closeMobile} aria-label={group.label}>
-              <Icon className={iconCls(active)} />
-            </NavLink>
-          </SidebarMenuButton>
         </SidebarMenuItem>
       );
     }
@@ -248,7 +261,9 @@ export const AppSidebar: React.FC = () => {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+            {collapsed ? (
+              <img src="/logo.svg" className="mx-auto h-7 w-7 object-contain" alt="Easy MFI" />
+            ) : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
               <OrganizationSwitcher
                 afterSelectOrganizationUrl="/"
                 afterCreateOrganizationUrl="/onboarding/setup"
@@ -275,7 +290,7 @@ export const AppSidebar: React.FC = () => {
       </SidebarHeader>
 
       <SidebarContent>
-        <div className="px-2 pt-1">
+        <div className={cn("pt-1", collapsed ? "px-1" : "px-2")}>
           <SidebarMenu>{nav.map(renderGroup)}</SidebarMenu>
         </div>
       </SidebarContent>
@@ -287,7 +302,7 @@ export const AppSidebar: React.FC = () => {
               <SidebarMenuButton asChild tooltip="Help center">
                 <NavLink to="/admin/help" onClick={closeMobile}>
                   <HelpCircle className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
-                  <span>Help center</span>
+                  {!collapsed && <span>Help center</span>}
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -303,7 +318,7 @@ export const AppSidebar: React.FC = () => {
               navigate(`/${role}/profile`);
             }}
             onKeyDown={(e) => e.key === "Enter" && navigate(`/${role}/profile`)}
-            className="group flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors"
+            className={cn("group flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors", collapsed && "justify-center")}
             title={`${user?.name} · ${user?.role} portal`}
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white dark:bg-white dark:text-slate-900">
@@ -352,7 +367,6 @@ export const AppSidebar: React.FC = () => {
           )}
         </div>
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   );
 };

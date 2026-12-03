@@ -248,14 +248,14 @@ class ReportController extends Controller
         $branchId = $this->scopedBranchId($request);
 
         $rows = $this->glAccountSums($branchId, $asOf)->map(function ($a) {
-            $net = bcsub((string) $a->bd, (string) $a->bc, 2);
+            $net = bcsub((string) $a->bd, (string) $a->bc, 4);
 
             return [
                 'code' => $a->code,
                 'name' => $a->name,
                 'type' => $a->type,
-                'debit' => bccomp($net, '0', 2) > 0 ? $net : '0.00',
-                'credit' => bccomp($net, '0', 2) < 0 ? bcmul($net, '-1', 2) : '0.00',
+                'debit' => bccomp($net, '0', 4) > 0 ? $net : '0.00',
+                'credit' => bccomp($net, '0', 4) < 0 ? bcmul($net, '-1', 4) : '0.00',
             ];
         });
 
@@ -284,13 +284,13 @@ class ReportController extends Controller
                 continue;
             }
             $net = $a->type === 'asset'
-                ? bcsub((string) $a->bd, (string) $a->bc, 2)
-                : bcsub((string) $a->bc, (string) $a->bd, 2);
-            if (bccomp($net, '0', 2) === 0) {
+                ? bcsub((string) $a->bd, (string) $a->bc, 4)
+                : bcsub((string) $a->bc, (string) $a->bd, 4);
+            if (bccomp($net, '0', 4) === 0) {
                 continue;
             }
             $sections[$a->type][] = ['code' => $a->code, 'name' => $a->name, 'balance' => $net];
-            $totals[$a->type] = bcadd($totals[$a->type], $net, 2);
+            $totals[$a->type] = bcadd($totals[$a->type], $net, 4);
         }
 
         return response()->json([
@@ -318,13 +318,13 @@ class ReportController extends Controller
                 continue;
             }
             $net = $a->type === 'income'
-                ? bcsub((string) $a->bc, (string) $a->bd, 2)
-                : bcsub((string) $a->bd, (string) $a->bc, 2);
-            if (bccomp($net, '0', 2) === 0) {
+                ? bcsub((string) $a->bc, (string) $a->bd, 4)
+                : bcsub((string) $a->bd, (string) $a->bc, 4);
+            if (bccomp($net, '0', 4) === 0) {
                 continue;
             }
             $sections[$a->type][] = ['code' => $a->code, 'name' => $a->name, 'balance' => $net];
-            $totals[$a->type] = bcadd($totals[$a->type], $net, 2);
+            $totals[$a->type] = bcadd($totals[$a->type], $net, 4);
         }
 
         return response()->json([
@@ -335,7 +335,7 @@ class ReportController extends Controller
                 'income' => $sections['income'],
                 'expenses' => $sections['expense'],
                 'totals' => $totals,
-                'net_income' => bcsub($totals['income'], $totals['expense'], 2),
+                'net_income' => bcsub($totals['income'], $totals['expense'], 4),
             ],
         ]);
     }

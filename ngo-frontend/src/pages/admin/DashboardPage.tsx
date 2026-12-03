@@ -55,6 +55,7 @@ import {
 } from "recharts";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { useNavigate } from "react-router-dom";
+import { api } from "@/lib/api";
 
 type ApplicantStatusFilter = "All" | "In-Review" | "Interview" | "Hired";
 
@@ -185,6 +186,33 @@ export const DashboardPage: React.FC = () => {
   const [selectedCustomerIdForCollect, setSelectedCustomerIdForCollect] = useState<string | null>(null);
   const [isCollectModalOpen, setIsCollectModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [opsSummary, setOpsSummary] = useState<{ disbursedAmount: string; disbursedMonth: number; pendingVerification: number } | null>(null);
+  const [scheduleSummary, setScheduleSummary] = useState<{ dueToday: number; outstanding: number; paid: number; total: number } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const branch = selectedBranchId ? String(selectedBranchId) : undefined;
+    api.disbursements.summary(branch).then((r) => {
+      if (!cancelled && r?.data) {
+        setOpsSummary({
+          disbursedAmount: String(r.data.totalDisbursedAmount ?? "0"),
+          disbursedMonth: Number(r.data.disbursedThisMonth ?? 0),
+          pendingVerification: Number(r.data.pendingVerification ?? 0),
+        });
+      }
+    }).catch(() => {});
+    api.schedules.summary(branch).then((r) => {
+      if (!cancelled && r?.data) {
+        setScheduleSummary({
+          dueToday: Number(r.data.dueToday ?? 0),
+          outstanding: Number(r.data.outstanding ?? 0),
+          paid: Number(r.data.paid ?? 0),
+          total: Number(r.data.totalInstallments ?? 0),
+        });
+      }
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [selectedBranchId]);
 
   useEffect(() => {
     // Simulate data hydration transition (immediate for seeded data)
@@ -302,6 +330,18 @@ export const DashboardPage: React.FC = () => {
           value="96.4%"
           trend={{ value: "Target: 95.0%" }}
           subtitle="Dual account recovery rate"
+        />
+
+        <StatCard
+          title="Disbursements"
+          value={opsSummary ? formatCurrency(Number(opsSummary.disbursedAmount)) : "—"}
+          subtitle={opsSummary ? `${opsSummary.disbursedMonth} this month • ${opsSummary.pendingVerification} pending verification` : "Loading…"}
+        />
+
+        <StatCard
+          title="Today's Due Installments"
+          value={scheduleSummary ? String(scheduleSummary.dueToday) : "—"}
+          subtitle={scheduleSummary ? `${scheduleSummary.outstanding} outstanding • ${scheduleSummary.paid}/${scheduleSummary.total} paid` : "Loading…"}
         />
       </div>
 

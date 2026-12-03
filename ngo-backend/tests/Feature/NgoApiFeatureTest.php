@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\CustomerRegistration;
+use App\Models\Disbursement;
+use App\Models\FinancingContract;
 use App\Models\Loan;
 use App\Models\SavingsAccount;
 use App\Models\User;
@@ -102,7 +104,13 @@ class NgoApiFeatureTest extends TestCase
             'personal' => ['fullName' => 'Hodan Ahmed', 'phone' => '+252634123456', 'somaliName' => 'Hodan'],
             'address' => ['country' => 'Somalia / Somaliland', 'region' => 'Maroodi Jeex', 'district' => 'Hargeisa'],
             'identity' => ['type' => 'none', 'number' => '', 'alternativeMethod' => 'Community reference'],
-            'financial' => ['occupation' => 'Shop owner', 'purpose' => 'Inventory / Stock'],
+            'financial' => [
+                'customerType' => 'individual',
+                'employmentStatus' => 'self-employed',
+                'occupation' => 'Shop owner',
+                'purpose' => 'Inventory / Stock',
+                'product' => 'Murabaha',
+            ],
             'guarantors' => [[
                 'fullName' => 'Fadumo Ali',
                 'relationship' => 'Sister',
@@ -299,5 +307,92 @@ class NgoApiFeatureTest extends TestCase
 
         $response4 = $this->actingAs($this->admin)->getJson('/api/v1/reports/branch-audit');
         $response4->assertStatus(200)->assertJsonStructure(['success', 'data']);
+    }
+
+    public function test_loan_disbursement_emits_contract_and_disbursement_records(): void
+    {
+        $customer = Customer::create([
+            'customer_code' => 'CUS-2002',
+            'name' => 'Borrower 2',
+            'phone' => '01788776656',
+            'nid' => '1990123456790',
+            'address' => 'Dhaka',
+            'branch_id' => $this->branch->id,
+            'staff_id' => $this->staff->id,
+            'status' => 'active',
+        ]);
+
+        SavingsAccount::create([
+            'customer_id' => $customer->id,
+            'branch_id' => $this->branch->id,
+            'account_number' => 'SAV-2002',
+            'cached_balance' => '0.00',
+            'monthly_contribution' => '800.00',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin)->postJson('/api/v1/loans', [
+            'customer_id' => $customer->id,
+            'principal_amount' => 30000,
+            'service_charge_pct' => 10,
+            'duration_weeks' => 50,
+            'start_date' => Carbon::now('Asia/Dhaka')->format('Y-m-d'),
+        ])->assertStatus(201);
+
+        $loan = Loan::where('customer_id', $customer->id)->firstOrFail();
+        $this->assertSame('conventional_loan', $loan->product);
+
+        $contract = FinancingContract::where('loan_id', $loan->id)->firstOrFail();
+        $this->assertSame('conventional_loan', $contract->product);
+        $this->assertSame('active', $contract->status);
+        $this->assertSame('30000.00', (string) $contract->principal_amount);
+
+        $disbursement = Disbursement::where('financing_contract_id', $contract->id)->firstOrFail();
+        $this->assertSame('completed', $disbursement->status);
+        $this->assertSame('30000.00', (string) $disbursement->amount);
+        $this->assertSame('loan-'.$loan->id, $disbursement->idempotency_key);
+    }
+
+    public function test_mark_overdue_command_flags_past_due_installments_and_loan(): void
+    {
+        $customer = Customer::create([
+            'customer_code' => 'CUS-2003',
+            'name' => 'Borrower 3',
+            'phone' => '01788776657',
+            'nid' => '1990123456791',
+            'address' => 'Dhaka',
+            'branch_id' => $this->branch->id,
+            'staff_id' => $this->staff->id,
+            'status' => 'active',
+        ]);
+
+        $loan = Loan::create([
+            'loan_number' => 'LN-TEST-OD-1',
+            'customer_id' => $customer->id,
+            'branch_id' => $this->branch->id,
+            'staff_id' => $this->staff->id,
+            'principal_amount' => '10000.00',
+            'service_charge_amount' => '1000.00',
+            'total_payable_amount' => '11000.00',
+            'installment_amount' => '220.00',
+            'number_of_installments' => 50,
+            'frequency' => 'weekly',
+            'start_date' => Carbon::now('Asia/Dhaka')->subWeeks(60)->toDateString(),
+            'end_date' => Carbon::now('Asia/Dhaka')->subWeeks(10)->toDateString(),
+            'disbursed_at' => Carbon::now('Asia/Dhaka')->subWeeks(60),
+            'cached_outstanding' => '11000.00',
+            'cached_total_paid' => '0.00',
+            'status' => 'active',
+            'created_by' => $this->admin->id,
+        ]);
+
+        LoanScheduleGenerator::generate($loan);
+        $this->assertGreaterThan(0, $loan->installments()->where('due_date', '<', Carbon::now('Asia/Dhaka')->toDateString())->count());
+
+        $this->artisan('loans:mark-overdue')->assertSuccessful();
+
+        $this->assertSame('overdue', $loan->fresh()->status);
+        $this->assertGreaterThan(0, $loan->installments()->where('status', 'overdue')->count());
+        $this->assertSame(0, $loan->installments()->whereIn('status', ['pending', 'partial'])->where('due_date', '<', Carbon::now('Asia/Dhaka')->toDateString())->count());
     }
 }

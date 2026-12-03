@@ -32,6 +32,8 @@ class Loan extends Model
         'cached_charge_recognized',
         'status',
         'purpose',
+        'financing_contract_id',
+        'product',
         'created_by',
     ];
 
@@ -74,6 +76,11 @@ class Loan extends Model
     public function installments(): HasMany
     {
         return $this->hasMany(LoanInstallment::class, 'loan_id')->orderBy('installment_number', 'asc');
+    }
+
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(FinancingContract::class, 'financing_contract_id');
     }
 
     public function allocations(): HasMany

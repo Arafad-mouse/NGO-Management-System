@@ -18,7 +18,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "@/lib/icons";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const LOGIN_STORIES = [
   {
@@ -80,17 +80,20 @@ const LoginStoryCarousel: React.FC = () => {
         aria-label={`Slide ${activeSlide + 1} of ${LOGIN_STORIES.length}`}
         aria-roledescription="slide"
       >
-        <motion.img
-          key={slide.image}
-          src={slide.image}
-          alt={slide.alt}
-          initial={prefersReducedMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: "easeOut" }}
-          className="h-full w-full object-cover"
-          fetchPriority={activeSlide === 0 ? "high" : "auto"}
-          loading={activeSlide === 0 ? "eager" : "lazy"}
-        />
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={slide.image}
+            src={slide.image}
+            alt={slide.alt}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: "easeOut" }}
+            className="absolute inset-0 h-full w-full object-cover"
+            fetchPriority={activeSlide === 0 ? "high" : "auto"}
+            loading={activeSlide === 0 ? "eager" : "lazy"}
+          />
+        </AnimatePresence>
       </div>
       <div
         aria-hidden="true"
@@ -199,7 +202,7 @@ export const LegacyLoginPage: React.FC = () => {
       if (result.success) {
         toast.success("Authentication Successful", "Connected to live backend.");
         const user = useAuthStore.getState().user;
-        if (user?.role === "admin") navigate("/admin/dashboard");
+        if (["admin", "manager"].includes(user?.role ?? "")) navigate("/admin/dashboard");
         else if (user?.role === "staff") navigate("/staff/dashboard");
         else navigate("/customer/overview");
       } else {
@@ -209,7 +212,7 @@ export const LegacyLoginPage: React.FC = () => {
 
         toast.info("Demo Mode Active", "Logged in with standalone institutional data.");
         const user = useAuthStore.getState().user;
-        if (user?.role === "admin") navigate("/admin/dashboard");
+        if (["admin", "manager"].includes(user?.role ?? "")) navigate("/admin/dashboard");
         else if (user?.role === "staff") navigate("/staff/dashboard");
         else navigate("/customer/overview");
       }
@@ -220,7 +223,7 @@ export const LegacyLoginPage: React.FC = () => {
 
       toast.info("Demo Mode Active", "Logged in with standalone institutional data.");
       const user = useAuthStore.getState().user;
-      if (user?.role === "admin") navigate("/admin/dashboard");
+      if (["admin", "manager"].includes(user?.role ?? "")) navigate("/admin/dashboard");
       else if (user?.role === "staff") navigate("/staff/dashboard");
       else navigate("/customer/overview");
     } finally {
@@ -249,7 +252,7 @@ export const LegacyLoginPage: React.FC = () => {
       setIsLoading(false);
     }
 
-    if (role === "admin") navigate("/admin/dashboard");
+    if (["admin", "manager"].includes(role)) navigate("/admin/dashboard");
     else if (role === "staff") navigate("/staff/dashboard");
     else navigate("/customer/overview");
   };

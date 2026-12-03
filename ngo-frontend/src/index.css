@@ -42,6 +42,15 @@
   --color-accent-500: #a8d90e;
   --color-accent-600: #96c202;
 
+  --color-rayah-black: #0c0d19;
+  --color-rayah-gray-20: #6d6e75;
+  --color-rayah-gray-10: #b1b2b5;
+  --color-rayah-line: #e7e7e8;
+  --color-rayah-bg: #f3f3f3;
+  --color-rayah-white: #fdfdfd;
+  --shadow-rayah-1: 0 0 #0000;
+  --font-display: "thmanyah serif display", Georgia, "Times New Roman", serif;
+
   /* ─── Neutrals (warm charcoal) ─────────────────────────── */
   --color-neutral-50: #f9fafb;
   --color-neutral-100: #f3f4f6;
@@ -112,10 +121,20 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  /* ─── Shadows ────────────────────────────────────────────── */
-  --shadow-card: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.06);
-  --shadow-elevated: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.06);
-  --shadow-modal: 0 20px 60px -12px rgba(0,0,0,0.18);
+  /* ─── Shadows — project rule: no drop shadows. Invisible values keep
+     focus-ring box-shadow composition valid (a `none` would void it). ─── */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --shadow-inner: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
+  --shadow-elevated: 0 0 #0000;
+  --shadow-modal: 0 0 #0000;
 
   /* ─── Sidebar ────────────────────────────────────────────── */
   --sidebar-width: 260px;

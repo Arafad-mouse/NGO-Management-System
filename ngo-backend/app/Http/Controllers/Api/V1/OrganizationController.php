@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\JournalEntry;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
-use App\Models\JournalEntry;
 use App\Services\AccountingProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -105,7 +105,7 @@ class OrganizationController extends Controller
             'legal_name' => 'nullable|string|max:150',
             'organization_type' => 'nullable|string|max:60',
             'country' => 'nullable|string|size:2',
-            'primary_currency' => ['nullable', 'string', 'size:3', Rule::exists('currencies', 'code')],
+            'primary_currency' => ['sometimes', 'required', 'string', 'max:5', Rule::exists('currencies', 'code')],
             'timezone' => 'nullable|string|max:64',
             'preferred_language' => 'sometimes|required|string|max:8',
             'email' => 'nullable|email|max:255',
@@ -139,7 +139,13 @@ class OrganizationController extends Controller
             'limits.*' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
         ]);
         foreach (array_keys($validated['limits']) as $currencyCode) {
-            abort_unless(is_string($currencyCode) && preg_match('/^[A-Z]{3}$/', $currencyCode) === 1, 422, 'Each exposure limit must use a three-letter currency code.');
+            abort_unless(
+                is_string($currencyCode)
+                    && preg_match('/^[A-Z]{3,5}$/', $currencyCode) === 1
+                    && DB::table('currencies')->where('code', $currencyCode)->exists(),
+                422,
+                'Each exposure limit must use a supported currency code.'
+            );
         }
 
         $organization = $request->attributes->get('organization');
@@ -196,6 +202,8 @@ class OrganizationController extends Controller
             'products.*.customer_types' => ['nullable', 'array'],
             'products.*.customer_types.*' => ['string', Rule::in(['individual', 'business'])],
             'products.*.required_documents' => ['nullable', 'array'],
+            'products.*.requires_guarantor' => ['sometimes', 'boolean'],
+            'products.*.requires_collateral' => ['sometimes', 'boolean'],
             'products.*.required_documents.*' => ['string', Rule::in([
                 'identification', 'business_registration', 'supplier_quotation',
                 'asset_specification', 'business_plan', 'financial_statement',

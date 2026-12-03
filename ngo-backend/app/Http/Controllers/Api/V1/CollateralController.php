@@ -11,6 +11,7 @@ use App\Models\CollateralDocument;
 use App\Models\CollateralPledge;
 use App\Models\CollateralValuation;
 use App\Models\Customer;
+use App\Models\FinancingContract;
 use App\Models\Loan;
 use App\Models\Organization;
 use App\Services\AuditLogger;
@@ -41,6 +42,7 @@ class CollateralController extends Controller
                 'under_review', 'released', 'rejected',
             ])],
             'category' => ['nullable', Rule::in(['vehicle', 'real_estate', 'machinery', 'valuable', 'other'])],
+            'lien_status' => ['sometimes', Rule::in(['none', 'disclosed', 'discharged'])],
             'customer_id' => ['nullable', 'integer'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
@@ -453,7 +455,8 @@ class CollateralController extends Controller
     {
         $this->assertBranchAccess($request, (int) $collateral->branch_id);
         $validated = $request->validate([
-            'loan_id' => ['required', 'integer'],
+            'loan_id' => ['required_without:financing_contract_id', 'nullable', 'integer'],
+            'financing_contract_id' => ['required_without:loan_id', 'nullable', 'integer'],
             'pledged_at' => ['nullable', 'date'],
         ]);
 
@@ -471,12 +474,31 @@ class CollateralController extends Controller
                 'This asset already secures an active financing contract.'
             );
 
-            $loan = Loan::whereKey($validated['loan_id'])->lockForUpdate()->firstOrFail();
-            abort_unless(in_array($loan->status, ['active', 'overdue'], true), 422, 'The financing contract is not eligible for collateral.');
-            abort_unless((int) $loan->branch_id === (int) $locked->branch_id, 422, 'The asset and financing contract must belong to the same branch.');
-            abort_unless((int) $loan->customer_id === (int) $locked->customer_id, 422, 'The asset owner must match the financing customer.');
+            // A pledge may secure an active legacy loan or a pre-release
+            // financing contract — the asset is locked before cash moves.
+            $financingContract = null;
+            if (! empty($validated['financing_contract_id'])) {
+                $financingContract = FinancingContract::whereKey($validated['financing_contract_id'])->lockForUpdate()->firstOrFail();
+                abort_unless(in_array($financingContract->status, ['pending_disbursement', 'purchased', 'ownership_verified', 'active'], true), 422, 'The financing contract is not eligible for collateral.');
+                abort_unless((int) $financingContract->organization_id === (int) $locked->organization_id, 422, 'The financing contract belongs to another organization.');
+                $loan = null;
+                $contractBranchId = (int) $financingContract->branch_id;
+                $contractCustomerId = (int) $financingContract->customer_id;
+                $financingAmount = (string) $financingContract->total_payable_amount;
+                $contractType = 'financing_contract';
+                $contractRef = $financingContract->reference;
+            } else {
+                $loan = Loan::whereKey($validated['loan_id'])->lockForUpdate()->firstOrFail();
+                abort_unless(in_array($loan->status, ['active', 'overdue'], true), 422, 'The financing contract is not eligible for collateral.');
+                $contractBranchId = (int) $loan->branch_id;
+                $contractCustomerId = (int) $loan->customer_id;
+                $financingAmount = (string) $loan->cached_outstanding;
+                $contractType = 'legacy_mfi_loan';
+                $contractRef = (string) $loan->id;
+            }
+            abort_unless($contractBranchId === (int) $locked->branch_id, 422, 'The asset and financing contract must belong to the same branch.');
+            abort_unless($contractCustomerId === (int) $locked->customer_id, 422, 'The asset owner must match the financing customer.');
 
-            $financingAmount = (string) $loan->cached_outstanding;
             $collateralValue = (string) $locked->assessed_value;
             $ltv = bccomp($collateralValue, '0', 2) === 1
                 ? bcdiv(bcmul($financingAmount, '100', 6), $collateralValue, 2)
@@ -492,9 +514,9 @@ class CollateralController extends Controller
                 'branch_id' => $locked->branch_id,
                 'collateral_asset_id' => $locked->id,
                 'customer_id' => $locked->customer_id,
-                'loan_id' => $loan->id,
-                'contract_type' => 'legacy_mfi_loan',
-                'contract_id' => (string) $loan->id,
+                'loan_id' => $loan?->id,
+                'contract_type' => $contractType,
+                'contract_id' => $contractRef,
                 'financing_amount' => $financingAmount,
                 'collateral_value' => $collateralValue,
                 'ltv_percent' => $ltv,
@@ -599,6 +621,7 @@ class CollateralController extends Controller
             'branch_id' => [$required, 'integer', Rule::exists('branches', 'id')->where('organization_id', $organizationId)],
             'customer_id' => [$required, 'integer', Rule::exists('customers', 'id')->where('organization_id', $organizationId)],
             'category' => [$required, Rule::in(['vehicle', 'real_estate', 'machinery', 'valuable', 'other'])],
+            'lien_status' => ['sometimes', Rule::in(['none', 'disclosed', 'discharged'])],
             'name' => [$required, 'string', 'min:3', 'max:200'],
             'owner_name' => ['nullable', 'string', 'max:200'],
             'estimated_value' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99'],

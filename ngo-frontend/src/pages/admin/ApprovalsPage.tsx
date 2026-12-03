@@ -42,12 +42,18 @@ export const ApprovalsPage: React.FC = () => {
       const [summary, result] = await Promise.all([
         api.financingApplications.summary(),
         api.financingApplications.list({
-          status: queueFilter === "all" ? undefined : queueFilter,
+          // "submitted" tab covers submitted + resubmitted; API takes a single status so fetch open items and filter client-side.
+          status: queueFilter === "under_review" ? "under_review" : undefined,
           branch_id: branchId || undefined,
           per_page: 50,
         }),
       ]);
-      setApplications((result.data || []).filter((a) => ["submitted", "resubmitted", "under_review"].includes(a.status)));
+      const allowed = queueFilter === "all"
+        ? ["submitted", "resubmitted", "under_review"]
+        : queueFilter === "submitted"
+          ? ["submitted", "resubmitted"]
+          : ["under_review"];
+      setApplications((result.data || []).filter((a) => allowed.includes(a.status)));
       setCounts({ awaiting: summary.data?.awaitingApproval ?? 0, review: summary.data?.underReview ?? 0 });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Approval queue unavailable.");

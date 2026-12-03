@@ -16,7 +16,9 @@ class CustomerResource extends JsonResource
             'nameBn' => $this->name_bn,
             'phone' => $this->phone,
             'alternatePhone' => $this->alternate_phone,
-            'nid' => $this->nid,
+            // NID is a sensitive identifier: only reviewer-level roles receive it
+            // in full; other operational consumers get a masked form.
+            'nid' => $this->maskedNid($request),
             'address' => $this->address,
             'branchId' => $this->branch_id,
             'branchName' => $this->relationLoaded('branch') ? $this->branch?->name : null,
@@ -31,5 +33,17 @@ class CustomerResource extends JsonResource
             'registeredAt' => $this->registered_at?->toIso8601String(),
             'createdAt' => $this->created_at?->toIso8601String(),
         ];
+    }
+
+    private function maskedNid(Request $request): ?string
+    {
+        if ($this->nid === null) {
+            return null;
+        }
+        if (in_array($request->user()?->role, ['admin', 'manager'], true)) {
+            return $this->nid;
+        }
+
+        return str_repeat('*', max(strlen($this->nid) - 3, 0)).substr($this->nid, -3);
     }
 }

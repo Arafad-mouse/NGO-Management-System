@@ -1,13 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { AppSidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { GlobalSearch } from "./GlobalSearch";
 import { ToastContainer } from "@/components/ui/toast-system";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { useAuthStore, useBranchStore } from "@/store";
 
 export const AppLayout: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Branch store resets to demo seed data on reload; refetch live branches once mounted.
+  useEffect(() => {
+    if (useAuthStore.getState().isLive) void useBranchStore.getState().fetchBranches();
+  }, []);
 
   return (
     <SidebarProvider>

@@ -38,21 +38,21 @@ class ProcessCollectionService
             }
         }
 
-        $customerId    = (int) $data['customer_id'];
-        $loanAmount    = number_format((float) ($data['loan_amount'] ?? 0), 2, '.', '');
+        $customerId = (int) $data['customer_id'];
+        $loanAmount = number_format((float) ($data['loan_amount'] ?? 0), 2, '.', '');
         $savingsAmount = number_format((float) ($data['savings_amount'] ?? 0), 2, '.', '');
         $paymentMethod = $data['payment_method'] ?? 'cash';
-        $paymentRef    = $data['payment_reference'] ?? null;
-        $collectionDate= $data['collection_date'] ?? Carbon::now('Asia/Dhaka')->format('Y-m-d');
-        $loanId        = isset($data['loan_id']) ? (int) $data['loan_id'] : null;
+        $paymentRef = $data['payment_reference'] ?? null;
+        $collectionDate = $data['collection_date'] ?? Carbon::now('Asia/Dhaka')->format('Y-m-d');
+        $loanId = isset($data['loan_id']) ? (int) $data['loan_id'] : null;
         $installmentId = isset($data['installment_id']) ? (int) $data['installment_id'] : null;
 
         // Invariant: At least one amount must be > 0
         $hasLoan = bccomp($loanAmount, '0.00', 2) > 0;
         $hasSavings = bccomp($savingsAmount, '0.00', 2) > 0;
 
-        if (!$hasLoan && !$hasSavings) {
-            throw new InvalidArgumentException("Collection must specify a loan installment payment or savings deposit greater than 0.00.");
+        if (! $hasLoan && ! $hasSavings) {
+            throw new InvalidArgumentException('Collection must specify a loan installment payment or savings deposit greater than 0.00.');
         }
 
         // 2. Atomic Transaction Block
@@ -135,31 +135,31 @@ class ProcessCollectionService
             $receiptNumber = ReceiptNumberService::generate(Carbon::parse($collectionDate));
 
             $collection = Collection::create([
-                'receipt_number'         => $receiptNumber,
-                'customer_id'            => $customer->id,
-                'branch_id'              => $branchId,
-                'staff_id'               => $staff->id,
-                'total_amount'           => $totalAmount,
-                'payment_method'         => $paymentMethod,
-                'payment_reference'      => $paymentRef,
-                'collection_date'        => $collectionDate,
-                'status'                 => 'completed',
-                'loan_balance_before'    => $loanBalanceBefore,
-                'loan_balance_after'     => null, // updated below
+                'receipt_number' => $receiptNumber,
+                'customer_id' => $customer->id,
+                'branch_id' => $branchId,
+                'staff_id' => $staff->id,
+                'total_amount' => $totalAmount,
+                'payment_method' => $paymentMethod,
+                'payment_reference' => $paymentRef,
+                'collection_date' => $collectionDate,
+                'status' => 'completed',
+                'loan_balance_before' => $loanBalanceBefore,
+                'loan_balance_after' => null, // updated below
                 'savings_balance_before' => $savingsBalanceBefore,
-                'savings_balance_after'  => null, // updated below
-                'idempotency_key'        => $idempotencyKey,
+                'savings_balance_after' => null, // updated below
+                'idempotency_key' => $idempotencyKey,
             ]);
 
             // 7. Process Loan Side (if applicable)
             if ($hasLoan && $loan && $installment) {
                 CollectionAllocation::create([
-                    'collection_id'       => $collection->id,
-                    'type'                => 'loan',
-                    'amount'              => $loanAmount,
-                    'loan_id'             => $loan->id,
+                    'collection_id' => $collection->id,
+                    'type' => 'loan',
+                    'amount' => $loanAmount,
+                    'loan_id' => $loan->id,
                     'loan_installment_id' => $installment->id,
-                    'savings_account_id'  => null,
+                    'savings_account_id' => null,
                 ]);
 
                 // Update installment state
@@ -182,6 +182,7 @@ class ProcessCollectionService
                 if (bccomp($newOutstanding, '0.00', 2) <= 0) {
                     $loan->status = 'completed';
                     $loan->cached_outstanding = '0.00';
+                    $loan->contract?->update(['status' => 'completed']);
                 }
 
                 $loan->save();
@@ -191,27 +192,27 @@ class ProcessCollectionService
             // 8. Process Savings Side (if applicable)
             if ($hasSavings && $savingsAccount) {
                 CollectionAllocation::create([
-                    'collection_id'       => $collection->id,
-                    'type'                => 'savings',
-                    'amount'              => $savingsAmount,
-                    'loan_id'             => null,
+                    'collection_id' => $collection->id,
+                    'type' => 'savings',
+                    'amount' => $savingsAmount,
+                    'loan_id' => null,
                     'loan_installment_id' => null,
-                    'savings_account_id'  => $savingsAccount->id,
+                    'savings_account_id' => $savingsAccount->id,
                 ]);
 
                 $newSavingsBalance = bcadd($savingsBalanceBefore, $savingsAmount, 2);
 
                 SavingsTransaction::create([
                     'savings_account_id' => $savingsAccount->id,
-                    'type'               => 'deposit',
-                    'amount'             => $savingsAmount,
-                    'balance_before'     => $savingsBalanceBefore,
-                    'balance_after'      => $newSavingsBalance,
-                    'reference_type'     => 'collection',
-                    'reference_id'       => $collection->id,
-                    'transaction_date'   => $collectionDate,
-                    'note'               => "Weekly savings deposit via receipt {$receiptNumber}",
-                    'created_by'         => $staff->id,
+                    'type' => 'deposit',
+                    'amount' => $savingsAmount,
+                    'balance_before' => $savingsBalanceBefore,
+                    'balance_after' => $newSavingsBalance,
+                    'reference_type' => 'collection',
+                    'reference_id' => $collection->id,
+                    'transaction_date' => $collectionDate,
+                    'note' => "Weekly savings deposit via receipt {$receiptNumber}",
+                    'created_by' => $staff->id,
                 ]);
 
                 $savingsAccount->cached_balance = $newSavingsBalance;
@@ -227,13 +228,16 @@ class ProcessCollectionService
             // 9b. Post GL journals (one balanced journal per financial event)
             $glMeta = [
                 'payment_type' => $paymentMethod,
-                'branch_id'    => $branchId,
-                'entry_date'   => $collectionDate,
-                'actor'        => $staff,
-                'memo'         => "Receipt {$receiptNumber}",
+                'branch_id' => $branchId,
+                'entry_date' => $collectionDate,
+                'actor' => $staff,
+                'memo' => "Receipt {$receiptNumber}",
             ];
             if ($hasLoan && $loan) {
-                PostingService::postEvent(PostingService::EVENT_LOAN_REPAYMENT, Collection::class, $collection->id, $loanAmount, $glMeta);
+                $repaymentEvent = ($loan->product ?? null) === 'murabaha'
+                    ? PostingService::EVENT_MURABAHA_REPAYMENT
+                    : PostingService::EVENT_LOAN_REPAYMENT;
+                PostingService::postEvent($repaymentEvent, Collection::class, $collection->id, $loanAmount, $glMeta);
 
                 // Recognize earned service charge proportional to total paid (no residue).
                 if (bccomp((string) $loan->total_payable_amount, '0', 2) > 0) {
@@ -241,7 +245,12 @@ class ProcessCollectionService
                     $target = bcmul((string) $loan->service_charge_amount, $ratio, 2);
                     $portion = bcsub($target, (string) $loan->cached_charge_recognized, 2);
                     if (bccomp($portion, '0', 2) > 0) {
-                        PostingService::postEvent(PostingService::EVENT_SERVICE_CHARGE_RECOGNITION, Collection::class, $collection->id, $portion, $glMeta);
+                        // Murabaha profit recognizes against Deferred Murabaha Profit /
+                        // Murabaha Income — never the conventional service-charge accounts.
+                        $recognitionEvent = ($loan->product ?? null) === 'murabaha'
+                            ? PostingService::EVENT_MURABAHA_PROFIT_RECOGNITION
+                            : PostingService::EVENT_SERVICE_CHARGE_RECOGNITION;
+                        PostingService::postEvent($recognitionEvent, Collection::class, $collection->id, $portion, $glMeta);
                         $loan->cached_charge_recognized = $target;
                         $loan->save();
                     }
@@ -253,18 +262,18 @@ class ProcessCollectionService
 
             // 10. Audit Log
             AuditLog::create([
-                'user_id'     => $staff->id,
-                'branch_id'   => $branchId,
-                'action'      => 'collection.created',
+                'user_id' => $staff->id,
+                'branch_id' => $branchId,
+                'action' => 'collection.created',
                 'entity_type' => Collection::class,
-                'entity_id'   => $collection->id,
-                'new_values'  => [
+                'entity_id' => $collection->id,
+                'new_values' => [
                     'receipt_number' => $receiptNumber,
-                    'total_amount'   => $totalAmount,
-                    'loan_amount'    => $loanAmount,
+                    'total_amount' => $totalAmount,
+                    'loan_amount' => $loanAmount,
                     'savings_amount' => $savingsAmount,
                 ],
-                'created_at'  => Carbon::now('Asia/Dhaka'),
+                'created_at' => Carbon::now('Asia/Dhaka'),
             ]);
 
             return $collection->load(['customer', 'branch', 'staff', 'allocations.loan', 'allocations.installment', 'allocations.savingsAccount']);

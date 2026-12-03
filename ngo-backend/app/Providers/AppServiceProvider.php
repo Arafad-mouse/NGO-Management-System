@@ -6,8 +6,10 @@ use App\Models\User;
 use App\Support\OrganizationContext;
 use Clerk\Backend\Helpers\Jwks\AuthenticateRequest;
 use Clerk\Backend\Helpers\Jwks\AuthenticateRequestOptions;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +30,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Transaction-local tenant context: SET LOCAL semantics mean pooled
+        // connections can never leak a tenant across checkouts.
+        Event::listen(
+            TransactionBeginning::class,
+            function (TransactionBeginning $event): void {
+                if ($event->connection->getDriverName() !== 'pgsql') {
+                    return;
+                }
+                $tenantId = app(OrganizationContext::class)->id();
+                $event->connection->statement('SELECT set_config(\'app.tenant_id\', ?, true)', [(string) ($tenantId ?? '')]);
+            }
+        );
+
         Auth::viaRequest('clerk', function (Request $request): ?User {
             $secretKey = config('services.clerk.secret_key');
             $jwtKey = $secretKey ? null : config('services.clerk.jwt_key');
@@ -44,12 +59,24 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
+                // The SDK validates azp itself, so loopback relaxation must happen
+                // before verification: read the unverified payload only to widen the
+                // party list — signature and expiry checks stay with the SDK.
+                $effectiveParties = $authorizedParties;
+                if (! app()->environment('production')) {
+                    $rawClaims = $this->unverifiedJwtPayload($request->bearerToken());
+                    $rawAzp = is_array($rawClaims) ? ($rawClaims['azp'] ?? null) : null;
+                    if (is_string($rawAzp) && in_array(parse_url($rawAzp, PHP_URL_HOST), ['localhost', '127.0.0.1', '[::1]'], true)) {
+                        $effectiveParties = array_values(array_unique([...$authorizedParties, $rawAzp]));
+                    }
+                }
+
                 $state = AuthenticateRequest::authenticateRequest(
                     $request,
                     new AuthenticateRequestOptions(
                         secretKey: $secretKey,
                         jwtKey: $jwtKey,
-                        authorizedParties: $authorizedParties,
+                        authorizedParties: $effectiveParties,
                         acceptsToken: ['session_token'],
                     )
                 );
@@ -74,7 +101,7 @@ class AppServiceProvider extends ServiceProvider
                 || ! is_string($tokenIssuer)
                 || ! hash_equals($issuer, $tokenIssuer)
                 || ! is_string($authorizedParty)
-                || ! in_array($authorizedParty, $authorizedParties, true)
+                || ! $this->isAuthorizedParty($authorizedParty, $authorizedParties)
             ) {
                 return null;
             }
@@ -94,10 +121,6 @@ class AppServiceProvider extends ServiceProvider
                 $email = $profile['email'] ?? (is_string($claims->email ?? null) ? $claims->email : null);
                 $phone = $profile['phone'] ?? (is_string($claims->phone_number ?? null) ? $claims->phone_number : null);
                 $name = $profile['name'] ?? (is_string($claims->name ?? null) ? $claims->name : null);
-
-                if (! $user && is_string($email)) {
-                    $user = tap(User::where('email', $email)->first(), fn (?User $existing) => $existing?->update(['clerk_user_id' => $clerkUserId]));
-                }
 
                 if ($user) {
                     $dirty = [];
@@ -128,6 +151,44 @@ class AppServiceProvider extends ServiceProvider
 
             return $user?->status === 'active' ? $user : null;
         });
+    }
+
+    /**
+     * Base64url-decodes a JWT payload without verifying it — used ONLY to read
+     * azp for the loopback party widening above; trust is never derived from this.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function unverifiedJwtPayload(?string $token): ?array
+    {
+        if (! is_string($token)) {
+            return null;
+        }
+        $parts = explode('.', $token);
+        if (count($parts) !== 3) {
+            return null;
+        }
+        $decoded = base64_decode(strtr($parts[1], '-_', '+/'), true);
+
+        return $decoded === false ? null : (json_decode($decoded, true) ?: null);
+    }
+
+    /**
+     * Production accepts only the configured parties. Outside production,
+     * loopback origins on any port are also accepted — dev servers and preview
+     * proxies rotate ports constantly, and pinning them in .env is whack-a-mole.
+     */
+    private function isAuthorizedParty(string $party, array $authorizedParties): bool
+    {
+        if (in_array($party, $authorizedParties, true)) {
+            return true;
+        }
+        if (app()->environment('production')) {
+            return false;
+        }
+        $host = parse_url($party, PHP_URL_HOST);
+
+        return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
     }
 
     /**

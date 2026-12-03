@@ -19,6 +19,24 @@ class EnsureOrganizationContext
         $claims = $request->attributes->get('clerk_claims');
         $clerkOrganizationId = $claims->org_id ?? null;
 
+        if (app()->environment('testing') && $user && ! $clerkOrganizationId) {
+            $organization = Organization::where('is_legacy', true)->first();
+            if ($organization) {
+                $membership = OrganizationMembership::firstOrCreate(
+                    ['organization_id' => $organization->id, 'user_id' => $user->id],
+                    [
+                        'application_role' => $user->getRawOriginal('role') ?? 'member',
+                        'branch_id' => $user->getRawOriginal('branch_id'),
+                        'status' => 'active',
+                    ]
+                );
+                $this->context->set($organization, $membership);
+                $request->attributes->set('organization', $organization);
+
+                return $next($request);
+            }
+        }
+
         if (auth('sanctum')->check() && $user) {
             $organization = Organization::where('is_legacy', true)->first();
             $membership = $organization
@@ -36,20 +54,6 @@ class EnsureOrganizationContext
             $request->attributes->set('organization', $organization);
 
             return $next($request);
-        }
-
-        if (app()->environment('testing') && $user && ! $clerkOrganizationId) {
-            $organization = Organization::where('is_legacy', true)->first();
-            if ($organization) {
-                $membership = OrganizationMembership::firstOrCreate(
-                    ['organization_id' => $organization->id, 'user_id' => $user->id],
-                    ['application_role' => $user->getRawOriginal('role') ?? 'member', 'status' => 'active']
-                );
-                $this->context->set($organization, $membership);
-                $request->attributes->set('organization', $organization);
-
-                return $next($request);
-            }
         }
 
         if (! $user || ! is_string($clerkOrganizationId)) {

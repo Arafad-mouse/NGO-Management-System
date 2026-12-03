@@ -113,7 +113,7 @@ class StaffController extends Controller
             'joined_at' => now(),
         ]);
         $staff->load([
-            'organizationMemberships' => fn (Builder $membership): Builder => $membership
+            'organizationMemberships' => fn (Relation $membership): Relation => $membership
                 ->where('organization_id', $organizationId)
                 ->where('status', 'active')
                 ->with('branch'),
@@ -190,7 +190,7 @@ class StaffController extends Controller
         $staff->update($validated);
         $staff->currentOrganizationMembership()->update($membershipUpdates);
         $staff->load([
-            'organizationMemberships' => fn (Builder $membership): Builder => $membership
+            'organizationMemberships' => fn (Relation $membership): Relation => $membership
                 ->where('organization_id', $organizationId)
                 ->whereIn('status', ['active', 'suspended'])
                 ->with('branch'),
@@ -219,7 +219,7 @@ class StaffController extends Controller
                 ->whereIn('status', ['active', 'suspended'])
                 ->whereIn('application_role', ['owner', 'admin', 'manager', 'staff', 'member']))
             ->with(array_merge($with, [
-                'organizationMemberships' => fn (Builder $membership): Builder => $membership
+                'organizationMemberships' => fn (Relation $membership): Relation => $membership
                     ->where('organization_id', $organizationId)
                     ->whereIn('status', ['active', 'suspended'])
                     ->with('branch'),

@@ -147,14 +147,14 @@ export const LoansPage: React.FC = () => {
 
   return (
     <ErrorBoundary fallbackTitle="Loan Portfolio Render Error">
-    <div className="space-y-6 animate-fade-in pb-16">
+    <div className="min-h-full space-y-6 bg-white p-4 animate-fade-in sm:p-6 dark:bg-slate-950">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display text-[32px] font-semibold leading-[1.1] tracking-normal text-rayah-black dark:text-white">
             Loan Portfolio
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="mt-1 text-sm font-medium leading-[1.25] text-rayah-gray-20 dark:text-slate-400">
             Track microfinance credit disbursements, active weekly installments, and recovery health.
           </p>
         </div>
@@ -164,54 +164,66 @@ export const LoansPage: React.FC = () => {
             setWizardStep(1);
             setIsCreateModalOpen(true);
           }}
-          className="gap-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold shadow-xs"
+          className="gap-2 rounded-xl bg-accent-300 font-semibold text-rayah-black shadow-rayah-1 hover:bg-accent-100 dark:text-rayah-black"
         >
           <Plus className="h-4 w-4" />
-          + Disburse New Loan
+          Disburse New Loan
         </Button>
       </div>
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Active Loans</span>
-          <div className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-            {activeLoansCount}
+      <div className="flex flex-wrap gap-4">
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Active Loans</span>
+            <span className="rounded-full bg-accent-300 px-2 py-0.5 text-[13px] leading-[18px] text-black">Weekly</span>
           </div>
-          <span className="text-[10px] text-brand-700 dark:text-brand-400 font-medium">
-            Running Weekly Cycles
-          </span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[30px] leading-9 text-black dark:text-white">{activeLoansCount}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Running weekly cycles</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Total Outstanding</span>
-          <div className="text-2xl font-bold text-slate-900 dark:text-white financial-value mt-0.5">
-            {formatCurrency(totalOutstanding)}
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Total Outstanding</span>
           </div>
-          <span className="text-[10px] text-amber-600 font-medium">Principal & Return</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="financial-value text-[30px] leading-9 text-black dark:text-white">{formatCurrency(totalOutstanding)}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Principal & return</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Total Disbursed</span>
-          <div className="text-2xl font-bold text-brand-800 dark:text-brand-300 financial-value mt-0.5">
-            {formatCurrency(totalDisbursed)}
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Total Disbursed</span>
           </div>
-          <span className="text-[10px] text-slate-400">Total Portfolio Value</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="financial-value text-[30px] leading-9 text-brand-800 dark:text-brand-300">{formatCurrency(totalDisbursed)}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Total portfolio value</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Total Recovered</span>
-          <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 financial-value mt-0.5">
-            {formatCurrency(totalRepaid)}
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Total Recovered</span>
+            <span className="rounded-full bg-accent-300 px-2 py-0.5 text-[13px] leading-[18px] text-black">
+              {totalDisbursed > 0 ? Math.round((totalRepaid / (totalDisbursed * 1.1)) * 100) : 0}%
+            </span>
           </div>
-          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
-            {totalDisbursed > 0 ? Math.round((totalRepaid / (totalDisbursed * 1.1)) * 100) : 0}% Portfolio Recovery
-          </span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="financial-value text-[30px] leading-9 text-accent-600 dark:text-accent-300">{formatCurrency(totalRepaid)}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Portfolio recovery</span>
+          </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <Card className="rounded-2xl p-4">
+      <Card className="rounded-2xl border-rayah-line bg-rayah-white p-4 shadow-rayah-1 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="w-full sm:w-80">
             <Input
@@ -227,10 +239,10 @@ export const LoansPage: React.FC = () => {
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition-all cursor-pointer ${
                   statusFilter === st
-                    ? "bg-brand-700 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-accent-300 text-rayah-black shadow-rayah-1 dark:text-rayah-black"
+                    : "bg-rayah-bg text-rayah-gray-20 hover:bg-brand-100 hover:text-brand-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 }`}
               >
                 {st}
@@ -241,11 +253,11 @@ export const LoansPage: React.FC = () => {
       </Card>
 
       {/* Loans Table */}
-      <Card className="rounded-2xl overflow-hidden shadow-xs">
+      <Card className="overflow-hidden rounded-2xl border-rayah-line bg-rayah-white shadow-rayah-1 dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/50 text-slate-500 text-[11px] uppercase tracking-wider text-left">
+              <tr className="border-b border-rayah-line bg-brand-50/70 text-left text-[11px] uppercase tracking-[0.08em] text-rayah-gray-20 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                 <th className="py-3 px-4 font-semibold">Loan ID</th>
                 <th className="py-3 px-4 font-semibold">Borrower Member</th>
                 <th className="py-3 px-4 font-semibold">Principal</th>
@@ -257,7 +269,7 @@ export const LoansPage: React.FC = () => {
                 <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-rayah-line dark:divide-slate-800">
               {filteredLoans.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-2">
@@ -279,7 +291,7 @@ export const LoansPage: React.FC = () => {
                 filteredLoans.map((loan) => {
                   const cust = customers.find((c) => c.id === loan.customerId);
                   return (
-                    <tr key={loan.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                    <tr key={loan.id} className="transition-colors hover:bg-brand-50/70 dark:hover:bg-slate-800/40">
                       <td className="py-3 px-4 font-mono font-bold text-brand-800 dark:text-brand-300">
                         {loan.loanId}
                       </td>
@@ -333,7 +345,7 @@ export const LoansPage: React.FC = () => {
                               setSelectedLoanForEdit(loan);
                               setEditLoanPurpose(loan.purpose || "");
                             }}
-                            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-800 text-slate-500 cursor-pointer"
+                            className="cursor-pointer rounded-lg border border-rayah-line p-1.5 text-rayah-gray-20 hover:bg-brand-50 dark:border-slate-800 dark:hover:bg-slate-800"
                             title="Edit Loan Notes & Purpose"
                           >
                             <Edit2 className="h-3.5 w-3.5" />

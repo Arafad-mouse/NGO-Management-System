@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class FinancingApplication extends Model
 {
@@ -83,5 +84,10 @@ class FinancingApplication extends Model
     public function decisions(): HasMany
     {
         return $this->hasMany(FinancingApplicationDecision::class)->latest('created_at');
+    }
+
+    public function contract(): HasOne
+    {
+        return $this->hasOne(FinancingContract::class, 'financing_application_id');
     }
 }

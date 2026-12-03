@@ -237,6 +237,97 @@ class ClerkOrganizationAuthTest extends TestCase
     /**
      * @param  array<string, mixed>  $overrides
      */
+    public function test_organization_sync_rejects_unauthenticated_requests(): void
+    {
+        config([
+            'services.clerk.secret_key' => null,
+            'services.clerk.jwt_key' => null,
+        ]);
+
+        $this->postJson('/api/v1/organizations/synchronize', ['name' => 'No Auth'])
+            ->assertUnauthorized();
+    }
+
+    public function test_loopback_authorized_party_accepted_outside_production(): void
+    {
+        // Preview proxies and dev servers rotate loopback ports constantly —
+        // pinning each in authorized_parties is whack-a-mole, so non-production
+        // accepts any loopback origin even when it is not in the configured list.
+        User::factory()->create(['clerk_user_id' => 'user_test', 'status' => 'active']);
+        $token = $this->signedSessionToken([
+            'sub' => 'user_test',
+            'azp' => 'http://127.0.0.1:49969',
+        ]);
+
+        $this->withToken($token)->getJson('/api/v1/auth/me')->assertSuccessful();
+    }
+
+    public function test_unknown_external_authorized_party_is_rejected(): void
+    {
+        User::factory()->create(['clerk_user_id' => 'user_test', 'status' => 'active']);
+        $token = $this->signedSessionToken([
+            'sub' => 'user_test',
+            'azp' => 'https://attacker-controlled.example.com',
+        ]);
+
+        $this->withToken($token)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_organization_sync_provisions_membership_for_authenticated_admin(): void
+    {
+        $user = User::factory()->create(['clerk_user_id' => 'user_sync_new', 'status' => 'active']);
+        $token = $this->signedSessionToken([
+            'sub' => 'user_sync_new',
+            'org_id' => 'org_sync_new',
+            'org_role' => 'org:admin',
+        ]);
+
+        $response = $this->withToken($token)
+            ->postJson('/api/v1/organizations/synchronize', ['name' => 'Sync Test Org']);
+
+        $response->assertSuccessful();
+        $this->assertDatabaseHas('organizations', ['clerk_organization_id' => 'org_sync_new']);
+        $this->assertDatabaseHas('organization_memberships', [
+            'user_id' => $user->id,
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_loopback_authorized_party_rejected_in_production(): void
+    {
+        // Force the production environment: the dev loopback relaxation must be
+        // completely disabled — neither unconfigured loopback nor external origins
+        // may authenticate unless explicitly present in authorized_parties.
+        $this->app['env'] = 'production';
+        User::factory()->create(['clerk_user_id' => 'user_test', 'status' => 'active']);
+
+        $loopbackToken = $this->signedSessionToken([
+            'sub' => 'user_test',
+            'azp' => 'http://127.0.0.1:49969',
+        ]);
+        $this->withToken($loopbackToken)->getJson('/api/v1/auth/me')->assertUnauthorized();
+
+        $externalToken = $this->signedSessionToken([
+            'sub' => 'user_test',
+            'azp' => 'https://attacker-controlled.example.com',
+        ]);
+        $this->withToken($externalToken)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_configured_loopback_party_still_accepted_in_production(): void
+    {
+        // Control proof for the production test: an explicitly configured party
+        // remains valid even in production — the rejection above is about the
+        // relaxation being off, not about loopback itself being banned.
+        $this->app['env'] = 'production';
+        User::factory()->create(['clerk_user_id' => 'user_test', 'status' => 'active']);
+        $token = $this->signedSessionToken(['sub' => 'user_test']); // default azp is the configured http://localhost:5173
+
+        // 403 (not 401) is the proof: authentication passed the clerk guard,
+        // then the organization middleware correctly denied the org-less token.
+        $this->withToken($token)->getJson('/api/v1/auth/me')->assertForbidden();
+    }
+
     private function signedSessionToken(array $overrides = []): string
     {
         $privateKey = openssl_pkey_new([

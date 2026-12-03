@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Organization;
+use App\Services\AccountingProvisioningService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,7 @@ return new class extends Migration
     {
         Schema::table('organizations', function (Blueprint $table): void {
             $table->string('accounting_status', 24)->default('pending')->index();
+            $table->string('primary_currency', 5)->nullable()->change();
         });
 
         Schema::create('journals', function (Blueprint $table): void {
@@ -43,6 +46,10 @@ return new class extends Migration
         Schema::table('accounting_periods', function (Blueprint $table): void {
             $table->dropUnique('accounting_periods_name_unique');
         });
+        $this->assertNoDuplicates('account_mappings', ['organization_id', 'event', 'payment_type']);
+        $this->assertNoDuplicates('chart_of_accounts', ['organization_id', 'code']);
+        $this->assertNoDuplicates('accounting_periods', ['organization_id', 'name']);
+        $this->assertNoDuplicates('journal_entries', ['organization_id', 'source_type', 'source_id', 'event']);
         Schema::table('account_mappings', function (Blueprint $table): void {
             $table->unique(['organization_id', 'event', 'payment_type']);
         });
@@ -60,9 +67,31 @@ return new class extends Migration
             DB::unprepared('DROP TRIGGER IF EXISTS trg_journal_entries_guard ON journal_entries');
         }
 
-        $provisioning = app(\App\Services\AccountingProvisioningService::class);
+        $provisioning = app(AccountingProvisioningService::class);
         foreach (DB::table('organizations')->orderBy('id')->pluck('id') as $organizationId) {
-            $provisioning->provision(\App\Models\Organization::findOrFail($organizationId));
+            $provisioning->provision(Organization::findOrFail($organizationId));
+        }
+        $this->assertNoDuplicates('journal_entries', ['organization_id', 'journal_id', 'journal_number']);
+
+        foreach (['branches', 'chart_of_accounts', 'accounting_periods', 'account_mappings', 'journal_entries', 'journal_lines', 'fx_rates'] as $tableName) {
+            if (DB::table($tableName)->whereNull('organization_id')->exists()) {
+                throw new RuntimeException("Tenant accounting collision report: {$tableName} still has rows without an organization.");
+            }
+        }
+        Schema::table('organizations', function (Blueprint $table): void {
+            $table->string('primary_currency', 5)->default('SLSH')->nullable(false)->change();
+            $table->foreign('primary_currency')->references('code')->on('currencies')->restrictOnDelete();
+        });
+        Schema::table('account_mappings', function (Blueprint $table): void {
+            $table->unsignedBigInteger('journal_id')->nullable(false)->change();
+        });
+        Schema::table('journal_entries', function (Blueprint $table): void {
+            $table->unsignedBigInteger('journal_id')->nullable(false)->change();
+        });
+        foreach (['branches', 'chart_of_accounts', 'accounting_periods', 'account_mappings', 'journal_entries', 'journal_lines', 'fx_rates'] as $tableName) {
+            Schema::table($tableName, function (Blueprint $table): void {
+                $table->unsignedBigInteger('organization_id')->nullable(false)->change();
+            });
         }
 
         Schema::table('chart_of_accounts', function (Blueprint $table): void {
@@ -87,11 +116,26 @@ return new class extends Migration
             $table->foreign(['organization_id', 'journal_id'], 'account_mappings_tenant_journal_fk')
                 ->references(['organization_id', 'id'])->on('journals')->restrictOnDelete();
         });
+        Schema::table('chart_of_accounts', function (Blueprint $table): void {
+            $table->foreign(['organization_id', 'parent_id'], 'chart_accounts_tenant_parent_fk')
+                ->references(['organization_id', 'id'])->on('chart_of_accounts')->restrictOnDelete();
+        });
+        Schema::table('branches', function (Blueprint $table): void {
+            $table->unique(['organization_id', 'id']);
+        });
+        Schema::table('journal_entries', function (Blueprint $table): void {
+            $table->foreign(['organization_id', 'reverses_id'], 'journal_entries_tenant_reversal_fk')
+                ->references(['organization_id', 'id'])->on('journal_entries')->restrictOnDelete();
+            $table->foreign(['organization_id', 'branch_id'], 'journal_entries_tenant_branch_fk')
+                ->references(['organization_id', 'id'])->on('branches')->restrictOnDelete();
+        });
         Schema::table('journal_lines', function (Blueprint $table): void {
             $table->foreign(['organization_id', 'journal_entry_id'], 'journal_lines_tenant_entry_fk')
                 ->references(['organization_id', 'id'])->on('journal_entries')->restrictOnDelete();
             $table->foreign(['organization_id', 'account_id'], 'journal_lines_tenant_account_fk')
                 ->references(['organization_id', 'id'])->on('chart_of_accounts')->restrictOnDelete();
+            $table->foreign(['organization_id', 'branch_id'], 'journal_lines_tenant_branch_fk')
+                ->references(['organization_id', 'id'])->on('branches')->restrictOnDelete();
         });
 
         if (DB::getDriverName() === 'pgsql') {
@@ -117,11 +161,6 @@ CREATE TRIGGER trg_journal_tenant_fields_guard
 SQL);
         }
 
-        foreach (['chart_of_accounts', 'accounting_periods', 'account_mappings', 'journal_entries', 'journal_lines', 'fx_rates'] as $tableName) {
-            if (DB::table($tableName)->whereNull('organization_id')->exists()) {
-                throw new RuntimeException("Tenant migration collision report: {$tableName} still has rows without an organization.");
-            }
-        }
     }
 
     /**
@@ -130,5 +169,27 @@ SQL);
     public function down(): void
     {
         throw new RuntimeException('Tenant accounting constraints cannot be safely reverted after organization provisioning.');
+    }
+
+    private function assertNoDuplicates(string $table, array $columns): void
+    {
+        $query = DB::table($table)
+            ->select($columns)
+            ->selectRaw('COUNT(*) as duplicate_count')
+            ->groupBy($columns)
+            ->havingRaw('COUNT(*) > 1');
+
+        foreach (['source_type', 'source_id'] as $nullableSourceColumn) {
+            if (in_array($nullableSourceColumn, $columns, true)) {
+                $query->whereNotNull($nullableSourceColumn);
+            }
+        }
+        $duplicates = $query->limit(20)->get();
+
+        if ($duplicates->isNotEmpty()) {
+            throw new RuntimeException(
+                "Tenant accounting collision report for {$table}: ".$duplicates->toJson()
+            );
+        }
     }
 };

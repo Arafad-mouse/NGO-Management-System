@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Loan;
+use App\Models\Organization;
+use App\Models\OrganizationMembership;
 use App\Models\SavingsAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,17 +18,29 @@ class AuthorizationTest extends TestCase
     use RefreshDatabase;
 
     protected Branch $branchA;
+
     protected Branch $branchB;
+
     protected User $admin;
+
     protected User $manager;
+
     protected User $staffA;
+
     protected User $staffB;
+
     protected User $customerUser;
+
     protected Customer $customerA;
+
     protected Customer $customerB;
+
     protected SavingsAccount $savingsA;
+
     protected SavingsAccount $savingsB;
+
     protected Loan $loanA;
+
     protected Loan $loanB;
 
     protected function setUp(): void
@@ -37,16 +50,32 @@ class AuthorizationTest extends TestCase
         $this->branchA = Branch::create(['code' => 'BR-A', 'name' => 'Branch A', 'address' => 'Addr A', 'phone' => '01', 'status' => 'active']);
         $this->branchB = Branch::create(['code' => 'BR-B', 'name' => 'Branch B', 'address' => 'Addr B', 'phone' => '02', 'status' => 'active']);
 
-        $mkUser = fn(string $role, ?int $branchId, string $phone, string $name) => User::create([
+        $mkUser = fn (string $role, ?int $branchId, string $phone, string $name) => User::create([
             'name' => $name, 'email' => null, 'phone' => $phone, 'password' => bcrypt('password'),
             'branch_id' => $branchId, 'role' => $role, 'status' => 'active',
         ]);
 
-        $this->admin        = $mkUser('admin', $this->branchA->id, '0111', 'Admin');
-        $this->manager      = $mkUser('manager', $this->branchB->id, '0122', 'Manager B');
-        $this->staffA       = $mkUser('staff', $this->branchA->id, '0133', 'Staff A');
-        $this->staffB       = $mkUser('staff', $this->branchB->id, '0144', 'Staff B');
+        $this->admin = $mkUser('admin', $this->branchA->id, '0111', 'Admin');
+        $this->manager = $mkUser('manager', $this->branchB->id, '0122', 'Manager B');
+        $this->staffA = $mkUser('staff', $this->branchA->id, '0133', 'Staff A');
+        $this->staffB = $mkUser('staff', $this->branchB->id, '0144', 'Staff B');
         $this->customerUser = $mkUser('customer', null, '0155', 'Member One');
+        $organization = Organization::where('is_legacy', true)->firstOrFail();
+        foreach ([
+            [$this->admin, 'owner', $this->branchA->id],
+            [$this->manager, 'manager', $this->branchB->id],
+            [$this->staffA, 'staff', $this->branchA->id],
+            [$this->staffB, 'staff', $this->branchB->id],
+            [$this->customerUser, 'customer', null],
+        ] as [$user, $applicationRole, $branchId]) {
+            OrganizationMembership::create([
+                'organization_id' => $organization->id,
+                'user_id' => $user->id,
+                'application_role' => $applicationRole,
+                'branch_id' => $branchId,
+                'status' => 'active',
+            ]);
+        }
 
         $this->customerA = Customer::create([
             'customer_code' => 'CUS-A1', 'name' => 'Member One', 'phone' => '0155', 'nid' => 'NID-A1',
@@ -60,7 +89,7 @@ class AuthorizationTest extends TestCase
             'status' => 'active',
         ]);
 
-        $mkSavings = fn(Customer $c, string $code) => SavingsAccount::create([
+        $mkSavings = fn (Customer $c, string $code) => SavingsAccount::create([
             'customer_id' => $c->id, 'branch_id' => $c->branch_id, 'account_number' => $code,
             'cached_balance' => 1000.00, 'status' => 'active',
         ]);
@@ -68,7 +97,7 @@ class AuthorizationTest extends TestCase
         $this->savingsA = $mkSavings($this->customerA, 'SAV-A1');
         $this->savingsB = $mkSavings($this->customerB, 'SAV-B1');
 
-        $mkLoan = fn(Customer $c, User $staff, string $num) => Loan::create([
+        $mkLoan = fn (Customer $c, User $staff, string $num) => Loan::create([
             'loan_number' => $num, 'customer_id' => $c->id, 'branch_id' => $c->branch_id,
             'staff_id' => $staff->id, 'principal_amount' => 10000, 'service_charge_amount' => 1000,
             'total_payable_amount' => 11000, 'installment_amount' => 220, 'number_of_installments' => 50,

@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -89,7 +90,7 @@ class CustomerController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:100',
             'name_bn' => 'nullable|string|max:100',
-            'phone' => 'sometimes|required|string|max:30|unique:customers,phone,'.$customer->id,
+            'phone' => ['sometimes', 'required', 'string', 'max:30', Rule::unique('customers', 'phone')->where('organization_id', $customer->organization_id)->ignore($customer->id)],
             'alternate_phone' => 'nullable|string|max:30',
             'address' => 'sometimes|required|string',
             'occupation' => 'nullable|string|max:100',

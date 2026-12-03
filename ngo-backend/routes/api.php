@@ -1,13 +1,16 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ArrearsController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\ClerkWebhookController;
 use App\Http\Controllers\Api\V1\CollateralController;
 use App\Http\Controllers\Api\V1\CollectionController;
+use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\CustomerRegistrationController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DisbursementController;
 use App\Http\Controllers\Api\V1\DueController;
 use App\Http\Controllers\Api\V1\FinancingApplicationController;
 use App\Http\Controllers\Api\V1\GlController;
@@ -18,6 +21,7 @@ use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReversalRequestController;
 use App\Http\Controllers\Api\V1\SavingsController;
+use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\StaffController;
 use Illuminate\Support\Facades\Route;
@@ -125,6 +129,28 @@ Route::prefix('v1')->group(function () {
             // Due Installments Recovery Queue
             Route::get('/installments/due', [DueController::class, 'index']);
 
+            // Operations: disbursements, contracts, schedules, arrears
+            Route::get('/disbursements', [DisbursementController::class, 'index']);
+            Route::get('/disbursements/summary', [DisbursementController::class, 'summary']);
+            Route::post('/disbursements', [DisbursementController::class, 'store']);
+            Route::get('/disbursements/{id}', [DisbursementController::class, 'show']);
+            Route::post('/disbursements/{id}/authorize', [DisbursementController::class, 'authorize']);
+            Route::post('/disbursements/{id}/execute', [DisbursementController::class, 'execute']);
+            Route::post('/disbursements/{id}/fail', [DisbursementController::class, 'fail']);
+            Route::post('/disbursements/{id}/cancel', [DisbursementController::class, 'cancel']);
+            Route::get('/contracts', [ContractController::class, 'index']);
+            Route::get('/contracts/{id}', [ContractController::class, 'show']);
+            Route::patch('/contracts/{id}/murabaha/procurement', [ContractController::class, 'updateMurabahaProcurement']);
+            Route::post('/contracts/{id}/murabaha/evidence', [ContractController::class, 'uploadMurabahaEvidence']);
+            Route::post('/contracts/{id}/murabaha/verify-ownership', [ContractController::class, 'verifyMurabahaOwnership']);
+            Route::post('/contracts/{id}/murabaha/execute-sale', [ContractController::class, 'executeMurabahaSale']);
+            Route::get('/schedules', [ScheduleController::class, 'index']);
+            Route::get('/schedules/summary', [ScheduleController::class, 'summary']);
+            Route::get('/arrears', [ArrearsController::class, 'index']);
+            Route::get('/arrears/summary', [ArrearsController::class, 'summary']);
+            Route::get('/loans/{loanId}/recovery-activities', [ArrearsController::class, 'activities']);
+            Route::post('/loans/{loanId}/recovery-activities', [ArrearsController::class, 'storeActivity']);
+
             // Collections
             Route::post('/collections', [CollectionController::class, 'store']);
             Route::post('/collections/{id}/reverse', [CollectionController::class, 'reverse']);
@@ -137,6 +163,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/gl/accounts', [GlController::class, 'accounts']);
             Route::get('/gl/journals', [GlController::class, 'journals']);
             Route::get('/gl/journals/{id}', [GlController::class, 'journal']);
+            Route::get('/gl/periods', [GlController::class, 'periods']);
+            Route::get('/gl/periods/{id}/close-readiness', [GlController::class, 'closeReadiness']);
             Route::post('/gl/journals/{id}/reverse', [GlController::class, 'reverseJournal']);
 
             // Reversal maker-checker queue
@@ -177,6 +205,17 @@ Route::prefix('v1')->group(function () {
                 Route::put('/staff/{id}', [StaffController::class, 'update']);
                 Route::post('/reversal-requests/{id}/approve', [ReversalRequestController::class, 'approve']);
                 Route::post('/reversal-requests/{id}/reject', [ReversalRequestController::class, 'reject']);
+
+                // Manual journal lifecycle: maker drafts + submits; a different
+                // designated checker approves or rejects (enforced in PostingService).
+                Route::post('/gl/journals', [GlController::class, 'storeJournal']);
+                Route::put('/gl/journals/{id}', [GlController::class, 'updateJournal']);
+                Route::post('/gl/journals/{id}/submit', [GlController::class, 'submitJournal']);
+                Route::post('/gl/journals/{id}/approve', [GlController::class, 'approveJournal']);
+                Route::post('/gl/journals/{id}/reject', [GlController::class, 'rejectJournal']);
+                Route::post('/gl/periods/{id}/close', [GlController::class, 'closePeriod']);
+                Route::post('/gl/periods/{id}/reopen', [GlController::class, 'reopenPeriod']);
+                Route::post('/gl/periods/{id}/lock', [GlController::class, 'lockPeriod']);
             });
 
             // Branches, org settings & GL writes: admin only
@@ -185,7 +224,6 @@ Route::prefix('v1')->group(function () {
                 Route::post('/branches', [BranchController::class, 'store']);
                 Route::put('/branches/{id}', [BranchController::class, 'update']);
                 Route::post('/gl/accounts', [GlController::class, 'storeAccount']);
-                Route::post('/gl/journals', [GlController::class, 'storeJournal']);
             });
         });
     });
