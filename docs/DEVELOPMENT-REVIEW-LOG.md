@@ -7,6 +7,52 @@ Reviewer guidance: distinguish implemented vs planned. Flag anything claimed wit
 
 ---
 
+## Entry 002 — 2026-12-03 — Agent 01: Genuine Murabaha lifecycle + release security gates + accounting hardening
+
+**Source ref:** branch `agent-01/murabaha-lifecycle` — PR review status: **AWAITING_CHATGPT_REVIEW**
+
+### Implemented (claimed, with evidence location)
+
+**Genuine Murabaha lifecycle** — replaces the prior cash-loan-shaped disbursement:
+- `murabaha_procurements` table: supplier, invoice, purchase cost, settlement reference, ownership/possession evidence (JSON document maps), verification metadata. Born with FORCE RLS tenant policy.
+- Supplier settlement at disbursement execution — cash moves to the supplier, never the customer; `Dr Murabaha Inventory / Cr Cash` (`murabaha_asset_purchase` event).
+- Ownership + possession verification gate (`MurabahaLifecycleService::verifyOwnership`) — evidence required; verifier ≠ purchase recorder (maker-checker).
+- Sale execution (`executeSale`) blocked until ownership verified; freezes contract price into receivable; `Dr Murabaha Receivables / Cr Inventory` (cost) + `Dr Murabaha Receivables / Cr Deferred Murabaha Profit` (profit) as two configurable two-leg events.
+- Cent-exact round-half-up installment schedules: 2240/12 → 11 × 186.67 + final 186.63 = exactly 2240.00 (previously whole-dollar floor distorted finals by dollars).
+- Murabaha collections post `murabaha_repayment` + `murabaha_profit_recognition` — never conventional loan accounts. Proportional-to-paid deferred profit recognition policy (documented; institutional policy review required).
+
+**Release security gates** (`ReleaseSecurityGate`):
+- Per-org per-product config `requires_guarantor` / `requires_collateral`; absent = not required (documented opt-in posture).
+- Guarantor chain: accepted application link + verified same-org guarantor + verified currency-matching assessment + **approved unexpired guarantee agreement bound to the contract**.
+- Collateral chain: accepted link + verified valuation + no unresolved disclosed lien + **active pledge to the contract**; exclusive active pledge enforcement; new `lien_status` on assets.
+- Enforced at disbursement authorize AND execute, and again at sale execution.
+
+**Accounting hardening** (prior milestone, first time committed): 4dp precision, manual journal lifecycle, fiscal periods, balance projections, RLS on 42 tenant-owned tables, restricted-role isolation proofs.
+
+**Clerk auth loop fix**: dev-only loopback azp relaxation, production strictness proven by forced-environment regression tests.
+
+### Verification evidence
+- `php artisan test` sqlite: 163 tests passing (28 pg-only skips).
+- `DB_CONNECTION=pgsql php artisan test`: **163/163 passing** including RLS isolation through restricted role.
+- `tests/Feature/MurabahaLifecycleTest.php` — Aisha (guarantor, $2,000/12mo) and Hamda (collateral, $3,000/12mo) complete journeys; missing-evidence and double-sale negatives; collection/idempotency proof.
+- `tests/Feature/ReleaseSecurityGateTest.php` — 14 proofs including unsigned agreement, unpledged collateral, cross-org fabrication, maker-checker.
+- Pint clean.
+
+### Known gaps / open concerns
+- **Guarantee agreement artifact**: the agreement record binds to the contract, but the signed-document upload flow is inherited from the loan-centric guarantee module — consent evidence handling unchanged.
+- **Frontend**: contract/procurement state is exposed via API (`murabahaProcurement` relation on contract show) but dedicated murabaha operations screens are NOT built — staff visibility is API-level only.
+- **Profit recognition policy** is proportional-to-collections; institutional/Sharia-approved recognition policy must be configured before production.
+- **Ijara/Musharaka** remain schedule-only/intake-only — out of scope for this phase.
+- Early settlement and reversal paths are inherited from the loan engine — murabaha-specific reversal testing not yet written.
+- Swept into this branch: previously uncommitted operations-module foundation work (financing applications/contracts/disbursements) that the lifecycle depends on — ownership coordination question for the project owner.
+
+### Questions for reviewer
+1. Is the two-event decomposition of the sale posting (cost + profit as separate balanced journals) acceptable, or must the sale be a single three-leg journal?
+2. Is requiring the guarantee agreement/pledge at disbursement authorization (before supplier payment) the correct ordering, or should binding be required only at sale execution?
+3. Should pledged-but-not-yet-active collateral be releasable if the sale never executes (currently no automatic release path)?
+
+---
+
 ## Entry 001 — 2026-12-03 — Baseline: SaaS foundation + financing modules
 
 **Source ref:** `eb0d52e` — "Clerk multi-tenant SaaS foundation + guarantor, collateral & financing modules"
