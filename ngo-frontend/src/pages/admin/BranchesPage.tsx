@@ -27,7 +27,7 @@ import {
   Edit2,
   Trash2,
   AlertTriangle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { TableSkeleton, CardSkeleton } from "@/components/ui/loading-state";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBoundary } from "@/components/ui/error-state";
@@ -53,7 +53,6 @@ export const BranchesPage: React.FC = () => {
 
   const [formData, setFormData] = useState({
     name: "",
-    nameBn: "",
     address: "",
     phone: "",
     managerId: staff[0]?.id || "st-01",
@@ -65,9 +64,6 @@ export const BranchesPage: React.FC = () => {
     const errs: Record<string, string> = {};
     if (!formData.name.trim() || formData.name.trim().length < 3) {
       errs.name = "Branch name must be at least 3 characters.";
-    }
-    if (!formData.nameBn.trim()) {
-      errs.nameBn = "বাংলা শাখার নাম আবশ্যক।";
     }
     if (!formData.address.trim() || formData.address.trim().length < 4) {
       errs.address = "Address must be at least 4 characters.";
@@ -81,7 +77,6 @@ export const BranchesPage: React.FC = () => {
   const handleStartAdd = () => {
     setFormData({
       name: "",
-      nameBn: "",
       address: "",
       phone: "",
       managerId: staff[0]?.id || "st-01",
@@ -95,7 +90,6 @@ export const BranchesPage: React.FC = () => {
     setSelectedBranchForEdit(b);
     setFormData({
       name: b.name,
-      nameBn: b.nameBn,
       address: b.address,
       phone: b.phone,
       managerId: b.managerId,
@@ -115,7 +109,6 @@ export const BranchesPage: React.FC = () => {
 
     await addBranch({
       name: formData.name.trim(),
-      nameBn: formData.nameBn.trim(),
       address: formData.address.trim(),
       phone: formData.phone.trim(),
       managerId: formData.managerId,
@@ -126,13 +119,12 @@ export const BranchesPage: React.FC = () => {
     useAuditStore.getState().logActivity({
       action: "BRANCH_CREATED",
       actionTitle: "New Branch Commissioned",
-      actionTitleBn: "নতুন শাখা স্থাপন",
       actorName: "Governance Board",
       actorRole: "admin",
       branchName: formData.name,
       targetEntity: `Branch: ${formData.name}`,
       targetId: `BR-${Date.now()}`,
-      details: `Established ${formData.name} (${formData.nameBn}) at ${formData.address}.`,
+      details: `Established ${formData.name} at ${formData.address}.`,
       status: "success",
     });
 
@@ -151,7 +143,6 @@ export const BranchesPage: React.FC = () => {
 
     await updateBranch(selectedBranchForEdit.id, {
       name: formData.name.trim(),
-      nameBn: formData.nameBn.trim(),
       address: formData.address.trim(),
       phone: formData.phone.trim(),
       managerId: formData.managerId,
@@ -183,7 +174,6 @@ export const BranchesPage: React.FC = () => {
   const filteredBranches = branches.filter(
     (b) =>
       b.name.toLowerCase().includes(search.toLowerCase()) ||
-      b.nameBn.includes(search) ||
       b.address.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -207,7 +197,7 @@ export const BranchesPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Branch Offices & Regional Hubs / শাখা সমূহ
+              Branch Offices & Regional Hubs
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
               Multi-branch microfinance governance, regional credit limits, and branch portfolio audits.
@@ -216,7 +206,7 @@ export const BranchesPage: React.FC = () => {
 
           <Button
             onClick={handleStartAdd}
-            className="gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs shadow-xs"
+            className="gap-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs shadow-xs"
           >
             <Plus className="h-4 w-4" />
             + Open New Branch
@@ -227,7 +217,7 @@ export const BranchesPage: React.FC = () => {
         <Card className="p-4 rounded-2xl shadow-xs">
           <div className="w-full sm:w-80">
             <Input
-              placeholder="Search by branch name, address, বাংলা..."
+              placeholder="Search by branch name, address"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               leftIcon={<Search className="h-4 w-4" />}
@@ -240,7 +230,6 @@ export const BranchesPage: React.FC = () => {
           <EmptyState
             variant="general"
             title={search ? "No Branches Match Search" : "No Operational Branches"}
-            titleBn="কোনো শাখা পাওয়া যায়নি"
             description="Open your first regional branch office to start serving local community borrowers."
             actionText="+ Open New Branch"
             onAction={handleStartAdd}
@@ -275,9 +264,6 @@ export const BranchesPage: React.FC = () => {
                         <h3 className="text-base font-bold text-slate-900 dark:text-white">
                           {b.name}
                         </h3>
-                        <p className="text-xs text-teal-700 dark:text-teal-400 font-bengali font-semibold">
-                          {b.nameBn}
-                        </p>
                       </div>
 
                       <div className="flex items-center gap-1">
@@ -310,11 +296,11 @@ export const BranchesPage: React.FC = () => {
                     <div className="space-y-1">
                       <div className="flex justify-between text-[11px]">
                         <span className="text-slate-500">Recovery Efficiency:</span>
-                        <span className="font-bold text-teal-700 dark:text-teal-400">{rate}%</span>
+                        <span className="font-bold text-brand-700 dark:text-brand-400">{rate}%</span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-linear-to-r from-teal-600 to-emerald-500"
+                          className="h-full rounded-full bg-linear-to-r from-brand-600 to-emerald-500"
                           style={{ width: `${rate}%` }}
                         />
                       </div>
@@ -330,7 +316,7 @@ export const BranchesPage: React.FC = () => {
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-400">Outstanding:</span>
-                        <div className="font-bold text-teal-800 dark:text-teal-300 financial-value">
+                        <div className="font-bold text-brand-800 dark:text-brand-300 financial-value">
                           {formatCurrency(branchOutstanding)}
                         </div>
                       </div>
@@ -346,7 +332,7 @@ export const BranchesPage: React.FC = () => {
                   {/* Manager & Contact footer */}
                   <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
                     <span className="flex items-center gap-1">
-                      <User className="h-3 w-3 text-teal-600" /> Manager: {manager?.name || "Branch Manager"}
+                      <User className="h-3 w-3 text-brand-600" /> Manager: {manager?.name || "Branch Manager"}
                     </span>
                     <span className="flex items-center gap-1 font-mono text-[10px]">
                       <Phone className="h-3 w-3" /> {b.phone}
@@ -362,9 +348,9 @@ export const BranchesPage: React.FC = () => {
         <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <Building2 className="h-5 w-5" />
-                <span>Open New Operational Branch / নতুন শাখা স্থাপন</span>
+                <span>Open New Operational Branch</span>
               </DialogTitle>
             </DialogHeader>
 
@@ -385,21 +371,6 @@ export const BranchesPage: React.FC = () => {
                 {errors.name && <p className="text-[10px] text-rose-500 mt-0.5">{errors.name}</p>}
               </div>
 
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  শাখার নাম (বাংলা) *
-                </label>
-                <Input
-                  value={formData.nameBn}
-                  onChange={(e) => {
-                    setFormData({ ...formData, nameBn: e.target.value });
-                    if (errors.nameBn) setErrors({ ...errors, nameBn: "" });
-                  }}
-                  placeholder="যেমন: মিরপুর শাখা"
-                  className={errors.nameBn ? "border-rose-500 font-bengali" : "font-bengali"}
-                />
-                {errors.nameBn && <p className="text-[10px] text-rose-500 mt-0.5">{errors.nameBn}</p>}
-              </div>
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
@@ -428,7 +399,7 @@ export const BranchesPage: React.FC = () => {
                       setFormData({ ...formData, phone: e.target.value });
                       if (errors.phone) setErrors({ ...errors, phone: "" });
                     }}
-                    placeholder="01711223344"
+                    placeholder="+252612345678"
                     className={errors.phone ? "border-rose-500" : ""}
                   />
                   {errors.phone && <p className="text-[10px] text-rose-500 mt-0.5">{errors.phone}</p>}
@@ -456,7 +427,7 @@ export const BranchesPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Confirm Open Branch
                 </Button>
               </div>
@@ -468,9 +439,9 @@ export const BranchesPage: React.FC = () => {
         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <Edit2 className="h-5 w-5" />
-                <span>Edit Branch Details / শাখা তথ্য সংশোধন</span>
+                <span>Edit Branch Details</span>
               </DialogTitle>
             </DialogHeader>
 
@@ -486,17 +457,6 @@ export const BranchesPage: React.FC = () => {
                 />
               </div>
 
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  শাখার নাম (বাংলা) *
-                </label>
-                <Input
-                  value={formData.nameBn}
-                  onChange={(e) => setFormData({ ...formData, nameBn: e.target.value })}
-                  className="font-bengali"
-                  required
-                />
-              </div>
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
@@ -530,8 +490,8 @@ export const BranchesPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
                     className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900 mt-1"
                   >
-                    <option value="active">Active (সক্রিয়)</option>
-                    <option value="inactive">Inactive (নিষ্ক্রিয়)</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
                   </select>
                 </div>
               </div>
@@ -540,7 +500,7 @@ export const BranchesPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Save Changes
                 </Button>
               </div>

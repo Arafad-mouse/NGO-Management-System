@@ -1,11 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════════════════════
-   AGENT-DS: NGO Financial Platform Design System
-   Primary: Deep Teal (trustworthy, professional, financial)
+   AGENT-DS: Easy MFI Design System (Rayah purple + lime)
+   Primary: Purple #AFB7FF ramp · CTA: Lime #D2F55C
    ═══════════════════════════════════════════════════════════════ */
 
 @theme {
@@ -21,6 +21,35 @@
   --color-primary-800: #115e59;
   --color-primary-900: #134e4a;
   --color-primary-950: #042f2e;
+
+  /* ─── Brand (Rayah purple) ─────────────────────────────── */
+  --color-brand-50: #f2f3ff;
+  --color-brand-100: #dfe2ff;
+  --color-brand-200: #cad2ff;
+  --color-brand-300: #afb7ff;
+  --color-brand-400: #8e97f5;
+  --color-brand-500: #707aea;
+  --color-brand-600: #5960de;
+  --color-brand-700: #4650c4;
+  --color-brand-800: #3a43a4;
+  --color-brand-900: #303881;
+  --color-brand-950: #1d234d;
+
+  /* ─── Accent (Rayah lime — CTAs) ────────────────────────── */
+  --color-accent-50: #f7fce4;
+  --color-accent-100: #ebf9bb;
+  --color-accent-300: #d2f55c;
+  --color-accent-500: #a8d90e;
+  --color-accent-600: #96c202;
+
+  --color-rayah-black: #0c0d19;
+  --color-rayah-gray-20: #6d6e75;
+  --color-rayah-gray-10: #b1b2b5;
+  --color-rayah-line: #e7e7e8;
+  --color-rayah-bg: #f3f3f3;
+  --color-rayah-white: #fdfdfd;
+  --shadow-rayah-1: 0 0 #0000;
+  --font-display: "thmanyah serif display", Georgia, "Times New Roman", serif;
 
   /* ─── Neutrals (warm charcoal) ─────────────────────────── */
   --color-neutral-50: #f9fafb;
@@ -55,7 +84,7 @@
   --color-danger-700: #b91c1c;
 
   /* ─── Surfaces ───────────────────────────────────────────── */
-  --color-surface-bg: #f8fafc;
+  --color-surface-bg: #ffffff;
   --color-surface-card: #ffffff;
   --color-surface-secondary: #f1f5f9;
   --color-surface-border: #e2e8f0;
@@ -69,9 +98,11 @@
   --color-dark-border-subtle: #232637;
 
   /* ─── Font families ─────────────────────────────────────── */
-  --font-family-sans: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
-  --font-family-bengali: "Noto Sans Bengali", "Inter", sans-serif;
-  --font-family-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-family-sans: "Manrope", system-ui, sans-serif;
+  --font-family-mono: "Manrope", system-ui, sans-serif;
+  /* Tailwind font-sans/font-mono utilities */
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "Manrope", system-ui, sans-serif;
 
   /* ─── Font sizes ─────────────────────────────────────────── */
   --font-size-display: 2.5rem;
@@ -90,10 +121,20 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  /* ─── Shadows ────────────────────────────────────────────── */
-  --shadow-card: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.06);
-  --shadow-elevated: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.06);
-  --shadow-modal: 0 20px 60px -12px rgba(0,0,0,0.18);
+  /* ─── Shadows — project rule: no drop shadows. Invisible values keep
+     focus-ring box-shadow composition valid (a `none` would void it). ─── */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --shadow-inner: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
+  --shadow-elevated: 0 0 #0000;
+  --shadow-modal: 0 0 #0000;
 
   /* ─── Sidebar ────────────────────────────────────────────── */
   --sidebar-width: 260px;
@@ -129,11 +170,6 @@ body {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
   letter-spacing: -0.02em;
-}
-
-/* ─── BENGALI TEXT ───────────────────────────────────────────── */
-.bn {
-  font-family: var(--font-family-bengali);
 }
 
 /* ─── SCROLLBAR ──────────────────────────────────────────────── */
@@ -256,6 +292,15 @@ body {
   width: 2px;
   background: linear-gradient(to bottom, var(--color-primary-300), transparent);
   transform: translateX(-50%);
+}
+
+/* Flat Clerk auth card inside the layout card */
+.cl-cardBox,
+.cl-card {
+  box-shadow: none !important;
+}
+.cl-card {
+  background-color: #f7f8f6 !important;
 }
 
 /* ─── CARD STYLES ────────────────────────────────────────────── */

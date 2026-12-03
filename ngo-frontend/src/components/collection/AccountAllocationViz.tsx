@@ -1,96 +1,74 @@
 import React from "react";
 import { formatCurrency } from "@/lib/utils";
-import { ArrowDownRight, ArrowDownLeft, Landmark, PiggyBank, CheckCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { toMinorUnits, fromMinorUnits } from "@/lib/collection-money";
+import { CheckCircle2, Landmark, PiggyBank } from "@/lib/icons";
 
 interface AccountAllocationVizProps {
-  loanAmount: number;
+  contractReference: string;
+  contractAmount: number;
+  contractBalanceBefore: number;
   savingsAmount: number;
+  savingsBalanceBefore: number;
   totalAmount: number;
-  loanBalanceBefore?: number;
-  savingsBalanceBefore?: number;
 }
 
 export const AccountAllocationViz: React.FC<AccountAllocationVizProps> = ({
-  loanAmount,
+  contractReference,
+  contractAmount,
+  contractBalanceBefore,
   savingsAmount,
+  savingsBalanceBefore,
   totalAmount,
-  loanBalanceBefore = 0,
-  savingsBalanceBefore = 0,
 }) => {
-  const loanAfter = Math.max(0, loanBalanceBefore - loanAmount);
-  const savingsAfter = savingsBalanceBefore + savingsAmount;
+  const contractBalanceAfter = fromMinorUnits(
+    Math.max(0, toMinorUnits(contractBalanceBefore) - toMinorUnits(contractAmount))
+  );
+  const savingsBalanceAfter = fromMinorUnits(
+    toMinorUnits(savingsBalanceBefore) + toMinorUnits(savingsAmount)
+  );
 
   return (
-    <div className="rounded-2xl border border-teal-200/80 bg-linear-to-b from-teal-50/70 to-slate-50/50 p-4 dark:border-teal-900/50 dark:from-teal-950/30 dark:to-slate-900/40">
-      <div className="text-center mb-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-800 dark:text-teal-300">
-          Account Allocation Preview / হিসাব বণ্টন
-        </span>
-        <div className="text-xl font-bold financial-value text-slate-900 dark:text-white mt-0.5">
+    <section className="space-y-3 rounded-2xl border border-[#AFB7FF] bg-[#F7F8FF] p-4 dark:bg-slate-900">
+      <div className="text-center">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Allocation Preview</p>
+        <p className="mt-1 text-2xl font-extrabold financial-value text-[#0C0D19] dark:text-white">
           {formatCurrency(totalAmount)}
-        </div>
-        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-          One payment distributed into two accounts
-        </div>
+        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        {/* Loan Account Flow */}
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 relative overflow-hidden"
-        >
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
-              <Landmark className="h-3.5 w-3.5" />
+      <div className={`grid gap-3 ${savingsAmount > 0 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#AFB7FF] text-[#0C0D19]"><Landmark className="h-4 w-4" /></span>
+            <span className="min-w-0 truncate">Financing contract · {contractReference}</span>
+          </div>
+          <p className="mt-3 text-lg font-extrabold financial-value text-[#0C0D19] dark:text-white">{formatCurrency(contractAmount)}</p>
+          <div className="mt-2 space-y-1 text-[11px] text-slate-500">
+            <p>Outstanding before: {formatCurrency(contractBalanceBefore)}</p>
+            <p className="font-semibold text-slate-800 dark:text-slate-200">Projected after: {formatCurrency(contractBalanceAfter)}</p>
+          </div>
+          <p className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+            <CheckCircle2 className="h-3 w-3" /> Contract allocation
+          </p>
+        </div>
+
+        {savingsAmount > 0 && (
+          <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF9BB] text-[#0C0D19]"><PiggyBank className="h-4 w-4" /></span>
+              <span>Optional savings deposit</span>
             </div>
-            <span>Loan Account</span>
-          </div>
-
-          <div className="text-sm font-bold text-teal-700 dark:text-teal-400 financial-value">
-            +{formatCurrency(loanAmount)}
-          </div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex flex-col gap-0.5">
-            <span>Outstanding before: {formatCurrency(loanBalanceBefore)}</span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              After: {formatCurrency(loanAfter)}
-            </span>
-          </div>
-          <div className="mt-2 flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-            <CheckCircle2 className="h-3 w-3" /> Installment Reduced
-          </div>
-        </motion.div>
-
-        {/* Savings Account Flow */}
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 relative overflow-hidden"
-        >
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              <PiggyBank className="h-3.5 w-3.5" />
+            <p className="mt-3 text-lg font-extrabold financial-value text-[#0C0D19] dark:text-white">{formatCurrency(savingsAmount)}</p>
+            <div className="mt-2 space-y-1 text-[11px] text-slate-500">
+              <p>Balance before: {formatCurrency(savingsBalanceBefore)}</p>
+              <p className="font-semibold text-slate-800 dark:text-slate-200">Projected after: {formatCurrency(savingsBalanceAfter)}</p>
             </div>
-            <span>Savings Account</span>
+            <p className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+              <CheckCircle2 className="h-3 w-3" /> Separate savings allocation
+            </p>
           </div>
-
-          <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 financial-value">
-            +{formatCurrency(savingsAmount)}
-          </div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex flex-col gap-0.5">
-            <span>Balance before: {formatCurrency(savingsBalanceBefore)}</span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              After: {formatCurrency(savingsAfter)}
-            </span>
-          </div>
-          <div className="mt-2 flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-            <CheckCircle2 className="h-3 w-3" /> Balance Credited
-          </div>
-        </motion.div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };

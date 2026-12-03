@@ -24,7 +24,7 @@ import {
   Lock,
   CheckCircle2,
   ShieldAlert,
-} from "lucide-react";
+} from "@/lib/icons";
 import { getInitials } from "@/lib/utils";
 import { toast } from "@/components/ui/toast-system";
 import { RolesManagementModal } from "@/components/admin/RolesManagementModal";
@@ -68,9 +68,9 @@ export const StaffPage: React.FC = () => {
     if (!formData.name.trim() || formData.name.trim().length < 3) {
       errs.name = "Staff name must be at least 3 characters.";
     }
-    const cleanPhone = formData.phone.replace(/[\s-]/g, "");
-    if (!cleanPhone || !/^01[3-9]\d{8}$/.test(cleanPhone)) {
-      errs.phone = "Enter valid Bangladesh phone number (01XXXXXXXXX).";
+    const cleanPhone = formData.phone.replace(/[\s()-]/g, "");
+    if (!cleanPhone || !/^\+\d{7,15}$/.test(cleanPhone)) {
+      errs.phone = "Enter a valid international phone number, including +252.";
     }
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errs.email = "Enter a valid email address.";
@@ -129,7 +129,6 @@ export const StaffPage: React.FC = () => {
     useAuditStore.getState().logActivity({
       action: "STAFF_APPOINTED",
       actionTitle: "New Staff Appointed",
-      actionTitleBn: "নতুন কর্মকর্তা নিয়োগ",
       actorName: "HR Governance",
       actorRole: "admin",
       branchName: branches.find((b) => b.id === formData.branchId)?.name || "Central",
@@ -201,7 +200,7 @@ export const StaffPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Field Officers & Custom RBAC Roles / কর্মী ও রোলসমূহ
+              Field Officers & Custom RBAC Roles
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
               Appoint credit officers, manage route portfolios, and configure granular module permissions.
@@ -214,13 +213,13 @@ export const StaffPage: React.FC = () => {
               onClick={() => setIsRolesModalOpen(true)}
               className="text-xs gap-1.5 border-slate-300 dark:border-slate-700"
             >
-              <Shield className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+              <Shield className="h-4 w-4 text-brand-700 dark:text-brand-400" />
               Role & Permissions Matrix
             </Button>
 
             <Button
               onClick={handleStartAdd}
-              className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+              className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
             >
               <Plus className="h-4 w-4" />
               + Appoint Staff
@@ -247,7 +246,7 @@ export const StaffPage: React.FC = () => {
                 onChange={(e) => setBranchFilter(e.target.value)}
                 className="w-full sm:w-auto rounded-xl border border-slate-200 bg-white p-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900"
               >
-                <option value="all">All Branches (সকল শাখা)</option>
+                <option value="all">All Branches</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -263,7 +262,6 @@ export const StaffPage: React.FC = () => {
           <EmptyState
             variant="general"
             title={search ? "No Staff Found" : "No Staff Appointed Yet"}
-            titleBn="কোনো কর্মকর্তা পাওয়া যায়নি"
             description="Appoint your first field credit officer or branch manager to start managing routes."
             actionText="+ Appoint Staff Member"
             onAction={handleStartAdd}
@@ -280,14 +278,14 @@ export const StaffPage: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-extrabold text-sm">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 dark:bg-brand-950 text-brand-800 dark:text-brand-300 font-extrabold text-sm">
                           {getInitials(st.name)}
                         </div>
                         <div>
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                             {st.name}
                           </h3>
-                          <span className="font-mono text-[11px] font-bold text-teal-700 dark:text-teal-400">
+                          <span className="font-mono text-[11px] font-bold text-brand-700 dark:text-brand-400">
                             {st.staffCode}
                           </span>
                         </div>
@@ -345,9 +343,9 @@ export const StaffPage: React.FC = () => {
         <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <UserCheck className="h-5 w-5" />
-                <span>Appoint Field Officer / নতুন কর্মী নিয়োগ</span>
+                <span>Appoint Field Officer</span>
               </DialogTitle>
             </DialogHeader>
 
@@ -389,9 +387,9 @@ export const StaffPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
                     className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900 mt-1"
                   >
-                    <option value="officer">Field Officer / মাঠ কর্মকর্তা</option>
-                    <option value="manager">Branch Manager / শাখা ব্যবস্থাপক</option>
-                    <option value="collector">Credit Collector / কিস্তি আদায়কারী</option>
+                    <option value="officer">Field Officer</option>
+                    <option value="manager">Branch Manager</option>
+                    <option value="collector">Credit Collector</option>
                   </select>
                 </div>
               </div>
@@ -399,7 +397,7 @@ export const StaffPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300">
-                    Phone (মোবাইল) *
+                    Phone *
                   </label>
                   <Input
                     value={formData.phone}
@@ -407,7 +405,7 @@ export const StaffPage: React.FC = () => {
                       setFormData({ ...formData, phone: e.target.value });
                       if (errors.phone) setErrors({ ...errors, phone: "" });
                     }}
-                    placeholder="01711223344"
+                    placeholder="+252612345678"
                     className={errors.phone ? "border-rose-500" : ""}
                   />
                   {errors.phone && <p className="text-[10px] text-rose-500 mt-0.5">{errors.phone}</p>}
@@ -440,7 +438,7 @@ export const StaffPage: React.FC = () => {
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({b.nameBn})
+                      {b.name}
                     </option>
                   ))}
                 </select>
@@ -450,7 +448,7 @@ export const StaffPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Confirm Appointment
                 </Button>
               </div>
@@ -462,9 +460,9 @@ export const StaffPage: React.FC = () => {
         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
           <DialogContent className="max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+              <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
                 <Edit2 className="h-5 w-5" />
-                <span>Edit Staff & Role Assignment / কর্মী তথ্য সংশোধন</span>
+                <span>Edit Staff & Role Assignment</span>
               </DialogTitle>
             </DialogHeader>
 
@@ -501,8 +499,8 @@ export const StaffPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
                     className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-800 dark:bg-slate-900 mt-1"
                   >
-                    <option value="active">Active (সক্রিয়)</option>
-                    <option value="inactive">Inactive (নিষ্ক্রিয়)</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
                   </select>
                 </div>
               </div>
@@ -545,7 +543,7 @@ export const StaffPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Save Changes
                 </Button>
               </div>

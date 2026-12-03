@@ -22,7 +22,7 @@ import {
   Lock,
   Users,
   CheckCircle2,
-} from "lucide-react";
+} from "@/lib/icons";
 
 interface RolesManagementModalProps {
   isOpen: boolean;
@@ -41,7 +41,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
 
   // Form State for creating/editing role
   const [roleName, setRoleName] = useState("");
-  const [roleNameBn, setRoleNameBn] = useState("");
   const [roleDescription, setRoleDescription] = useState("");
   const [permissionsState, setPermissionsState] = useState<Record<SystemModule, PermissionAction[]>>({
     customers: ["view"],
@@ -61,7 +60,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
     setIsCreatingNew(true);
     setIsEditing(false);
     setRoleName("");
-    setRoleNameBn("");
     setRoleDescription("");
     setPermissionsState({
       customers: ["view", "create"],
@@ -80,7 +78,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
     setIsCreatingNew(false);
     setIsEditing(true);
     setRoleName(role.name);
-    setRoleNameBn(role.nameBn || "");
     setRoleDescription(role.description);
 
     const mapped: Record<SystemModule, PermissionAction[]> = {
@@ -126,7 +123,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
     if (isCreatingNew) {
       const created = createCustomRole({
         name: roleName.trim(),
-        nameBn: roleNameBn.trim() || undefined,
         description: roleDescription.trim() || "Custom organizational role.",
         permissions: formattedPermissions,
       });
@@ -136,7 +132,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
     } else if (isEditing && selectedRole) {
       updateRolePermissions(selectedRole.id, {
         name: roleName.trim(),
-        nameBn: roleNameBn.trim() || undefined,
         description: roleDescription.trim(),
         permissions: formattedPermissions,
       });
@@ -164,7 +159,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
         <DialogHeader className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 dark:bg-brand-950/60 text-brand-800 dark:text-brand-300">
                 <Shield className="h-6 w-6" />
               </div>
               <div>
@@ -181,7 +176,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
               <Button
                 size="sm"
                 onClick={handleStartCreate}
-                className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+                className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
               >
                 <Plus className="h-4 w-4" /> + Create Custom Role
               </Button>
@@ -207,7 +202,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                 }}
                 className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-2 ${
                   selectedRoleId === role.id && !isCreatingNew
-                    ? "bg-teal-50 border-teal-300 dark:bg-teal-950/50 dark:border-teal-800 shadow-xs"
+                    ? "bg-brand-50 border-brand-300 dark:bg-brand-950/50 dark:border-brand-800 shadow-xs"
                     : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
                 }`}
               >
@@ -222,9 +217,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                       </span>
                     )}
                   </div>
-                  {role.nameBn && (
-                    <p className="text-[11px] text-slate-400 font-bengali">{role.nameBn}</p>
-                  )}
                   <p className="text-[11px] text-slate-500 line-clamp-2">{role.description}</p>
                 </div>
 
@@ -278,17 +270,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                       required
                     />
                   </div>
-                  <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Role Name (বাংলা)
-                    </label>
-                    <Input
-                      value={roleNameBn}
-                      onChange={(e) => setRoleNameBn(e.target.value)}
-                      placeholder="e.g. সিনিয়র এলাকা নিরীক্ষক"
-                      className="mt-1 text-xs font-bengali"
-                    />
-                  </div>
                 </div>
 
                 <div>
@@ -318,9 +299,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                               {meta.label}
                             </span>
-                            <span className="text-[11px] text-slate-400 font-bengali ml-2">
-                              ({meta.labelBn})
-                            </span>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -333,12 +311,12 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                                   onClick={() => toggleAction(mod, act)}
                                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                                     isChecked
-                                      ? "bg-teal-700 text-white shadow-xs"
+                                      ? "bg-brand-700 text-white shadow-xs"
                                       : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
                                   }`}
                                 >
                                   {isChecked ? <Check className="h-3 w-3" /> : null}
-                                  {ACTION_LABELS[act]?.labelBn || act}
+                                  {ACTION_LABELS[act]?.label || act}
                                 </button>
                               );
                             })}
@@ -353,7 +331,7 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                   <Button
                     type="submit"
                     variant="default"
-                    className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs"
+                    className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs"
                   >
                     Save Role & Permissions
                   </Button>
@@ -373,16 +351,11 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                           System Protected
                         </Badge>
                       ) : (
-                        <Badge variant="default" className="text-[10px] bg-teal-700 text-white">
+                        <Badge variant="default" className="text-[10px] bg-brand-700 text-white">
                           Custom Role
                         </Badge>
                       )}
                     </div>
-                    {selectedRole.nameBn && (
-                      <p className="text-xs text-slate-500 font-bengali mt-0.5">
-                        {selectedRole.nameBn}
-                      </p>
-                    )}
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-2">
                       {selectedRole.description}
                     </p>
@@ -419,9 +392,6 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                             <span className="text-xs font-bold text-slate-900 dark:text-white">
                               {meta.label}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-bengali">
-                              {meta.labelBn}
-                            </span>
                           </div>
 
                           <div className="flex flex-wrap gap-1">
@@ -432,12 +402,12 @@ export const RolesManagementModal: React.FC<RolesManagementModalProps> = ({
                                   key={act}
                                   className={`px-2 py-0.5 rounded-md text-[10px] font-semibold flex items-center gap-1 ${
                                     has
-                                      ? "bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300"
+                                      ? "bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300"
                                       : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 line-through opacity-60"
                                   }`}
                                 >
                                   {has ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
-                                  {ACTION_LABELS[act]?.labelBn || act}
+                                  {ACTION_LABELS[act]?.label || act}
                                 </span>
                               );
                             })}

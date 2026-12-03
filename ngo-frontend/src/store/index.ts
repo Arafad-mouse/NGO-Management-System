@@ -12,7 +12,7 @@ import {
   defaultOrg, BRANCHES, STAFF, CUSTOMERS, LOANS,
   SAVINGS_ACCOUNTS, COLLECTIONS, NOTIFICATIONS
 } from "../data/seed";
-import { generateId, generateReceiptNo, generateLoanId } from "../lib/utils";
+import { generateId, generateLoanId } from "../lib/utils";
 import { api, getAuthToken, setAuthToken, clearAuthToken, checkBackendHealth, setApiMode } from "../lib/api";
 import { useAuditStore } from "./audit-store";
 export * from "./audit-store";
@@ -23,6 +23,7 @@ interface AuthState {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  isInitializing: boolean;
   isLive: boolean;
   backendOnline: boolean;
   checkHealth: () => Promise<boolean>;
@@ -44,6 +45,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: getAuthToken(),
       isAuthenticated: false,
+      isInitializing: false,
       isLive: true,
       backendOnline: true,
 
@@ -116,7 +118,7 @@ export const useAuthStore = create<AuthState>()(
         set({ user: null, token: null, isAuthenticated: false });
       },
     }),
-    { name: "ngo-auth" }
+    { name: "ngo-auth", partialize: ({ isInitializing, ...rest }) => rest }
   )
 );
 
@@ -146,6 +148,11 @@ export async function syncAllDataFromBackend() {
     const collectionsRes = await api.collections.list().catch(() => null);
     if (collectionsRes?.success && collectionsRes.data) {
       useCollectionStore.setState({ collections: collectionsRes.data });
+    }
+
+    const staffRes = await api.staff.list().catch(() => null);
+    if (staffRes?.success && staffRes.data) {
+      useStaffStore.setState({ staff: staffRes.data });
     }
   } catch (err) {
     console.warn("Backend sync failed, maintaining local cache:", err);
@@ -259,13 +266,11 @@ export const useStaffStore = create<StaffState>()((set) => ({
 // ─── CUSTOMER STORE ───────────────────────────────────────────
 interface CustomerState {
   customers: Customer[];
-  addCustomer: (customer: Omit<Customer, "id" | "customerId" | "registeredAt">) => Promise<Customer>;
   updateCustomer: (id: string, updates: Partial<Customer>) => Promise<void>;
   getCustomer: (id: string) => Customer | undefined;
   fetchCustomers: () => Promise<void>;
 }
 
-let custCodeCounter = 1036;
 export const useCustomerStore = create<CustomerState>()((set, get) => ({
   customers: CUSTOMERS,
   fetchCustomers: async () => {
@@ -273,50 +278,6 @@ export const useCustomerStore = create<CustomerState>()((set, get) => ({
       const res = await api.customers.list();
       if (res.success && res.data) set({ customers: res.data });
     } catch {}
-  },
-  addCustomer: async (customerData) => {
-    const newCustomer: Customer = {
-      ...customerData,
-      id: generateId(),
-      customerId: `CUS-${custCodeCounter++}`,
-      registeredAt: new Date().toISOString(),
-    };
-    set((s) => ({ customers: [...s.customers, newCustomer] }));
-
-    try {
-      const res = await api.customers.create({
-        name: customerData.name,
-        name_bn: customerData.nameBn,
-        phone: customerData.phone,
-        alternate_phone: customerData.alternatePhone,
-        nid: customerData.nid,
-        address: customerData.address,
-        branch_id: customerData.branchId,
-        staff_id: customerData.staffId,
-        occupation: customerData.occupation,
-      });
-      if (res.success && res.data) {
-        set((s) => ({
-          customers: s.customers.map((c) => (c.id === newCustomer.id ? res.data : c)),
-        }));
-        return res.data;
-      }
-    } catch {}
-
-    useAuditStore.getState().logActivity({
-      action: "MEMBER_REGISTERED",
-      actionTitle: "New Member Enrolled",
-      actionTitleBn: "নতুন গ্রাহক নিবন্ধন সম্পন্ন",
-      actorName: "System Officer",
-      actorRole: "staff",
-      branchName: "Assigned Branch",
-      targetEntity: `Customer: ${customerData.name}`,
-      targetId: newCustomer.customerId,
-      details: `Enrolled new borrower ${customerData.name} (${customerData.phone}) with verified NID ${customerData.nid}.`,
-      status: "success",
-    });
-
-    return newCustomer;
   },
   updateCustomer: async (id, updates) => {
     set((s) => ({ customers: s.customers.map((c) => (c.id === id ? { ...c, ...updates } : c)) }));
@@ -398,14 +359,13 @@ export const useLoanStore = create<LoanState>()((set, get) => ({
     useAuditStore.getState().logActivity({
       action: "LOAN_DISBURSED",
       actionTitle: "Loan Disbursed",
-      actionTitleBn: "ঋণ বিতরণ সম্পন্ন",
       actorName: "Credit Manager",
       actorRole: "admin",
       branchName: "Branch",
       targetEntity: `Loan: ${loanId}`,
       targetId: id,
       amount: data.principal,
-      details: `Disbursed ৳${data.principal.toLocaleString()} (Total payable ৳${data.totalPayable.toLocaleString()} across ${data.durationWeeks} weeks). Installment: ৳${data.installmentAmount.toLocaleString()}/wk.`,
+      details: `Disbursed $${data.principal.toLocaleString()} (Total payable $${data.totalPayable.toLocaleString()} across ${data.durationWeeks} weeks). Installment: $${data.installmentAmount.toLocaleString()}/wk.`,
       status: "success",
     });
 
@@ -519,15 +479,11 @@ interface CollectionState {
     loanId: string;
     installmentId: string;
     savingsAccountId: string;
-    branchId: string;
-    staffId: string;
     loanAmount: number;
     savingsAmount: number;
     paymentMethod: PaymentMethod;
     paymentReference?: string;
-    loanBalanceBefore: number;
-    savingsBalanceBefore: number;
-    installmentNo: number;
+    idempotencyKey: string;
   }) => Promise<Collection>;
   getCollectionsByCustomer: (customerId: string) => Collection[];
   getTodayCollections: () => Collection[];
@@ -543,91 +499,83 @@ export const useCollectionStore = create<CollectionState>()((set, get) => ({
     } catch {}
   },
   submitCollection: async (params) => {
-    const { applyInstallment } = useLoanStore.getState();
-    const { deposit } = useSavingsStore.getState();
-    const { add: addNotification } = useNotificationStore.getState();
+    if (!params.loanId || !params.installmentId || !params.idempotencyKey ||
+      !Number.isFinite(params.loanAmount) || params.loanAmount <= 0 ||
+      !Number.isFinite(params.savingsAmount) || params.savingsAmount < 0) {
+      throw new Error("Select an eligible contract and enter a valid contractual payment amount.");
+    }
+    if (params.savingsAmount > 0 && !params.savingsAccountId) {
+      throw new Error("An active savings account is required for an optional deposit.");
+    }
 
-    const receiptNo = generateReceiptNo();
-    const id = generateId();
+    const liveRes = await api.collections.create({
+      customer_id: params.customerId,
+      loan_id: params.loanId,
+      installment_id: params.installmentId,
+      loan_amount: params.loanAmount,
+      savings_amount: params.savingsAmount,
+      payment_method: params.paymentMethod,
+      payment_reference: params.paymentReference,
+      idempotency_key: params.idempotencyKey,
+    });
+    const data = liveRes.data;
+    if (!liveRes.success || !data?.id || !data?.receiptNo || !(Number(data.totalAmount) > 0)) {
+      throw new Error(liveRes.message || "The server did not confirm the collection.");
+    }
 
-    const newCollection: Collection = {
-      id,
-      receiptNo,
-      customerId: params.customerId,
+    const collection = {
+      ...data,
+      id: String(data.id),
+      customerId: String(data.customerId ?? params.customerId),
       loanId: params.loanId,
-      savingsAccountId: params.savingsAccountId,
-      branchId: params.branchId,
-      staffId: params.staffId,
-      loanAmount: params.loanAmount,
-      savingsAmount: params.savingsAmount,
-      totalAmount: params.loanAmount + params.savingsAmount,
-      paymentMethod: params.paymentMethod,
-      paymentReference: params.paymentReference,
-      loanBalanceBefore: params.loanBalanceBefore,
-      loanBalanceAfter: params.loanBalanceBefore - params.loanAmount,
-      savingsBalanceBefore: params.savingsBalanceBefore,
-      savingsBalanceAfter: params.savingsBalanceBefore + params.savingsAmount,
-      collectedAt: new Date().toISOString(),
-      installmentNo: params.installmentNo,
-    };
+      savingsAccountId: params.savingsAmount > 0 ? params.savingsAccountId : "",
+      branchId: String(data.branchId ?? ""),
+      staffId: String(data.staffId ?? ""),
+      loanAmount: Number(data.loanAmount),
+      savingsAmount: Number(data.savingsAmount),
+      totalAmount: Number(data.totalAmount),
+      loanBalanceBefore: Number(data.loanBalanceBefore),
+      loanBalanceAfter: Number(data.loanBalanceAfter),
+      savingsBalanceBefore: Number(data.savingsBalanceBefore),
+      savingsBalanceAfter: Number(data.savingsBalanceAfter),
+      installmentNo: Number(data.installmentNo),
+    } as Collection;
 
-    // Mutate local state immediately for snappy UI
-    if (params.loanAmount > 0 && params.loanId && params.installmentId) {
-      applyInstallment(params.loanId, params.installmentId, params.loanAmount, id);
-    }
-    if (params.savingsAmount > 0 && params.savingsAccountId) {
-      deposit(params.savingsAccountId, params.savingsAmount, id);
-    }
+    set((state) => ({
+      collections: [collection, ...state.collections.filter((item) => String(item.id) !== collection.id)],
+    }));
+    await Promise.all([
+      useLoanStore.getState().fetchLoans(),
+      params.savingsAmount > 0 ? useSavingsStore.getState().fetchAccounts() : Promise.resolve(),
+    ]);
 
-    const customers = useCustomerStore.getState().customers;
-    const customer = customers.find((c) => String(c.id) === String(params.customerId));
-    addNotification({
-      type: "collection",
-      title: "Collection Recorded",
-      message: `৳${(params.loanAmount + params.savingsAmount).toLocaleString()} collected from ${customer?.name || "Customer"}`,
-      link: `/admin/customers/${params.customerId}`,
-    });
-
-    useAuditStore.getState().logActivity({
-      action: "COLLECTION_PROCESSED",
-      actionTitle: "Combined Collection Processed",
-      actionTitleBn: "যৌথ কিস্তি ও সঞ্চয় আদায় সম্পন্ন",
-      actorName: "Field Officer",
-      actorRole: "staff",
-      branchName: "Branch",
-      targetEntity: `Customer: ${customer?.name || "Member"}`,
-      targetId: params.customerId,
-      amount: params.loanAmount + params.savingsAmount,
-      details: `Collected ৳${(params.loanAmount + params.savingsAmount).toLocaleString()} (Loan ৳${params.loanAmount.toLocaleString()} + Savings ৳${params.savingsAmount.toLocaleString()}). Receipt #${receiptNo} issued.`,
-      status: "success",
-    });
-
-    set((s) => ({ collections: [newCollection, ...s.collections] }));
-
-    // Dispatch to Live Laravel API asynchronously
     try {
-      const liveRes = await api.collections.create({
-        customer_id: params.customerId,
-        loan_id: params.loanId,
-        installment_id: params.installmentId,
-        loan_amount: params.loanAmount,
-        savings_amount: params.savingsAmount,
-        payment_method: params.paymentMethod,
-        payment_reference: params.paymentReference,
-        idempotency_key: `FE-${id}-${Date.now()}`,
+      const customer = useCustomerStore.getState().customers.find((item) => String(item.id) === String(params.customerId));
+      const branch = useBranchStore.getState().branches.find((item) => String(item.id) === String(collection.branchId));
+      const currentUser = useAuthStore.getState().user;
+      useNotificationStore.getState().add({
+        type: "collection",
+        title: "Collection Recorded",
+        message: `Receipt ${collection.receiptNo} recorded for ${customer?.name ?? "customer"}.`,
+        link: `/admin/customers/${params.customerId}`,
       });
-
-      if (liveRes.success && liveRes.data) {
-        set((s) => ({
-          collections: s.collections.map((c) => (c.id === id ? liveRes.data : c)),
-        }));
-        return liveRes.data;
-      }
-    } catch (err) {
-      console.warn("Live collection request failed, preserved in local demo ledger:", err);
+      useAuditStore.getState().logActivity({
+        action: "COLLECTION_PROCESSED",
+        actionTitle: "Contractual Payment Collected",
+        actorName: currentUser?.name ?? "System",
+        actorRole: currentUser?.role ?? "system",
+        branchName: branch?.name ?? "Branch unavailable",
+        targetEntity: `Customer: ${customer?.name ?? "Unknown"}`,
+        targetId: params.customerId,
+        amount: collection.totalAmount,
+        details: `Receipt ${collection.receiptNo}; contractual allocation ${collection.loanAmount}; optional savings allocation ${collection.savingsAmount}.`,
+        status: "success",
+      });
+    } catch (error) {
+      console.warn("Collection succeeded; local notification/audit display did not update.", error);
     }
 
-    return newCollection;
+    return collection;
   },
   getCollectionsByCustomer: (customerId) =>
     get().collections.filter((c) => String(c.customerId) === String(customerId)),

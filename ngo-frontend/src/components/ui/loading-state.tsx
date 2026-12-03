@@ -1,13 +1,12 @@
 import React from "react";
 import { cn } from "@/lib/cn";
-import { Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { Loader2, RefreshCw, Sparkles } from "@/lib/icons";
 
 // ─── SPINNER COMPONENT ────────────────────────────────────────
 interface SpinnerProps {
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   label?: string;
-  labelBn?: string;
 }
 
 const sizeMap = {
@@ -21,27 +20,21 @@ export const Spinner: React.FC<SpinnerProps> = ({
   size = "md",
   className,
   label,
-  labelBn,
 }) => {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5">
       <div
         className={cn(
-          "rounded-full border-teal-200 border-t-teal-700 dark:border-teal-900/60 dark:border-t-teal-400 animate-spin",
+          "rounded-full border-brand-200 border-t-brand-700 dark:border-brand-900/60 dark:border-t-brand-400 animate-spin",
           sizeMap[size],
           className
         )}
       />
-      {(label || labelBn) && (
+      {label && (
         <div className="text-center">
           {label && (
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               {label}
-            </p>
-          )}
-          {labelBn && (
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">
-              {labelBn}
             </p>
           )}
         </div>
@@ -147,21 +140,21 @@ export const FullPageLoader: React.FC<{
   subtitle?: string;
 }> = ({
   title = "Connecting to Microfinance Core Ledger...",
-  subtitle = "লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...",
+  subtitle = "Loading, please wait...",
 }) => {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-sm">
       <div className="flex flex-col items-center rounded-3xl bg-white dark:bg-slate-900 p-8 shadow-2xl border border-slate-200 dark:border-slate-800 max-w-sm text-center animate-in zoom-in-95">
         <div className="relative mb-5">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 shadow-inner">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 shadow-inner">
             <Sparkles className="h-8 w-8 animate-spin duration-1000" />
           </div>
-          <div className="absolute -inset-1 rounded-2xl border-2 border-teal-500/30 animate-ping opacity-30" />
+          <div className="absolute -inset-1 rounded-2xl border-2 border-brand-500/30 animate-ping opacity-30" />
         </div>
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
           {title}
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-bengali">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           {subtitle}
         </p>
       </div>

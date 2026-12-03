@@ -3,18 +3,18 @@
 // ============================================================
 
 export function formatCurrency(amount: number): string {
-  return "৳" + amount.toLocaleString("en-BD", {
+  return "$" + amount.toLocaleString("en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   });
 }
 
 export function formatCurrencyFull(amount: number): string {
-  if (amount >= 10_000_000) {
-    return `৳${(amount / 10_000_000).toFixed(1)}Cr`;
+  if (amount >= 1_000_000) {
+    return `$${(amount / 1_000_000).toFixed(1)}M`;
   }
-  if (amount >= 100_000) {
-    return `৳${(amount / 100_000).toFixed(1)}L`;
+  if (amount >= 1_000) {
+    return `$${(amount / 1_000).toFixed(0)}K`;
   }
   return formatCurrency(amount);
 }

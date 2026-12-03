@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Support\OrganizationContext;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LoanInstallment extends Model
 {
+    use BelongsToOrganization;
     use HasFactory;
 
     protected $fillable = [
@@ -24,8 +27,8 @@ class LoanInstallment extends Model
     {
         return [
             'expected_amount' => 'decimal:2',
-            'due_date'        => 'date',
-            'paid_at'         => 'datetime',
+            'due_date' => 'date',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -41,7 +44,12 @@ class LoanInstallment extends Model
 
     public function getPaidAmountAttribute(): string
     {
-        $sum = $this->allocations()->sum('amount');
+        $sum = $this->allocations()
+            ->join('collections', 'collections.id', '=', 'collection_allocations.collection_id')
+            ->where('collections.organization_id', app(OrganizationContext::class)->id())
+            ->where('collections.status', 'completed')
+            ->sum('collection_allocations.amount');
+
         return number_format((float) ($sum ?? 0), 2, '.', '');
     }
 
@@ -49,6 +57,7 @@ class LoanInstallment extends Model
     {
         $paid = (float) $this->paid_amount;
         $expected = (float) $this->expected_amount;
+
         return number_format(max(0, $expected - $paid), 2, '.', '');
     }
 }

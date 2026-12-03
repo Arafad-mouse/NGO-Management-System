@@ -30,7 +30,7 @@ import {
   FileText,
   Clock,
   Edit2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { CombinedCollectionModal } from "@/components/collection/CombinedCollectionModal";
 import { TableSkeleton, CardSkeleton } from "@/components/ui/loading-state";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -62,7 +62,7 @@ export const LoansPage: React.FC = () => {
   const [principal, setPrincipal] = useState<number>(30000);
   const [serviceChargeRate, setServiceChargeRate] = useState<number>(10); // 10%
   const [durationWeeks, setDurationWeeks] = useState<number>(50);
-  const [purpose, setPurpose] = useState("Small Business Expansion / ক্ষুদ্র ব্যবসা সম্প্রসারণ");
+  const [purpose, setPurpose] = useState("Small Business Expansion");
   const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
 
   const numPrincipal = Math.max(0, Number(principal) || 0);
@@ -147,14 +147,14 @@ export const LoansPage: React.FC = () => {
 
   return (
     <ErrorBoundary fallbackTitle="Loan Portfolio Render Error">
-    <div className="space-y-6 animate-fade-in pb-16">
+    <div className="min-h-full space-y-6 bg-white p-4 animate-fade-in sm:p-6 dark:bg-slate-950">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Loan Portfolio / ঋণ হিসাব ব্যবস্থাপনা
+          <h1 className="font-display text-[32px] font-semibold leading-[1.1] tracking-normal text-rayah-black dark:text-white">
+            Loan Portfolio
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="mt-1 text-sm font-medium leading-[1.25] text-rayah-gray-20 dark:text-slate-400">
             Track microfinance credit disbursements, active weekly installments, and recovery health.
           </p>
         </div>
@@ -164,54 +164,66 @@ export const LoansPage: React.FC = () => {
             setWizardStep(1);
             setIsCreateModalOpen(true);
           }}
-          className="gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold shadow-xs"
+          className="gap-2 rounded-xl bg-accent-300 font-semibold text-rayah-black shadow-rayah-1 hover:bg-accent-100 dark:text-rayah-black"
         >
           <Plus className="h-4 w-4" />
-          + Disburse New Loan
+          Disburse New Loan
         </Button>
       </div>
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Active Loans</span>
-          <div className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-            {activeLoansCount}
+      <div className="flex flex-wrap gap-4">
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Active Loans</span>
+            <span className="rounded-full bg-accent-300 px-2 py-0.5 text-[13px] leading-[18px] text-black">Weekly</span>
           </div>
-          <span className="text-[10px] text-teal-700 dark:text-teal-400 font-medium">
-            Running Weekly Cycles
-          </span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[30px] leading-9 text-black dark:text-white">{activeLoansCount}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Running weekly cycles</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Total Outstanding</span>
-          <div className="text-2xl font-bold text-slate-900 dark:text-white financial-value mt-0.5">
-            {formatCurrency(totalOutstanding)}
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Total Outstanding</span>
           </div>
-          <span className="text-[10px] text-amber-600 font-medium">Principal & Return</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="financial-value text-[30px] leading-9 text-black dark:text-white">{formatCurrency(totalOutstanding)}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Principal & return</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Total Disbursed</span>
-          <div className="text-2xl font-bold text-teal-800 dark:text-teal-300 financial-value mt-0.5">
-            {formatCurrency(totalDisbursed)}
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Total Disbursed</span>
           </div>
-          <span className="text-[10px] text-slate-400">Total Portfolio Value</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="financial-value text-[30px] leading-9 text-brand-800 dark:text-brand-300">{formatCurrency(totalDisbursed)}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Total portfolio value</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs text-slate-500 font-medium">Total Recovered</span>
-          <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 financial-value mt-0.5">
-            {formatCurrency(totalRepaid)}
+        <div className="flex h-[124px] min-w-[220px] flex-1 flex-col justify-between overflow-hidden rounded-xl bg-[#F7F8F6] p-6 dark:bg-slate-800/70">
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] leading-[18px] text-[#7A7A7A] dark:text-slate-400">Total Recovered</span>
+            <span className="rounded-full bg-accent-300 px-2 py-0.5 text-[13px] leading-[18px] text-black">
+              {totalDisbursed > 0 ? Math.round((totalRepaid / (totalDisbursed * 1.1)) * 100) : 0}%
+            </span>
           </div>
-          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
-            {totalDisbursed > 0 ? Math.round((totalRepaid / (totalDisbursed * 1.1)) * 100) : 0}% Portfolio Recovery
-          </span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="financial-value text-[30px] leading-9 text-accent-600 dark:text-accent-300">{formatCurrency(totalRepaid)}</span>
+            <span className="flex-1" />
+            <span className="text-xs leading-4 text-[#7A7A7A] dark:text-slate-400">Portfolio recovery</span>
+          </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <Card className="rounded-2xl p-4">
+      <Card className="rounded-2xl border-rayah-line bg-rayah-white p-4 shadow-rayah-1 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="w-full sm:w-80">
             <Input
@@ -227,10 +239,10 @@ export const LoansPage: React.FC = () => {
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition-all cursor-pointer ${
                   statusFilter === st
-                    ? "bg-teal-700 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-accent-300 text-rayah-black shadow-rayah-1 dark:text-rayah-black"
+                    : "bg-rayah-bg text-rayah-gray-20 hover:bg-brand-100 hover:text-brand-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 }`}
               >
                 {st}
@@ -241,11 +253,11 @@ export const LoansPage: React.FC = () => {
       </Card>
 
       {/* Loans Table */}
-      <Card className="rounded-2xl overflow-hidden shadow-xs">
+      <Card className="overflow-hidden rounded-2xl border-rayah-line bg-rayah-white shadow-rayah-1 dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/50 text-slate-500 text-[11px] uppercase tracking-wider text-left">
+              <tr className="border-b border-rayah-line bg-brand-50/70 text-left text-[11px] uppercase tracking-[0.08em] text-rayah-gray-20 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                 <th className="py-3 px-4 font-semibold">Loan ID</th>
                 <th className="py-3 px-4 font-semibold">Borrower Member</th>
                 <th className="py-3 px-4 font-semibold">Principal</th>
@@ -257,14 +269,13 @@ export const LoansPage: React.FC = () => {
                 <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-rayah-line dark:divide-slate-800">
               {filteredLoans.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-2">
                     <EmptyState
                       variant="loans"
                       title={search || statusFilter !== "all" ? "No Loans Match Your Filters" : "No Loans Disbursed Yet"}
-                      titleBn="এই ফিল্টারে কোনো ঋণ পাওয়া যায়নি"
                       description={
                         search
                           ? `No microfinance loans found for "${search}". Try adjusting the search terms or status filter.`
@@ -280,8 +291,8 @@ export const LoansPage: React.FC = () => {
                 filteredLoans.map((loan) => {
                   const cust = customers.find((c) => c.id === loan.customerId);
                   return (
-                    <tr key={loan.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-4 font-mono font-bold text-teal-800 dark:text-teal-300">
+                    <tr key={loan.id} className="transition-colors hover:bg-brand-50/70 dark:hover:bg-slate-800/40">
+                      <td className="py-3 px-4 font-mono font-bold text-brand-800 dark:text-brand-300">
                         {loan.loanId}
                       </td>
 
@@ -300,7 +311,7 @@ export const LoansPage: React.FC = () => {
                         {formatCurrency(loan.totalPayable)}
                       </td>
 
-                      <td className="py-3 px-4 financial-value font-semibold text-teal-700 dark:text-teal-400">
+                      <td className="py-3 px-4 financial-value font-semibold text-brand-700 dark:text-brand-400">
                         {formatCurrency(loan.installmentAmount)}/wk
                       </td>
 
@@ -334,7 +345,7 @@ export const LoansPage: React.FC = () => {
                               setSelectedLoanForEdit(loan);
                               setEditLoanPurpose(loan.purpose || "");
                             }}
-                            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-800 text-slate-500 cursor-pointer"
+                            className="cursor-pointer rounded-lg border border-rayah-line p-1.5 text-rayah-gray-20 hover:bg-brand-50 dark:border-slate-800 dark:hover:bg-slate-800"
                             title="Edit Loan Notes & Purpose"
                           >
                             <Edit2 className="h-3.5 w-3.5" />
@@ -351,7 +362,7 @@ export const LoansPage: React.FC = () => {
                             <Button
                               size="sm"
                               variant="default"
-                              className="h-7 text-xs px-2 bg-teal-700 hover:bg-teal-800 text-white"
+                              className="h-7 text-xs px-2 bg-brand-700 hover:bg-brand-800 text-white"
                               onClick={() => setSelectedCustomerIdForCollect(loan.customerId)}
                             >
                               <HandCoins className="h-3.5 w-3.5 mr-1" /> Collect
@@ -373,7 +384,7 @@ export const LoansPage: React.FC = () => {
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
-              <span>Disburse Loan / নতুন ঋণ প্রদান</span>
+              <span>Disburse Loan</span>
               <span className="text-xs font-normal text-slate-400">
                 Step {wizardStep} of 3
               </span>
@@ -384,7 +395,7 @@ export const LoansPage: React.FC = () => {
           {wizardStep === 1 && (
             <div className="space-y-3 pt-2">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                1. Select Eligible Borrower / গ্রাহক নির্বাচন করুন
+                1. Select Eligible Borrower
               </label>
               <Input
                 placeholder="Search member name, ID, phone..."
@@ -404,18 +415,18 @@ export const LoansPage: React.FC = () => {
                       onClick={() => setSelectedCustomer(c)}
                       className={`p-2.5 cursor-pointer text-xs flex items-center justify-between transition-colors ${
                         selectedCustomer?.id === c.id
-                          ? "bg-teal-50 text-teal-900 font-semibold dark:bg-teal-950/50 dark:text-teal-200"
+                          ? "bg-brand-50 text-brand-900 font-semibold dark:bg-brand-950/50 dark:text-brand-200"
                           : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
                       }`}
                     >
                       <div>
-                        <div className="font-bold">{c.name} {c.nameBn ? `(${c.nameBn})` : ""}</div>
+                        <div className="font-bold">{c.name}</div>
                         <div className="text-[10px] text-slate-400 font-mono">
                           {c.customerId} • {c.phone} • {c.address}
                         </div>
                       </div>
                       {selectedCustomer?.id === c.id && (
-                        <CheckCircle2 className="h-4 w-4 text-teal-700" />
+                        <CheckCircle2 className="h-4 w-4 text-brand-700" />
                       )}
                     </div>
                   ))
@@ -430,7 +441,7 @@ export const LoansPage: React.FC = () => {
                   variant="default"
                   disabled={!selectedCustomer}
                   onClick={() => setWizardStep(2)}
-                  className="bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-semibold"
                 >
                   Continue to Terms <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
@@ -451,7 +462,7 @@ export const LoansPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300">
-                    Principal Amount (৳) *
+                    Principal Amount *
                   </label>
                   <Input
                     type="number"
@@ -463,7 +474,7 @@ export const LoansPage: React.FC = () => {
                     className="font-bold financial-value text-sm mt-1"
                   />
                   {!isPrincipalValid && (
-                    <span className="text-[10px] text-rose-500">Min ৳5,000 - Max ৳500,000</span>
+                    <span className="text-[10px] text-rose-500">Min $5,000 - Max $500,000</span>
                   )}
                 </div>
 
@@ -518,12 +529,12 @@ export const LoansPage: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  Loan Purpose / ঋণের উদ্দেশ্য *
+                  Loan Purpose
                 </label>
                 <Input
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  placeholder="e.g. Grocery Shop Investment / মুদির দোকান বিনিয়োগ"
+                  placeholder="e.g. Grocery Shop Investment"
                   className="mt-1"
                 />
                 {!isPurposeValid && (
@@ -539,7 +550,7 @@ export const LoansPage: React.FC = () => {
                   variant="default"
                   disabled={!isStep2Valid}
                   onClick={() => setWizardStep(3)}
-                  className="bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-semibold"
                 >
                   Review Schedule <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
@@ -550,7 +561,7 @@ export const LoansPage: React.FC = () => {
           {/* STEP 3: REVIEW & SCHEDULE PREVIEW */}
           {wizardStep === 3 && (
             <div className="space-y-4 pt-2 text-xs">
-              <div className="rounded-2xl border border-teal-200 bg-teal-50/60 dark:border-teal-900/50 dark:bg-teal-950/30 p-4 space-y-2">
+              <div className="rounded-2xl border border-brand-200 bg-brand-50/60 dark:border-brand-900/50 dark:bg-brand-950/30 p-4 space-y-2">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Borrower:</span>
                   <span className="font-bold text-slate-900 dark:text-white">
@@ -569,15 +580,15 @@ export const LoansPage: React.FC = () => {
                     {formatCurrency(serviceCharge)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-teal-200/80 dark:border-teal-900 pt-1.5 font-bold">
+                <div className="flex justify-between border-t border-brand-200/80 dark:border-brand-900 pt-1.5 font-bold">
                   <span>Total Payable:</span>
-                  <span className="text-sm text-teal-800 dark:text-teal-300 financial-value">
+                  <span className="text-sm text-brand-800 dark:text-brand-300 financial-value">
                     {formatCurrency(totalPayable)}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-slate-300 font-semibold">
                   <span>Weekly Installment ({numWeeks} weeks):</span>
-                  <span className="text-teal-800 dark:text-teal-400 financial-value">
+                  <span className="text-brand-800 dark:text-brand-400 financial-value">
                     {formatCurrency(installmentAmount)} / week
                   </span>
                 </div>
@@ -599,7 +610,7 @@ export const LoansPage: React.FC = () => {
                 <Button
                   variant="default"
                   onClick={handleCreateLoanSubmit}
-                  className="bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-semibold"
                 >
                   <ShieldCheck className="h-4 w-4 mr-1.5" /> Confirm & Disburse
                 </Button>
@@ -620,7 +631,7 @@ export const LoansPage: React.FC = () => {
               <DialogHeader>
                 <DialogTitle className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-teal-700" />
+                    <FileText className="h-5 w-5 text-brand-700" />
                     <span>Installment Schedule: {selectedLoanForSchedule.loanId}</span>
                   </div>
                   <Badge variant="default" className="text-xs">
@@ -645,7 +656,7 @@ export const LoansPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400">Outstanding:</span>
-                  <div className="font-bold financial-value text-teal-800 dark:text-teal-300">
+                  <div className="font-bold financial-value text-brand-800 dark:text-brand-300">
                     {formatCurrency(selectedLoanForSchedule.outstanding)}
                   </div>
                 </div>
@@ -721,7 +732,7 @@ export const LoansPage: React.FC = () => {
                 {selectedLoanForSchedule.status === "active" && (
                   <Button
                     variant="default"
-                    className="bg-teal-700 hover:bg-teal-800 text-white font-semibold gap-1.5"
+                    className="bg-brand-700 hover:bg-brand-800 text-white font-semibold gap-1.5"
                     onClick={() => {
                       const custId = selectedLoanForSchedule.customerId;
                       setSelectedLoanForSchedule(null);
@@ -741,7 +752,7 @@ export const LoansPage: React.FC = () => {
       <Dialog open={!!selectedLoanForEdit} onOpenChange={() => setSelectedLoanForEdit(null)}>
         <DialogContent className="max-w-md rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-300">
+            <DialogTitle className="flex items-center gap-2 text-brand-800 dark:text-brand-300">
               <Edit2 className="h-5 w-5" />
               <span>Edit Loan Record #{selectedLoanForEdit?.loanId}</span>
             </DialogTitle>
@@ -779,7 +790,7 @@ export const LoansPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span>Outstanding Debt:</span>
-                  <strong className="text-teal-700 dark:text-teal-300 financial-value">
+                  <strong className="text-brand-700 dark:text-brand-300 financial-value">
                     {formatCurrency(selectedLoanForEdit.outstanding)}
                   </strong>
                 </div>
@@ -789,7 +800,7 @@ export const LoansPage: React.FC = () => {
                 <Button type="button" variant="outline" onClick={() => setSelectedLoanForEdit(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="default" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+                <Button type="submit" variant="default" className="bg-brand-700 hover:bg-brand-800 text-white font-semibold">
                   Save Changes
                 </Button>
               </div>

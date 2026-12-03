@@ -26,7 +26,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Banknote,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export const SavingsPage: React.FC = () => {
   const { accounts, deposit, withdraw } = useSavingsStore();
@@ -135,7 +135,7 @@ export const SavingsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Savings & Member Deposits / সঞ্চয় ব্যবস্থাপনা
+            Savings & Member Deposits
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Weekly member savings contributions, ledger balances, withdrawals, and interest accumulation.
@@ -148,7 +148,7 @@ export const SavingsPage: React.FC = () => {
             onClick={() => {
               if (accounts.length > 0 && !selectedAccountId) setSelectedAccountId(accounts[0].id);
               setAmount(500);
-              setNote("Emergency Withdrawal / জরুরী সঞ্চয় উত্তোলন");
+              setNote("Emergency Withdrawal");
               setFormError("");
               setIsWithdrawModalOpen(true);
             }}
@@ -163,7 +163,7 @@ export const SavingsPage: React.FC = () => {
             onClick={() => {
               if (accounts.length > 0 && !selectedAccountId) setSelectedAccountId(accounts[0].id);
               setAmount(500);
-              setNote("Counter Deposit / কাউন্টারে সঞ্চয় জমা");
+              setNote("Counter Deposit");
               setFormError("");
               setIsDepositModalOpen(true);
             }}
@@ -179,7 +179,7 @@ export const SavingsPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 dark:border-emerald-900/50 dark:bg-emerald-950/30">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            Total Member Savings Vault (মোট সঞ্চয় ব্যালেন্স)
+            Total Member Savings Vault
           </span>
           <div className="text-2xl sm:text-3xl font-extrabold text-emerald-950 dark:text-emerald-100 financial-value mt-1">
             {formatCurrency(totalSavingsBalance)}
@@ -196,7 +196,7 @@ export const SavingsPage: React.FC = () => {
           <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white financial-value mt-1">
             {formatCurrency(totalLifetimeDeposited)}
           </div>
-          <span className="text-xs text-teal-700 dark:text-teal-400 mt-1 block font-medium">
+          <span className="text-xs text-brand-700 dark:text-brand-400 mt-1 block font-medium">
             Accumulated Member Equity
           </span>
         </div>
@@ -246,7 +246,6 @@ export const SavingsPage: React.FC = () => {
                         <EmptyState
                           variant="savings"
                           title={search ? "No Accounts Match Search" : "No Savings Accounts"}
-                          titleBn="কোনো সঞ্চয় হিসাব পাওয়া যায়নি"
                           description={
                             search
                               ? `No savings account found for "${search}". Try searching by customer name or phone.`
@@ -267,7 +266,7 @@ export const SavingsPage: React.FC = () => {
                           onClick={() => setSelectedAccountId(acc.id)}
                           className={`cursor-pointer transition-colors ${
                             selectedAccountId === acc.id
-                              ? "bg-teal-50/70 dark:bg-teal-950/40 font-semibold"
+                              ? "bg-brand-50/70 dark:bg-brand-950/40 font-semibold"
                               : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
                           }`}
                         >
@@ -281,7 +280,7 @@ export const SavingsPage: React.FC = () => {
                           </td>
 
                           <td className="py-3 px-4 text-slate-500">
-                            ৳200 / week
+                            $200 / week
                           </td>
 
                           <td className="py-3 px-4 financial-value text-slate-700 dark:text-slate-300">
@@ -371,7 +370,7 @@ export const SavingsPage: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Minus className="h-5 w-5 text-rose-600" />
-              <span>Member Savings Withdrawal / সঞ্চয় উত্তোলন</span>
+              <span>Member Savings Withdrawal</span>
             </DialogTitle>
           </DialogHeader>
 
@@ -402,7 +401,7 @@ export const SavingsPage: React.FC = () => {
             <div>
               <div className="flex justify-between items-center">
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
-                  Withdrawal Amount (৳) *
+                  Withdrawal Amount *
                 </label>
                 <span className="text-[11px] text-slate-500">
                   Available: {formatCurrency(selectedAccount?.balance || 0)}
@@ -465,7 +464,7 @@ export const SavingsPage: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
               <Banknote className="h-5 w-5" />
-              Member Voluntary Deposit / ঐচ্ছিক সঞ্চয় জমা
+              Member Voluntary Deposit
             </DialogTitle>
           </DialogHeader>
 
@@ -477,7 +476,7 @@ export const SavingsPage: React.FC = () => {
               <select
                 value={selectedAccountId || ""}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-900 focus:outline-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-900 focus:outline-brand-600 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
               >
                 {accounts.map((acc) => {
                   const cust = customers.find((c) => c.id === acc.customerId);

@@ -10,7 +10,7 @@ import {
   Eye,
   CheckCircle2,
   Calendar,
-} from "lucide-react";
+} from "@/lib/icons";
 import { ReceiptView } from "@/components/collection/ReceiptView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Collection } from "@/types";
@@ -34,7 +34,7 @@ export const CustomerReceiptsPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              My Payment Receipts / আমার জমার রশিদ
+              My Payment Receipts
             </h1>
             <Badge variant="default" className="text-xs">
               {custCollections.length} Verified
@@ -49,7 +49,7 @@ export const CustomerReceiptsPage: React.FC = () => {
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
             Total Paid to Date
           </span>
-          <span className="text-2xl font-extrabold text-teal-800 dark:text-teal-300 financial-value">
+          <span className="text-2xl font-extrabold text-brand-800 dark:text-brand-300 financial-value">
             {formatCurrency(totalPaid)}
           </span>
         </div>
@@ -72,7 +72,7 @@ export const CustomerReceiptsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {custCollections.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                  <td className="py-3.5 px-4 font-mono font-bold text-teal-800 dark:text-teal-400">
+                  <td className="py-3.5 px-4 font-mono font-bold text-brand-800 dark:text-brand-400">
                     {c.receiptNo}
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
@@ -84,7 +84,7 @@ export const CustomerReceiptsPage: React.FC = () => {
                   <td className="py-3.5 px-4 financial-value font-semibold text-emerald-700 dark:text-emerald-400">
                     {formatCurrency(c.savingsAmount)}
                   </td>
-                  <td className="py-3.5 px-4 financial-value font-extrabold text-teal-900 dark:text-teal-200 text-sm">
+                  <td className="py-3.5 px-4 financial-value font-extrabold text-brand-900 dark:text-brand-200 text-sm">
                     {formatCurrency(c.totalAmount)}
                   </td>
                   <td className="py-3.5 px-4">
@@ -127,7 +127,7 @@ export const CustomerReceiptsPage: React.FC = () => {
             <div className="space-y-4">
               <ReceiptView collection={selectedReceipt} />
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="default" onClick={() => window.print()} className="gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs">
+                <Button variant="default" onClick={() => window.print()} className="gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs">
                   <Printer className="h-4 w-4" /> Print Copy
                 </Button>
               </div>

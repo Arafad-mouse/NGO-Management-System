@@ -11,14 +11,13 @@ import {
   ServerCrash,
   WifiOff,
   ShieldAlert,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Button } from "./button";
 import { Badge } from "./badge";
 import { useAuthStore } from "@/store";
 
 interface ErrorStateProps {
   title?: string;
-  titleBn?: string;
   message?: string;
   errorCode?: string;
   statusCode?: number;
@@ -31,7 +30,6 @@ interface ErrorStateProps {
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
   title = "Something Went Wrong",
-  titleBn = "একটি ত্রুটি ঘটেছে, অনুগ্রহ করে পুনরায় চেষ্টা করুন",
   message = "The system encountered an unexpected condition while communicating with the database or services.",
   errorCode = "SYSTEM_ERROR",
   statusCode,
@@ -78,11 +76,6 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
         {title}
       </h3>
-      {titleBn && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-bengali mb-3">
-          {titleBn}
-        </p>
-      )}
 
       <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg mb-6 leading-relaxed">
         {message}
@@ -95,10 +88,10 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             onClick={onRetry}
             size="sm"
             variant="default"
-            className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
+            className="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs gap-1.5 shadow-xs"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Try Again / আবার চেষ্টা করুন
+            Try Again
           </Button>
         )}
 
@@ -190,7 +183,6 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return (
         <ErrorState
           title={this.props.fallbackTitle || "Render Error in Module"}
-          titleBn="এই মডিউলে একটি অপ্রত্যাশিত ত্রুটি ঘটেছে"
           message={this.state.error?.message || "An unexpected error disrupted this view."}
           errorCode="REACT_COMPONENT_CRASH"
           stackTrace={this.state.error?.stack || this.state.errorInfo?.componentStack || undefined}

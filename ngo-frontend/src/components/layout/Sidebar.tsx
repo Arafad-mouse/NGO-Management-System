@@ -1,268 +1,372 @@
 import React from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import { useAuthStore, useOrgStore } from "@/store";
+import { OrganizationSwitcher, useClerk } from "@clerk/react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useAuthStore, useLoanStore } from "@/store";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   Users,
   CreditCard,
   PiggyBank,
-  CalendarCheck,
-  Building2,
-  UserCheck,
-  FileText,
   Settings,
   Receipt,
-  LogOut,
-  ChevronLeft,
+  Calculator,
+  ChevronDown,
   ChevronRight,
-  HandCoins,
   ShieldCheck,
-} from "lucide-react";
+  UserShield,
+  Vault,
+  FileCheck2,
+  MoneySend,
+  HelpCircle,
+  LogOut,
+} from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 
-interface SidebarProps {
-  isCollapsed: boolean;
-  setIsCollapsed: (v: boolean) => void;
-  onOpenCollectionModal: () => void;
+interface NavItem {
+  label: string;
+  path: string;
+  badge?: number;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
-  isCollapsed,
-  setIsCollapsed,
-  onOpenCollectionModal,
-}) => {
+interface NavGroup {
+  label: string;
+  icon: LucideIcon;
+  path?: string; // standalone link when no children
+  badge?: number;
+  children?: NavItem[];
+}
+
+const iconCls = (active: boolean) =>
+  cn("h-4 w-4 shrink-0", active ? "text-slate-950" : "text-slate-500 dark:text-slate-400");
+
+const badgeCls =
+  "flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-slate-900 px-1 text-[10px] font-bold text-white dark:bg-white dark:text-slate-900";
+
+const subLinkCls = (active: boolean) =>
+  cn(
+    "flex h-8 items-center rounded-lg px-3 text-sm transition-colors",
+    active
+      ? "bg-accent-300 font-bold text-slate-950"
+      : "font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+  );
+
+export const AppSidebar: React.FC = () => {
   const { user, logout } = useAuthStore();
-  const org = useOrgStore((s) => s.settings);
+  const { setOpenMobile, state: sidebarState } = useSidebar();
+  const { signOut } = useClerk();
+  const navigate = useNavigate();
+  const pendingLoans = useLoanStore((s) => s.loans.filter((l) => l.status === "pending").length);
+  const overdueLoans = useLoanStore((s) => s.loans.filter((l) => l.status === "overdue").length);
   const location = useLocation();
-
   const role = user?.role || "admin";
+  const collapsed = sidebarState === "collapsed";
 
-  // Navigation Items per Role
-  const adminNav = [
-    { label: "Dashboard", labelBn: "ড্যাশবোর্ড", path: "/admin/dashboard", icon: LayoutDashboard },
-    { label: "Customers", labelBn: "গ্রাহকবৃন্দ", path: "/admin/customers", icon: Users },
-    { label: "Loans", labelBn: "ঋণ ব্যবস্থাপনা", path: "/admin/loans", icon: CreditCard },
-    { label: "Today's Due", labelBn: "আজকের বকেয়া", path: "/admin/due", icon: CalendarCheck },
-    { label: "Savings", labelBn: "সঞ্চয় হিসাব", path: "/admin/savings", icon: PiggyBank },
-    { label: "Branches", labelBn: "শাখা সমূহ", path: "/admin/branches", icon: Building2 },
-    { label: "Staff & Roles", labelBn: "কর্মী ও রোলসমূহ", path: "/admin/staff", icon: UserCheck },
-    { label: "Reports", labelBn: "অডিট ও রিপোর্ট", path: "/admin/reports", icon: FileText },
-    { label: "Org Settings", labelBn: "সেটিংস", path: "/admin/settings", icon: Settings },
-    { label: "User Profile", labelBn: "প্রোফাইল", path: "/admin/profile", icon: ShieldCheck },
+  const adminNav: NavGroup[] = [
+    { label: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
+    {
+      label: "Client Management",
+      icon: Users,
+      children: [
+        { label: "Customers", path: "/admin/customers" },
+        { label: "KYC Review", path: "/admin/kyc-review" },
+        { label: "Guarantors", path: "/admin/guarantors" },
+        { label: "Collateral", path: "/admin/collateral" },
+      ],
+    },
+    {
+      label: "Financing",
+      icon: CreditCard,
+      children: [
+        { label: "Financing Applications", path: "/admin/financing-applications" },
+        { label: "Loans", path: "/admin/loans" },
+        { label: "Approvals", path: "/admin/approvals", badge: pendingLoans },
+      ],
+    },
+    {
+      label: "Operations",
+      icon: MoneySend,
+      children: [
+        { label: "Disbursements", path: "/admin/disbursements" },
+        { label: "Collections", path: "/admin/due" },
+        { label: "Repayment Schedules", path: "/admin/schedules" },
+        { label: "Arrears & Overdue", path: "/admin/arrears", badge: overdueLoans },
+      ],
+    },
+    {
+      label: "Financial Management",
+      icon: PiggyBank,
+      children: [
+        { label: "Savings", path: "/admin/savings" },
+        { label: "Cash & Treasury", path: "/admin/treasury" },
+        { label: "General Ledger", path: "/admin/ledger" },
+        { label: "Financial Reports", path: "/admin/reports" },
+      ],
+    },
+    {
+      label: "Accounting",
+      icon: Calculator,
+      children: [
+        { label: "Chart of Accounts", path: "/admin/accounting/accounts" },
+        { label: "Journal Entries", path: "/admin/accounting/journals" },
+        { label: "Fiscal Periods", path: "/admin/accounting/periods" },
+        { label: "Trial Balance", path: "/admin/accounting/trial-balance" },
+      ],
+    },
+    {
+      label: "Administration",
+      icon: Settings,
+      children: [
+        { label: "Branches", path: "/admin/branches" },
+        { label: "Staff & Roles", path: "/admin/staff" },
+        { label: "Audit Logs", path: "/admin/audit-logs" },
+        { label: "Organization Settings", path: "/admin/settings" },
+      ],
+    },
   ];
 
-  const staffNav = [
-    { label: "Today's Work", labelBn: "আজকের কাজ", path: "/staff/dashboard", icon: LayoutDashboard },
-    { label: "Due Collection", labelBn: "বকেয়া আদায়", path: "/staff/due", icon: CalendarCheck },
-    { label: "Find Customer", labelBn: "গ্রাহক খুঁজুন", path: "/staff/customers", icon: Users },
-    { label: "Collections", labelBn: "আদায় রশিদ", path: "/staff/collections", icon: Receipt },
-    { label: "Officer Profile", labelBn: "প্রোফাইল", path: "/staff/profile", icon: ShieldCheck },
+  const staffNav: NavGroup[] = [
+    { label: "Today's Work", icon: LayoutDashboard, path: "/staff/dashboard" },
+    { label: "Due Collection", icon: MoneySend, path: "/staff/due" },
+    { label: "Find Customer", icon: Users, path: "/staff/customers" },
+    { label: "Guarantors", icon: UserShield, path: "/staff/guarantors" },
+    { label: "Collateral", icon: Vault, path: "/staff/collateral" },
+    { label: "Financing Applications", icon: FileCheck2, path: "/staff/financing-applications" },
+    { label: "Collections", icon: Receipt, path: "/staff/collections" },
+    { label: "Officer Profile", icon: ShieldCheck, path: "/staff/profile" },
   ];
 
-  const customerNav = [
-    { label: "Overview", labelBn: "সারসংক্ষেপ", path: "/customer/overview", icon: LayoutDashboard },
-    { label: "My Loan", labelBn: "আমার ঋণ", path: "/customer/loan", icon: CreditCard },
-    { label: "My Savings", labelBn: "আমার সঞ্চয়", path: "/customer/savings", icon: PiggyBank },
-    { label: "Receipts", labelBn: "রশিদ সমূহ", path: "/customer/receipts", icon: Receipt },
-    { label: "Member Profile", labelBn: "প্রোফাইল", path: "/customer/profile", icon: ShieldCheck },
+  const customerNav: NavGroup[] = [
+    { label: "Overview", icon: LayoutDashboard, path: "/customer/overview" },
+    { label: "My Loan", icon: CreditCard, path: "/customer/loan" },
+    { label: "My Savings", icon: PiggyBank, path: "/customer/savings" },
+    { label: "Receipts", icon: Receipt, path: "/customer/receipts" },
+    { label: "Member Profile", icon: ShieldCheck, path: "/customer/profile" },
   ];
 
-  const navItems = role === "admin" ? adminNav : role === "staff" ? staffNav : customerNav;
+  const nav: NavGroup[] = role === "admin" ? adminNav : role === "staff" ? staffNav : customerNav;
+
+  const isActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(path + "/");
+  const groupActive = (g: NavGroup) =>
+    g.path ? isActive(g.path) : (g.children ?? []).some((c) => isActive(c.path));
+
+  const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>(() =>
+    Object.fromEntries(nav.map((g) => [g.label, groupActive(g)]))
+  );
+
+  const closeMobile = () => setOpenMobile(false);
+
+  const profileCompleteness = Math.round(
+    ([user?.name, user?.email, user?.phone].filter(Boolean).length / 3) * 100
+  );
+
+  const renderGroup = (group: NavGroup) => {
+    const Icon = group.icon;
+    const active = groupActive(group);
+
+    if (collapsed) {
+      const path = group.path ?? group.children![0].path;
+      return (
+        <SidebarMenuItem key={group.label}>
+          <SidebarMenuButton asChild isActive={active} tooltip={group.label}>
+            <NavLink to={path} onClick={closeMobile} aria-label={group.label}>
+              <Icon className={iconCls(active)} />
+            </NavLink>
+          </SidebarMenuButton>
+          {group.badge != null && group.badge > 0 && (
+            <span className={cn(badgeCls, "absolute right-0 top-0")}>{group.badge}</span>
+          )}
+        </SidebarMenuItem>
+      );
+    }
+
+    if (!group.children) {
+      return (
+        <SidebarMenuItem key={group.label}>
+          <SidebarMenuButton asChild isActive={active} tooltip={group.label}>
+            <NavLink to={group.path!} onClick={closeMobile} aria-label={group.label}>
+              <Icon className={iconCls(active)} />
+              <span>{group.label}</span>
+            </NavLink>
+          </SidebarMenuButton>
+          {group.badge != null && group.badge > 0 && (
+            <span className={cn(badgeCls, "absolute right-2.5 top-1.5")}>{group.badge}</span>
+          )}
+        </SidebarMenuItem>
+      );
+    }
+
+    const open = openGroups[group.label] ?? active;
+    return (
+      <Collapsible
+        key={group.label}
+        open={open}
+        onOpenChange={(v) => setOpenGroups((p) => ({ ...p, [group.label]: v }))}
+      >
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild tooltip={group.label}>
+            <CollapsibleTrigger aria-label={group.label}>
+              <Icon className={iconCls(false)} />
+              <span>{group.label}</span>
+              <ChevronDown
+                className={cn(
+                  "ml-auto h-3.5 w-3.5 text-slate-400 transition-transform duration-150",
+                  !open && "-rotate-90"
+                )}
+              />
+            </CollapsibleTrigger>
+          </SidebarMenuButton>
+          {group.badge != null && group.badge > 0 && (
+            <span className={cn(badgeCls, "absolute right-8 top-1.5")}>{group.badge}</span>
+          )}
+          <CollapsibleContent>
+            <ul className="ml-[13px] mt-0.5 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-slate-800">
+              {group.children.map((child) => (
+                <li key={child.path} className="relative">
+                  <NavLink
+                    to={child.path}
+                    onClick={closeMobile}
+                    className={subLinkCls(isActive(child.path))}
+                  >
+                    <span className="truncate">{child.label}</span>
+                    {child.badge != null && child.badge > 0 && (
+                      <span className={cn(badgeCls, "ml-auto")}>{child.badge}</span>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </CollapsibleContent>
+        </SidebarMenuItem>
+      </Collapsible>
+    );
+  };
 
   return (
-    <aside
-      className={cn(
-        "relative flex flex-col border-r border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 transition-all duration-300 z-30",
-        isCollapsed ? "w-16" : "w-64"
-      )}
-    >
-      {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-slate-100 dark:border-slate-800">
-        {!isCollapsed ? (
-          <NavLink
-            to={role === "admin" ? "/admin/dashboard" : role === "staff" ? "/staff/dashboard" : "/customer/overview"}
-            className="flex items-center gap-2.5 overflow-hidden group cursor-pointer hover:opacity-90 transition-opacity"
-            title={`Go to ${role} dashboard`}
-          >
-            <img src="/logo.svg" className="h-9 w-9 shrink-0 object-contain group-hover:scale-105 transition-transform" alt="NGO Logo" />
-            <div className="flex flex-col truncate">
-              <span className="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
-                {org.name}
-              </span>
-              <span className="text-[10px] text-teal-700 dark:text-teal-400 font-medium truncate">
-                {org.nameBn || "NGO Microfinance"}
-              </span>
-            </div>
-          </NavLink>
-        ) : (
-          <NavLink
-            to={role === "admin" ? "/admin/dashboard" : role === "staff" ? "/staff/dashboard" : "/customer/overview"}
-            className="mx-auto block group cursor-pointer"
-            title={`Go to ${role} dashboard`}
-          >
-            <img src="/logo.svg" className="h-8 w-8 object-contain group-hover:scale-110 transition-transform" alt="NGO Logo" />
-          </NavLink>
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            {collapsed ? (
+              <img src="/logo.svg" className="mx-auto h-7 w-7 object-contain" alt="Easy MFI" />
+            ) : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+              <OrganizationSwitcher
+                afterSelectOrganizationUrl="/"
+                afterCreateOrganizationUrl="/onboarding/setup"
+              />
+            ) : (
+              <SidebarMenuButton asChild>
+                <NavLink
+                  to={
+                    role === "admin"
+                      ? "/admin/dashboard"
+                      : role === "staff"
+                      ? "/staff/dashboard"
+                      : "/customer/overview"
+                  }
+                >
+                  <img src="/logo.svg" className="h-8 w-8 object-contain" alt="Easy MFI Logo" />
+                  <span className="font-bold text-slate-900 dark:text-white">Easy MFI</span>
+                  <ChevronRight className="ml-auto h-4 w-4 text-slate-400" />
+                </NavLink>
+              </SidebarMenuButton>
+            )}
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <div className={cn("pt-1", collapsed ? "px-1" : "px-2")}>
+          <SidebarMenu>{nav.map(renderGroup)}</SidebarMenu>
+        </div>
+      </SidebarContent>
+
+      <SidebarFooter>
+        {role === "admin" && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Help center">
+                <NavLink to="/admin/help" onClick={closeMobile}>
+                  <HelpCircle className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+                  {!collapsed && <span>Help center</span>}
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         )}
 
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="hidden md:flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
-          title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-        >
-          {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
-      </div>
-
-      {/* Primary Action Button (Admin/Staff only) */}
-      {role !== "customer" && (
-        <div className="p-3">
-          <Button
-            onClick={onOpenCollectionModal}
-            className={cn(
-              "w-full bg-teal-700 hover:bg-teal-800 text-white shadow-xs font-semibold gap-2 transition-all",
-              isCollapsed ? "p-0 h-10 w-10 justify-center mx-auto" : "h-11 justify-start px-3.5"
-            )}
-            title="Collect Payment"
+        <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div
+            role="link"
+            tabIndex={0}
+            onClick={() => {
+              closeMobile();
+              navigate(`/${role}/profile`);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && navigate(`/${role}/profile`)}
+            className={cn("group flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors", collapsed && "justify-center")}
+            title={`${user?.name} · ${user?.role} portal`}
           >
-            <HandCoins className="h-5 w-5 shrink-0 text-teal-200" />
-            {!isCollapsed && (
-              <div className="flex flex-col text-left leading-tight">
-                <span className="text-xs font-bold">+ New Collection</span>
-                <span className="text-[10px] text-teal-200 font-normal">নতুন কিস্তি আদায়</span>
-              </div>
-            )}
-          </Button>
-        </div>
-      )}
-
-      {/* Navigation List */}
-      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
-        <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          {!isCollapsed && (role === "admin" ? "Management" : role === "staff" ? "Field Operations" : "Self Service")}
-        </div>
-
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + "/");
-
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150 relative",
-                isActive
-                  ? "bg-teal-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
-                isCollapsed && "justify-center px-0"
-              )}
-              title={isCollapsed ? `${item.label} (${item.labelBn})` : undefined}
-            >
-              <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-white" : "text-slate-500 dark:text-slate-400")} />
-              {!isCollapsed && (
-                <div className="flex flex-col leading-tight truncate">
-                  <span className="truncate">{item.label}</span>
-                  <span className={cn("text-[10px] font-normal truncate", isActive ? "text-teal-100" : "text-slate-400")}>
-                    {item.labelBn}
-                  </span>
-                </div>
-              )}
-            </NavLink>
-          );
-        })}
-      </div>
-
-      {/* Persona Quick Switcher in Sidebar */}
-      {!isCollapsed && (
-        <div className="px-3 pt-2 pb-1 border-t border-slate-100 dark:border-slate-800">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1 px-1">
-            Switch Persona (রোল পরিবর্তন)
-          </div>
-          <div className="grid grid-cols-3 gap-1 bg-slate-50 dark:bg-slate-800/40 p-1 rounded-xl">
-            <button
-              onClick={() => {
-                useAuthStore.getState().login("admin");
-              }}
-              className={cn(
-                "py-1 px-1.5 text-[11px] rounded-lg font-medium transition-colors text-center cursor-pointer",
-                role === "admin"
-                  ? "bg-teal-700 text-white font-bold shadow-xs"
-                  : "text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-700"
-              )}
-            >
-              Admin
-            </button>
-            <button
-              onClick={() => {
-                useAuthStore.getState().login("staff");
-              }}
-              className={cn(
-                "py-1 px-1.5 text-[11px] rounded-lg font-medium transition-colors text-center cursor-pointer",
-                role === "staff"
-                  ? "bg-teal-700 text-white font-bold shadow-xs"
-                  : "text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-700"
-              )}
-            >
-              Staff
-            </button>
-            <button
-              onClick={() => {
-                useAuthStore.getState().login("customer", "CUS-1024");
-              }}
-              className={cn(
-                "py-1 px-1.5 text-[11px] rounded-lg font-medium transition-colors text-center cursor-pointer",
-                role === "customer"
-                  ? "bg-teal-700 text-white font-bold shadow-xs"
-                  : "text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-700"
-              )}
-            >
-              Member
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* User Footer */}
-      <div className="border-t border-slate-100 p-3 dark:border-slate-800">
-        <div
-          className={cn(
-            "flex items-center gap-2.5 rounded-xl bg-slate-50 p-2 dark:bg-slate-800/50",
-            isCollapsed && "justify-center p-1.5"
-          )}
-        >
-          <NavLink
-            to={`/${role}/profile`}
-            className="flex items-center gap-2.5 flex-1 overflow-hidden group cursor-pointer"
-            title="View User Profile"
-          >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800 font-bold text-xs group-hover:bg-teal-700 group-hover:text-white transition-colors dark:bg-teal-950 dark:text-teal-300">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white dark:bg-white dark:text-slate-900">
               {user?.name?.substring(0, 2).toUpperCase() || "U"}
             </div>
-
-            {!isCollapsed && (
-              <div className="flex flex-1 flex-col overflow-hidden leading-tight">
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-teal-700 dark:group-hover:text-teal-400 truncate transition-colors">
-                  {user?.name}
-                </span>
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider">
-                  {user?.role} portal
-                </span>
-              </div>
+            {!collapsed && (
+              <>
+                <div className="flex min-w-0 flex-1 flex-col leading-tight">
+                  <span className="truncate text-xs font-bold text-slate-900 transition-colors group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+                    {user?.name}
+                  </span>
+                  <span className="truncate text-[10px] text-slate-500">{user?.email}</span>
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
+                      void signOut().then(logout);
+                    } else {
+                      logout();
+                    }
+                  }}
+                  className="shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:text-rose-600"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+              </>
             )}
-          </NavLink>
-
-          {!isCollapsed && (
-            <button
-              onClick={logout}
-              className="text-slate-400 hover:text-rose-600 p-1 rounded-md transition-colors"
-              title="Logout"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+          </div>
+          {!collapsed && (
+            <div className="px-1.5 pb-1 pt-2">
+              <div className="h-1 w-full rounded-full bg-slate-200 dark:bg-slate-700">
+                <div
+                  className="h-1 rounded-full bg-accent-500 transition-all"
+                  style={{ width: `${profileCompleteness}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[10px] font-semibold text-slate-500">
+                <span>Complete your profile</span>
+                <span className="text-slate-700 dark:text-slate-300">{profileCompleteness}%</span>
+              </div>
+            </div>
           )}
         </div>
-      </div>
-    </aside>
+      </SidebarFooter>
+    </Sidebar>
   );
 };

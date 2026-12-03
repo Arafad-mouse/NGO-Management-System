@@ -19,7 +19,6 @@ export interface User {
 export interface Branch {
   id: string;
   name: string;
-  nameBn: string;
   address: string;
   managerId: string;
   phone: string;
@@ -44,14 +43,15 @@ export interface Customer {
   id: string;
   customerId: string; // CUS-XXXX
   name: string;
-  nameBn?: string;
   phone: string;
   alternatePhone?: string;
-  nid: string;
+  nid: string | null;
   address: string;
   branchId: string;
   staffId: string;
   status: "active" | "inactive" | "blacklisted";
+  kycStatus?: "pending_verification" | "verified" | "rejected" | "requires_additional_information";
+  customerType?: "individual" | "group" | "business";
   registeredAt: string;
   avatar?: string;
   occupation?: string;
@@ -156,7 +156,6 @@ export interface Notification {
 
 export interface OrgSettings {
   name: string;
-  nameBn: string;
   tagline: string;
   logoUrl?: string;
   primaryColor: string;

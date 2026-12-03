@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SavingsTransaction extends Model
 {
+    use BelongsToOrganization;
     use HasFactory;
 
     protected $fillable = [
@@ -26,9 +28,9 @@ class SavingsTransaction extends Model
     protected function casts(): array
     {
         return [
-            'amount'           => 'decimal:2',
-            'balance_before'   => 'decimal:2',
-            'balance_after'    => 'decimal:2',
+            'amount' => 'decimal:2',
+            'balance_before' => 'decimal:2',
+            'balance_after' => 'decimal:2',
             'transaction_date' => 'date',
         ];
     }

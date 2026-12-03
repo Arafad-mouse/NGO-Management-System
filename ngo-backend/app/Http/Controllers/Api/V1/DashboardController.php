@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Collection;
-use App\Models\CollectionAllocation;
 use App\Models\Customer;
 use App\Models\Loan;
 use App\Models\SavingsAccount;
+use App\Support\OrganizationContext;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $user = $request->user();
 
         // Enforce staff branch isolation
-        if ($user && $user->role === 'staff') {
+        if (in_array($user->role, ['manager', 'staff'], true)) {
             $branchId = $user->branch_id;
         }
 
@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $totalSavingsAccounts = $savingsQuery->count();
 
         // 3. Today's Collections
-        $collQuery = Collection::where('collection_date', $today);
+        $collQuery = Collection::where('collection_date', $today)->where('status', 'completed');
         if ($branchId) {
             $collQuery->where('branch_id', $branchId);
         }
@@ -71,18 +71,18 @@ class DashboardController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'totalOutstanding'      => $totalOutstanding,
-                'totalSavings'          => $totalSavings,
-                'todayCollection'       => $todayCollection,
-                'todayReceiptsCount'    => $todayReceiptsCount,
-                'totalDisbursed'        => $totalDisbursed,
-                'totalPaid'             => $totalPaid,
-                'activeLoansCount'      => $activeLoansCount,
-                'totalCustomers'        => $totalCustomers,
-                'activeCustomers'       => $activeCustomers,
-                'totalSavingsAccounts'  => $totalSavingsAccounts,
-                'recoveryRate'          => $recoveryRate,
+            'data' => [
+                'totalOutstanding' => $totalOutstanding,
+                'totalSavings' => $totalSavings,
+                'todayCollection' => $todayCollection,
+                'todayReceiptsCount' => $todayReceiptsCount,
+                'totalDisbursed' => $totalDisbursed,
+                'totalPaid' => $totalPaid,
+                'activeLoansCount' => $activeLoansCount,
+                'totalCustomers' => $totalCustomers,
+                'activeCustomers' => $activeCustomers,
+                'totalSavingsAccounts' => $totalSavingsAccounts,
+                'recoveryRate' => $recoveryRate,
             ],
         ]);
     }
@@ -93,7 +93,7 @@ class DashboardController extends Controller
         $days = (int) ($request->query('days', 14));
         $user = $request->user();
 
-        if ($user && $user->role === 'staff') {
+        if (in_array($user->role, ['manager', 'staff'], true)) {
             $branchId = $user->branch_id;
         }
 
@@ -103,7 +103,9 @@ class DashboardController extends Controller
         // Daily Collections
         $collections = DB::table('collections')
             ->select('collection_date', DB::raw('SUM(total_amount) as total'))
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
+            ->where('organization_id', app(OrganizationContext::class)->id())
+            ->where('status', 'completed')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->whereBetween('collection_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
             ->groupBy('collection_date')
             ->pluck('total', 'collection_date');
@@ -111,7 +113,8 @@ class DashboardController extends Controller
         // Daily Disbursements
         $disbursements = DB::table('loans')
             ->select(DB::raw('DATE(disbursed_at) as disb_date'), DB::raw('SUM(principal_amount) as total'))
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
+            ->where('organization_id', app(OrganizationContext::class)->id())
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->whereBetween('disbursed_at', [$startDate, $endDate])
             ->groupBy('disb_date')
             ->pluck('total', 'disb_date');
@@ -120,15 +123,15 @@ class DashboardController extends Controller
         for ($i = 0; $i < $days; $i++) {
             $date = $startDate->copy()->addDays($i)->format('Y-m-d');
             $trendData[] = [
-                'date'         => $date,
-                'collection'   => (float) ($collections[$date] ?? 0),
+                'date' => $date,
+                'collection' => (float) ($collections[$date] ?? 0),
                 'disbursement' => (float) ($disbursements[$date] ?? 0),
             ];
         }
 
         return response()->json([
             'success' => true,
-            'data'    => $trendData,
+            'data' => $trendData,
         ]);
     }
 }

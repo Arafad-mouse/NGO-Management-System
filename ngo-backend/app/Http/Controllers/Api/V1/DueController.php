@@ -24,7 +24,7 @@ class DueController extends Controller
         ->whereIn('status', ['pending', 'partial', 'overdue'])
         ->where('due_date', '<=', $date);
 
-        if ($user && $user->role === 'staff') {
+        if (in_array($user->role, ['manager', 'staff'], true)) {
             $query->whereHas('loan', fn($lq) => $lq->where('branch_id', $user->branch_id));
         } elseif ($request->filled('branch_id')) {
             $query->whereHas('loan', fn($lq) => $lq->where('branch_id', $request->query('branch_id')));
